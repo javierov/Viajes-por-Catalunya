@@ -447,6 +447,22 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tpl.pick li .tw{flex:0 0 auto;width:auto;white-space:nowrap;margin:0}
 .tpl.pick li.cur{opacity:.8}
 .tpmb{display:block;margin:8px 0 2px}.tpmenu{margin:8px 0;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);display:grid;gap:8px}.tpmenu .tpbtn{width:100%}
+/* controles fuera del mapa (29 nov) */
+.mapcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mtop .mv,.mtop .zoom{position:static;box-shadow:none}
+.mtop .zoom{flex-direction:row;gap:6px}
+.mtop .zoom button{width:40px;height:40px;font-size:20px;box-shadow:none}
+.mbot{display:flex;flex-direction:column;gap:8px}
+.mbot .mrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mbot .sum,.mbot .rst,.mbot .mechip,.mbot .lmoff{position:static;box-shadow:none}
+.mbot .sum{flex:1;min-width:0}
+.mbot .rst{flex:none;min-height:36px;padding:0 12px}
+.mbot .lmoff{background:light-dark(#e6edf5,#0b3a53)}
+.mbot .lmoff{color:light-dark(#0b3a53,#fff)}
+.gpsv .mrow{display:none}
+@media(min-width:781px){.mapcol{position:sticky;top:12px;align-self:start;height:max(78vh,440px)}.mapcol .map{position:relative;top:0;flex:1;height:auto;min-height:0;max-height:none}}
+@media(max-width:400px){.mtop .zoom button{width:38px;height:38px}.mv button{padding:0 8px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -484,16 +500,16 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
- <div class="mapcol"><div class="map" id="mapbox">
-  <div class="lm" id="lm" aria-label="Mapa de calles con tu posición"></div><div class="lmoff" id="lmoff" hidden>Sin conexión: las calles no cargan, pero tu posición y las estaciones sí.</div>
-  <div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div>
-  <div class="mechip" id="mechip" hidden></div>
+ <div class="mapcol"><div class="mtop"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button><button id="zr" aria-label="Centrar el mapa" style="font-size:17px">⤢</button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="map" id="mapbox">
+  <div class="lm" id="lm" aria-label="Mapa de calles con tu posición"></div>
+  
+  
   <svg id="m" role="img" aria-label="Mapa ilustrado de Cataluña con las líneas de Rodalies y la ruta elegida"></svg>
-  <div class="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button><button id="zr" aria-label="Centrar el mapa" style="font-size:17px">⤢</button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div>
-  <div class="sum" id="sum"></div>
+  
+  
   <div class="mhint" id="mhint" aria-hidden="true"></div>
-  <button class="rst" id="rst" aria-label="Volver al inicio: todos los destinos, sin filtros">↺ Volver</button>
- </div></div>
+  
+ </div><div class="mbot"><div class="mrow"><div class="sum" id="sum"></div><button class="rst" id="rst" aria-label="Volver al inicio: todos los destinos, sin filtros">↺ Volver</button></div><div class="mechip" id="mechip" hidden></div><div class="lmoff" id="lmoff" hidden>Sin conexión: las calles no cargan, pero tu posición y las estaciones sí.</div></div></div>
  <aside class="panel" id="p" aria-live="polite"></aside>
  <div class="below">
  <p class="note"><span class="ni" aria-hidden="true">i</span><span><b>Los tiempos son aproximados</b>, desde la estación de Badalona. Suman 5 minutos por transbordo, o 15 si el siguiente tren o bus pasa poco. La R3 tiene un tramo cortado antes de La Garriga por las obras de desdoblamiento (previstas hasta enero de 2027), que se hace en bus de Renfe; de La Garriga a Vic y Puigcerdà el tren funciona con normalidad. Antes de salir, mira en la app Renfe Cercanías dónde se coge el bus y sus horarios. El mapa es esquemático.</span></p>
@@ -906,7 +922,7 @@ function setVB(v){if(!svg.clientWidth||!svg.clientHeight)return;const mx=W*1.3,m
  vb=v;svg.setAttribute("viewBox",vb.map(f).join(" "));drawPins()}
 function fitTo(pts,animate){
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const cw=svg.clientWidth||600,ch=svg.clientHeight||500,pl=40,pr=cw<600?76:Math.min(130,cw*.3),pt=40,pb=Math.max(78,(document.getElementById("sum").offsetHeight||0)+28);
+ const cw=svg.clientWidth||600,ch=svg.clientHeight||500,pl=40,pr=cw<600?72:110,pt=40,pb=36;
  const s=Math.max((x1-x0)/(cw-pl-pr),(y1-y0)/(ch-pt-pb),180/cw);
  const w=cw*s,h=ch*s,cx=(x0-pl*s)+w/2-((cw-pl-pr)*s-(x1-x0))/2,cy=(y0-pt*s)+h/2-((ch-pt-pb)*s-(y1-y0))/2;
  const to=[cx-w/2,cy-h/2,w,h];
@@ -1386,7 +1402,7 @@ function lmFit(){
  if(ME){LM.jumpTo({center:[ME.ll[1],ME.ll[0]],zoom:15});return}
  LM.jumpTo({center:[2.2488,41.4456],zoom:13})}
 function setView(v){
- VIEW=v;const box=document.getElementById("mapbox");box.classList.toggle("gpsv",v=="gps");
+ VIEW=v;const box=document.getElementById("mapbox");box.closest(".mapcol").classList.toggle("gpsv",v=="gps");
  document.querySelectorAll("#mv button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==v));
  if(v=="gps"){lmInit().then(()=>setTimeout(()=>{if(LM){LM.resize();if(LMREADY)lmFit()}},30));gpsOn()}
 }
@@ -1533,6 +1549,12 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.twx){TR.watch=null;save2();toast("Aviso quitado","");tripRender(true);return}
  const [h,dst,a,l]=b.dataset.tw.split("|");TR.watch={h,dst,a,l,st:TR.chg?TR.chg.n:""};save2();askNotif&&askNotif();
  toast(`Te aviso para el tren de las ${h}`,`10 minutos antes de que salga y otra vez justo antes. Deja la app abierta.`);say(`Te aviso para el tren de las ${h}`);tripRender(true);watchCheck()},true);
+// texto del botón del viaje: dice en qué paso vas (no solo «en curso»)
+function gobLabel(){if(!TR)return "Ver mi viaje";let k="";try{k=(stage()||{}).k}catch(e){}
+ const v=TR.ph=="vuelta"?"Vuelta · ":"";
+ const t={start:"Aún no sales",go:"Vas a la estación",board:"Esperando el tren",ride:"En el tren",dest:"En destino",fin:"Llegaste"}[k]||"";
+ return "Ver mi viaje"+(t?` · ${v}${t}`:"")}
+function gobRefresh(){const b=document.getElementById("gob");if(b&&TR&&sel==TR.id)b.textContent=gobLabel()}
 // «Algo cambió…»: un solo botón que abre las opciones para cambiar de plan
 let MENU=false;
 function menuHtml(s,l){if(!TR||s.k=="fin"||s.k=="dest")return "";const ride=s.k=="ride"&&l&&l[0]=="train";
@@ -1625,7 +1647,7 @@ async function tripRender(force){
  const gs=GERR?`<span class="tpe">${esc(GERR)}</span>`:ME?`GPS ± ${Math.round(ME.acc)} m`:"Buscando GPS…";
  h+=menuHtml(s,l);
  h+=`<div class="tpf"><button data-a="prev" aria-label="Paso anterior">‹ Paso</button><button data-a="next" aria-label="Paso siguiente">Paso ›</button><label class="tpw"><input type="checkbox" id="tpwl" ${TR.wl?"checked":""}> Pantalla encendida</label><label class="tpw"><input type="checkbox" id="tpvz" ${TR.voz!==false?"checked":""}> Voz</label>${SIMU?'<button data-a="sim">▶ Simular</button>':""}<span class="tpg">${gs}${RP?"":" · Sin horarios en vivo"}</span></div>`;
- box.innerHTML=missHtml()+watchHtml()+h;lmNext();
+ box.innerHTML=missHtml()+watchHtml()+h;gobRefresh();lmNext();
  if((s.k=="board"||s.k=="go")&&liveTT(l)){const k=l[2]+">"+l[3];document.getElementById("tptr").innerHTML=trainsHtml(LIVEC[k]&&LIVEC[k].v,l);
   if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v};const el=document.getElementById("tptr");if(el)el.innerHTML=trainsHtml(v,l)}}
  if(s.k=="ride"&&TR.chg){const el=document.getElementById("tpchgl"),k="chg>"+TR.chg.id+">"+l[3];if(el){el.innerHTML=trainsHtml(LIVEC[k]&&LIVEC[k].v,l);
@@ -1677,7 +1699,7 @@ function simGo(){
 {const _panel=panel;panel=function(){_panel();const t=document.querySelector("#p .tot");if(sel&&t){const on=TR&&TR.id==sel;
  if(on&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))vueltaSteps();
  priceNote();
- t.insertAdjacentHTML("afterend",`<div class="gob"><button class="gobtn" id="gob">${on?"Ver mi viaje en curso":"▶ Empezar viaje"}</button><p>${on?"":"Te guía con el GPS: dónde coger cada tren, aviso antes de bajar y aviso para no perder la vuelta."}</p></div>`);
+ t.insertAdjacentHTML("afterend",`<div class="gob"><button class="gobtn" id="gob">${on?gobLabel():"▶ Empezar viaje"}</button><p>${on?"":"Te guía con el GPS: dónde coger cada tren, aviso antes de bajar y aviso para no perder la vuelta."}</p></div>`);
  if(AV){const v=avOf(legsOf(sel));if(v.length)document.querySelector("#p .gob").insertAdjacentHTML("afterend",avHtml(v))}
  document.getElementById("gob").onclick=()=>{if(TR&&TR.id==sel){showTrip();tripRender(true);return}
   const bt=document.getElementById("gob");if(TR&&!bt.dataset.ok){bt.dataset.ok=1;bt.textContent=`Ya vas a ${ST[TR.id][0]}. Toca otra vez para cambiar`;setTimeout(()=>{if(bt.isConnected){delete bt.dataset.ok;bt.textContent="▶ Empezar viaje"}},5000);return}tripStart(sel)}}}}
@@ -1700,7 +1722,7 @@ document.getElementById("mv").addEventListener("click",e=>{const b=e.target.clos
 document.querySelector("#trip .tpn").onclick=()=>{if(document.getElementById("trip").classList.contains("min"))showTrip()};
 document.getElementById("tpx").onclick=()=>{const t=document.getElementById("trip");t.classList.toggle("min");document.getElementById("tpx").setAttribute("aria-expanded",!t.classList.contains("min"))};
 document.getElementById("tpend").onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="¿Seguro?";setTimeout(()=>{delete b.dataset.ok;b.textContent="Terminar"},4000);return}delete b.dataset.ok;b.textContent="Terminar";tripEnd()};
-document.getElementById("tpmap").onclick=()=>{setView("gps");document.getElementById("mapbox").scrollIntoView({behavior:smooth(),block:"start"})};
+document.getElementById("tpmap").onclick=()=>{setView("gps");document.querySelector(".mapcol").scrollIntoView({behavior:smooth(),block:"start"})};
 loadAv();setInterval(()=>{if(!document.hidden)loadAv()},6e5);
 if(typeof chips=="function"){const _ch=chips;chips=function(){_ch.apply(this,arguments);cardAv()}}
 // al abrir: retomar viaje o el GPS si ya se había dado permiso
@@ -1717,7 +1739,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=16;
+const APPV=18;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
