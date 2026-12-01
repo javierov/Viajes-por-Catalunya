@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viajes por Catalunya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,500;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a friendly day-trip planner, clear like a station map, warm like a travel poster
    IDEA: an illustrated relief map of Catalonia with the Rodalies network; choosing a town lights up the journey from Badalona
@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 h1{font:700 clamp(30px,6vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
 .lead{color:var(--mut);margin:0 0 14px;max-width:64ch}
 .tabs,.dest{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
-.tab,.d{flex:none;white-space:nowrap;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab,.d{flex:none;white-space:nowrap;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab i{width:10px;height:10px;border-radius:50%}
 .car{position:relative;margin:4px 0 6px}
@@ -33,39 +33,39 @@ h1{font:700 clamp(30px,6vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4
 .card{flex:none;width:clamp(190px,46vw,224px);scroll-snap-align:start;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0;text-align:left;cursor:pointer;overflow:hidden;font:inherit;transition:transform .2s,box-shadow .2s}
 .card svg{display:block;width:100%;height:84px}
 .card .cb{padding:9px 12px 11px}
-.card b{display:block;font:700 19px/1.1 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card b{display:block;font:700 19px/1.1 "Plus Jakarta Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .cm{font-size:13.5px;color:var(--mut);white-space:nowrap}
 .card .tag{margin-top:6px}
 .tag.pl{background:color-mix(in srgb,var(--pc) 14%,transparent);color:var(--pc)}
 .sleep{border:1.5px solid color-mix(in srgb,#1e40af 30%,var(--line));border-radius:12px;padding:12px 14px;margin:0 0 12px}
-.sleep h3{font:700 20px "Barlow Condensed",Barlow,sans-serif;margin:0 0 4px}.sleep p{margin:0 0 8px;font-size:15px}
+.sleep h3{font:700 20px "Plus Jakarta Sans",sans-serif;margin:0 0 4px}.sleep p{margin:0 0 8px;font-size:15px}
 .sleep ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .sleep a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:10px;background:light-dark(#eff4ff,#14203a);color:light-dark(#1e3a8a,#bfdbfe);font-weight:600;text-decoration:none;font-size:15px}
 .sleep a::after{content:"↗";flex:none}
 .sleep small{display:block;color:var(--mut);font-size:13px;margin-top:8px}
-.card{position:relative}.star{position:absolute;left:8px;top:8px;background:#fff;color:#b45309;font:700 12.5px Barlow,sans-serif;border-radius:999px;padding:1px 8px;box-shadow:0 2px 6px #0003}
+.card{position:relative}.star{position:absolute;left:8px;top:8px;background:#fff;color:#b45309;font:700 12.5px "Plus Jakarta Sans",sans-serif;border-radius:999px;padding:1px 8px;box-shadow:0 2px 6px #0003}
 .card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 10px 24px -14px #0007;transform:translateY(-2px)}
 .card[aria-pressed=true] .cm::after{content:" · viendo";color:var(--acc);font-weight:600}
-.arr{position:absolute;top:44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px Barlow,sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px #0006;display:none}
+.arr{position:absolute;top:44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px #0006;display:none}
 .arr.l{left:-8px}.arr.r{right:-8px}
 @media(hover:hover) and (min-width:781px){.arr{display:block}}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px 18px;align-items:stretch;margin-top:8px}
 .mapcol{grid-column:1;grid-row:1}.panel{grid-column:2;grid-row:1}.wrap .below{grid-column:1/-1;grid-row:2;display:grid;gap:10px}
-.mhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b3a53e6;color:#fff;font:600 15px Barlow,sans-serif;padding:10px 16px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;max-width:80%}
+.mhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b3a53e6;color:#fff;font:600 15px "Plus Jakarta Sans",sans-serif;padding:10px 16px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;max-width:80%}
 .mhint.on{opacity:1}
 .abono{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px}
-.abono summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:700 17px Barlow,sans-serif;list-style:none}
+.abono summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:700 17px "Plus Jakarta Sans",sans-serif;list-style:none}
 .abono summary::-webkit-details-marker{display:none}
 .abono summary::after{content:"▾";margin-left:auto;color:var(--mut)}.abono[open] summary::after{content:"▴"}
 .abono .ab2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:12px}
 .abono .ab2>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.abono h4{margin:0 0 4px;font:700 18px Barlow,sans-serif}.abono h4 small{font-weight:600;color:var(--mut)}
+.abono h4{margin:0 0 4px;font:700 18px "Plus Jakarta Sans",sans-serif}.abono h4 small{font-weight:600;color:var(--mut)}
 .abono ul{margin:4px 0 0;padding-left:18px;font-size:14.5px}.abono p{margin:4px 0;font-size:14.5px}
 .abono .chk{font-size:12.5px;color:var(--mut);font-style:italic}
 .planb{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:light-dark(#eef4f6,#14242a);font-size:14.5px}
 .planb b{color:var(--ink)}
-.tq{flex:none;width:170px;min-height:38px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Barlow,sans-serif;padding:0 14px}
+.tq{flex:none;width:170px;min-height:38px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Plus Jakarta Sans",sans-serif;padding:0 14px}
 .fbar{display:flex;align-items:center;gap:10px;background:light-dark(#dcd5c3,#26302e);border-radius:14px;padding:8px 12px;margin:2px 0 14px}
 .fbar .filt{background:none;margin:0;padding:0;flex:1;min-width:0}
 .edge.more{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
@@ -77,17 +77,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .map svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none}
 .map svg.drag{cursor:grabbing}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 12px -6px #0005}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 4px 12px -6px #0005}
 .sum{position:absolute;left:10px;bottom:10px;right:112px;display:flex;flex-wrap:wrap;gap:6px}
 .sum span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px -6px #0005}
 .land{fill:url(#lg);stroke:var(--coast);stroke-width:1.6}
 .rail{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .base.fade{opacity:.28}
 .mtn{fill:var(--mt)}.mtn2{fill:var(--mt2)}.snow{fill:var(--snow)}
-.geo{font-family:Barlow,sans-serif;font-style:italic;font-weight:500;fill:var(--mut);opacity:.85}
-.sea-l{fill:light-dark(#5e9db1,#4f8796);font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;letter-spacing:.3em}
+.geo{font-family:"Plus Jakarta Sans",sans-serif;font-style:italic;font-weight:500;fill:var(--mut);opacity:.85}
+.sea-l{fill:light-dark(#5e9db1,#4f8796);font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;letter-spacing:.3em}
 .pin{cursor:pointer}
-.pin text,.st text{font-family:Barlow,sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land2);stroke-linejoin:round;pointer-events:none}
+.pin text,.st text{font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land2);stroke-linejoin:round;pointer-events:none}
 .st text{font-weight:500;fill:var(--mut)}
 .pin.dim{opacity:.35}
 .pulse{fill:none;stroke:var(--acc);animation:p 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -103,7 +103,7 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .ic{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
 .ic svg{width:22px;height:22px}
 .step h4{margin:2px 0 0;font-size:16px;line-height:1.35}
-.badge{display:inline-block;font:700 13px Barlow,sans-serif;color:#fff;background:var(--c);border-radius:5px;padding:0 6px;margin-right:4px;vertical-align:1px}
+.badge{display:inline-block;font:700 13px "Plus Jakarta Sans",sans-serif;color:#fff;background:var(--c);border-radius:5px;padding:0 6px;margin-right:4px;vertical-align:1px}
 .badge.dk{color:#1b1b1b}.badge.rg,.step.rg .ic{color:light-dark(#fff,#0f172a)}
 .step p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
 .tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:0 7px;margin-top:4px;white-space:nowrap}
@@ -114,12 +114,12 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .arrive p{margin:0 0 6px}.arrive p:last-child{margin:0}
 .k{font-weight:600}
 .nav{display:flex;gap:8px;margin:4px 0 12px}
-.nav button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.nav button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .note{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 14px;border-radius:12px;background:light-dark(#eef4f6,#14242a);color:var(--mut);font-size:13.5px;line-height:1.45}
 .note b{color:var(--ink)}
-.ni{flex:none;width:20px;height:20px;border-radius:50%;background:#155e75;color:#fff;font:700 13px/20px Barlow,sans-serif;text-align:center;margin-top:1px}
+.ni{flex:none;width:20px;height:20px;border-radius:50%;background:#155e75;color:#fff;font:700 13px/20px "Plus Jakarta Sans",sans-serif;text-align:center;margin-top:1px}
 .info{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-.ih{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0 0 10px}
+.ih{font:700 26px/1.1 "Plus Jakarta Sans",sans-serif;margin:0 0 10px}
 .infog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
 .infog>*{margin:0}
 .infog .arrive{columns:2 340px;column-gap:26px}.infog .arrive p{break-inside:avoid}
@@ -135,30 +135,30 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .sw input:checked+.tr{background:var(--ok)}.sw input:checked+.tr::after{transform:translateX(18px)}
 .sw input:focus-visible+.tr{outline:3px solid var(--acc);outline-offset:2px}
 .cnt{font-size:14px;color:var(--mut);white-space:nowrap}
-.done{position:absolute;right:8px;top:8px;background:var(--ok);color:#fff;font:700 12.5px Barlow,sans-serif;border-radius:999px;padding:1px 8px}
+.done{position:absolute;right:8px;top:8px;background:var(--ok);color:#fff;font:700 12.5px "Plus Jakarta Sans",sans-serif;border-radius:999px;padding:1px 8px}
 .back{border-radius:12px;padding:12px 14px;margin:2px 0 12px;background:light-dark(#eef7f0,#11251a)}
 .back.b1{background:light-dark(#fff7e6,#2a210f)}.back.b2{background:light-dark(#fdecec,#2e1414)}
-.back h3{font:700 20px "Barlow Condensed",Barlow,sans-serif;margin:0 0 4px}.back p{margin:0 0 8px;font-size:15px}
+.back h3{font:700 20px "Plus Jakarta Sans",sans-serif;margin:0 0 4px}.back p{margin:0 0 8px;font-size:15px}
 .lk{display:flex;flex-wrap:wrap;gap:6px}
-.lk a,.vis{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;font:600 14.5px Barlow,sans-serif;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line)}
+.lk a,.vis{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;font:600 14.5px "Plus Jakarta Sans",sans-serif;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line)}
 .lk a::after{content:" ↗";margin-left:4px}
 .vis{width:100%;justify-content:center;min-height:44px;cursor:pointer;margin:0 0 4px}
 .vis.on{background:var(--ok);border-color:var(--ok);color:#fff}
 @media(prefers-reduced-motion:reduce){.sw .tr,.sw .tr::after{transition:none}}
 
 .pas{border-radius:12px;padding:12px 14px;margin:0 0 12px;background:light-dark(#fbf3ec,#2a1d14);border:1.5px solid color-mix(in srgb,#7c4a2d 30%,var(--line))}
-.pas h3{font:700 20px "Barlow Condensed",Barlow,sans-serif;margin:0 0 6px;color:light-dark(#7c4a2d,#e7c4a6)}
+.pas h3{font:700 20px "Plus Jakarta Sans",sans-serif;margin:0 0 6px;color:light-dark(#7c4a2d,#e7c4a6)}
 .pas ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.pas li b{display:block}.pas li span{font-size:15px}
 .pas small{display:block;color:var(--mut);font-size:13px;margin-top:8px}
-.pz{position:absolute;right:8px;top:56px;background:#7c4a2d;color:#fff;font:700 12px Barlow,sans-serif;border-radius:999px;padding:1px 8px}
+.pz{position:absolute;right:8px;top:56px;background:#7c4a2d;color:#fff;font:700 12px "Plus Jakarta Sans",sans-serif;border-radius:999px;padding:1px 8px}
 
 .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#0b3a53,#155e75 60%,#1b7a8c);color:#fff;border-radius:20px;padding:18px 18px 34px;margin-bottom:10px;overflow:hidden;box-shadow:0 14px 30px -20px #0b3a53}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{flex:none;width:52px;height:52px;border-radius:15px;background:var(--acc);display:grid;place-items:center;box-shadow:0 6px 14px -6px #0008}
 .logo svg{width:38px;height:38px}
-.hero h1{font:700 clamp(28px,7vw,40px)/1 "Barlow Condensed",Barlow,sans-serif;margin:0;color:#fff;letter-spacing:.01em}
+.hero h1{font:700 clamp(28px,7vw,40px)/1 "Plus Jakarta Sans",sans-serif;margin:0;color:#fff;letter-spacing:.01em}
 .sub{margin:4px 0 0;font-size:14.5px;color:#d5ecf2}
-.help .hq{display:none}.help{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #ffffff80;background:#ffffff1f;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.help .hq{display:none}.help{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #ffffff80;background:#ffffff1f;color:#fff;font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
 .help[aria-expanded=true]{background:#fff;color:#0b3a53}
 .chev{transition:transform .25s}.help[aria-expanded=true] .chev{transform:rotate(180deg)}
 .rails{position:absolute;left:0;right:0;bottom:2px;width:100%;height:28px}
@@ -172,58 +172,58 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 @media(prefers-reduced-motion:reduce){.howto,.chev{transition:none}}
 
 .glos{margin-top:28px;background:light-dark(#fbf3ec,#211812);border:1px solid color-mix(in srgb,#7c4a2d 25%,var(--line));border-radius:20px;padding:20px 16px}
-.glos h2{font:700 clamp(26px,6vw,34px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 4px;color:light-dark(#7c4a2d,#e7c4a6)}
+.glos h2{font:700 clamp(26px,6vw,34px)/1.05 "Plus Jakarta Sans",sans-serif;margin:0 0 4px;color:light-dark(#7c4a2d,#e7c4a6)}
 .gls{margin:0 0 12px;color:var(--mut);font-size:15px}
-#gq{width:100%;min-height:46px;font:16px Barlow,sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
+#gq{width:100%;min-height:46px;font:16px "Plus Jakarta Sans",sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
 #gq:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .gi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.gi h3{font:700 21px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
+.gi h3{font:700 21px/1.1 "Plus Jakarta Sans",sans-serif;margin:0}
 .gi .pr{color:var(--mut);font-size:13.5px;font-style:italic}
 .gi .ct{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:0 7px;margin:6px 0 4px;background:light-dark(#f3e6da,#3a2a1e);color:light-dark(#7c4a2d,#e7c4a6)}
 .gi p{margin:0;font-size:15px}
-.gi button{margin-top:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14.5px Barlow,sans-serif;cursor:pointer}
+.gi button{margin-top:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .gempty{color:var(--mut)}
 .gcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}
 .gw{flex:none;width:132px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
 .gw>svg{width:110px;height:72px}
-.gw b{font:700 17px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.gw b{font:700 17px/1.1 "Plus Jakarta Sans",sans-serif}
 .gw small{font-size:12.5px;color:var(--mut)}
 .gw[aria-pressed=true]{border-color:#7c4a2d;box-shadow:0 0 0 2px #7c4a2d;transform:translateY(-2px)}
 .gw:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .gdh{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:center}
 .gdart>svg{width:100%;height:auto;display:block}
-.gd h3{font:700 clamp(28px,7vw,36px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 0}
+.gd h3{font:700 clamp(28px,7vw,36px)/1.05 "Plus Jakarta Sans",sans-serif;margin:4px 0 0}
 .gd .pr{color:var(--mut);font-style:italic;font-size:15px}
 .gd .ct{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:0 8px;background:light-dark(#f3e6da,#3a2a1e);color:light-dark(#7c4a2d,#e7c4a6)}
 .gdd{margin:8px 0 0;font-size:16px}
 .gd dl{margin:12px 0 0;display:grid;gap:2px}
 .gd dt{font-weight:700;font-size:14.5px;margin-top:10px;color:light-dark(#7c4a2d,#e7c4a6)}
 .gd dd{margin:0;font-size:16px}
-.gd .go{width:100%;min-height:44px;border-radius:10px;border:1.5px solid #7c4a2d;background:#7c4a2d;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+.gd .go{width:100%;min-height:44px;border-radius:10px;border:1.5px solid #7c4a2d;background:#7c4a2d;color:#fff;font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .gd .nav{align-items:center;margin-top:10px}.gn{flex:none;color:var(--mut);font-size:14px;white-space:nowrap}
 
 .gwh{margin-top:14px;border-radius:14px;padding:14px;background:light-dark(#fbf3ec,#2a1d14);border:1.5px solid color-mix(in srgb,#7c4a2d 30%,var(--line))}
-.gwh h4{font:700 21px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0 0 4px;color:light-dark(#7c4a2d,#e7c4a6)}
+.gwh h4{font:700 21px/1.1 "Plus Jakarta Sans",sans-serif;margin:0 0 4px;color:light-dark(#7c4a2d,#e7c4a6)}
 .gwh>p{margin:0 0 10px;font-size:15.5px}
 .gwh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
 .gwh h4,.gwh>p,.gwh .alt{grid-column:1/-1}.gwh>p{margin:0}
 .gt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.gtn b{display:block;font:700 20px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.gtn b{display:block;font:700 20px/1.1 "Plus Jakarta Sans",sans-serif}
 .gtn span{font-size:13.5px;color:var(--mut)}
 .gt ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px}
 .gt .go{margin-top:auto}
 .gd .go.alt{background:transparent;color:light-dark(#7c4a2d,#e7c4a6)}
 .g2{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.g2 button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #7c4a2d;background:light-dark(#fbf3ec,#2a1d14);color:light-dark(#7c4a2d,#e7c4a6);font:600 14.5px Barlow,sans-serif;cursor:pointer}
+.g2 button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #7c4a2d;background:light-dark(#fbf3ec,#2a1d14);color:light-dark(#7c4a2d,#e7c4a6);font:600 14.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 
 .pin-i{width:13px;height:13px;flex:none}
 .gpl{display:flex;align-items:flex-start;justify-content:center;gap:3px;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.2;color:#9f1239}
 .gpl .pin-i{margin-top:1px}
 .gpl.all{color:var(--mut);font-weight:500}
 .gdart{position:relative}
-.gbadge{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;margin:-10px auto 0;position:relative;max-width:100%;padding:4px 14px;border-radius:18px;border:2px solid var(--card);background:#9f1239;color:#fff;font:600 14px/1.2 Barlow,sans-serif;text-align:left;cursor:pointer;box-shadow:0 6px 14px -8px #0008}
+.gbadge{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;margin:-10px auto 0;position:relative;max-width:100%;padding:4px 14px;border-radius:18px;border:2px solid var(--card);background:#9f1239;color:#fff;font:600 14px/1.2 "Plus Jakarta Sans",sans-serif;text-align:left;cursor:pointer;box-shadow:0 6px 14px -8px #0008}
 .gbadge.all{background:#7c4a2d}
 .gbadge:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gdh{margin-bottom:8px}
@@ -231,30 +231,30 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .g2 button svg{width:54px;height:36px;flex:none}
 
 .now{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 0 4px}
-.nl{flex:none;white-space:nowrap;font:700 17px "Barlow Condensed",Barlow,sans-serif;color:#7c4a2d;color:light-dark(#7c4a2d,#e7c4a6)}
+.nl{flex:none;white-space:nowrap;font:700 17px "Plus Jakarta Sans",sans-serif;color:#7c4a2d;color:light-dark(#7c4a2d,#e7c4a6)}
 .nl.nx{margin-left:10px;color:var(--mut)}
-.nw{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 14px 2px 6px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14.5px Barlow,sans-serif;white-space:nowrap;cursor:pointer}
+.nw{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 14px 2px 6px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14.5px "Plus Jakarta Sans",sans-serif;white-space:nowrap;cursor:pointer}
 .nw>svg:not(.pin-i){width:48px;height:32px;flex:none}
 .nw .pin-i{margin-left:6px;color:#9f1239}
 .nw.past{opacity:.6}
 .nw.hoy{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);font-weight:600}
 .filt{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 8px}
-.fb{flex:none;white-space:nowrap;min-height:40px;padding:0 13px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:500 14.5px Barlow,sans-serif;cursor:pointer}
+.fb{flex:none;white-space:nowrap;min-height:40px;padding:0 13px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:500 14.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .fb::before{content:"+ ";color:var(--mut)}
 .fb[aria-pressed=true]{border-style:solid;border-color:var(--acc);background:light-dark(#fff1e3,#33210f);font-weight:600}
 .fb[aria-pressed=true]::before{content:"✓ ";color:var(--acc)}
 .fb.srt{margin-left:6px}.fb.srt::before{content:"↕ "}
 .fc{flex:none;margin-left:auto;padding-left:8px;color:var(--mut);font-size:14px;white-space:nowrap}
 .none{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:18px;border:1.5px dashed var(--line);border-radius:14px}
-.none button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.none button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .ihr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.ihr .ih{margin:0}
-.gm{display:inline-flex;align-items:center;min-height:32px;padding:2px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:light-dark(#155e75,#8fd3e6);font:600 13.5px Barlow,sans-serif;text-decoration:none;white-space:nowrap}
+.gm{display:inline-flex;align-items:center;min-height:32px;padding:2px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:light-dark(#155e75,#8fd3e6);font:600 13.5px "Plus Jakarta Sans",sans-serif;text-decoration:none;white-space:nowrap}
 .gm::after{content:"↗";margin-left:5px}
 .gm.big{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}
 .pas li .gm{margin-top:4px;display:inline-flex;width:max-content}
 .gt li .gm{margin-top:2px}
 
-.rl{flex:none;align-self:center;width:52px;font:700 13px Barlow,sans-serif;color:var(--mut)}
+.rl{flex:none;align-self:center;width:52px;font:700 13px "Plus Jakarta Sans",sans-serif;color:var(--mut)}
 .tabs{padding-bottom:8px}
 .filt{padding-bottom:12px}
 .now{background:linear-gradient(135deg,#0b3a53,#155e75);border-radius:16px;padding:10px 12px;margin:2px 0 12px;gap:8px;box-shadow:0 10px 24px -18px #0b3a53}
@@ -274,22 +274,22 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .wl{margin:6px 0 0;color:var(--mut);font-size:15.5px}.wl b{color:var(--ink)}
 .wq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 12px}
 .wq .k{flex-basis:100%}
-.wq button{display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15.5px Barlow,sans-serif;cursor:pointer}
+.wq button{display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .wq small{font-weight:500;font-size:12.5px;color:var(--mut)}
-.cls{float:right;min-height:36px;padding:0 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13.5px Barlow,sans-serif;cursor:pointer}
+.cls{float:right;min-height:36px;padding:0 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 
 .filt{background:light-dark(#dcd5c3,#26302e);border-radius:14px;padding:8px 12px;margin:2px 0 14px}
 .filt .rl{color:var(--ink)}
 .filt .fb{background:var(--card);border:1.5px solid transparent}
 .filt .fb[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff1e3,#33210f)}
 .filt .fc{color:light-dark(#4a5552,#b5c0bc);font-weight:600}
-.by{display:inline-block;font:italic 700 14px/1.2 Barlow,sans-serif;letter-spacing:0;color:#d5ecf2;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.by{display:inline-block;font:italic 700 14px/1.2 "Plus Jakarta Sans",sans-serif;letter-spacing:0;color:#d5ecf2;margin-left:6px;white-space:nowrap;vertical-align:middle}
 .bcn{fill:var(--land2);stroke:var(--ink);opacity:.8;pointer-events:none}
-.bcn-t{font-family:Barlow,sans-serif;font-weight:700;font-style:italic;fill:var(--ink);opacity:.8;paint-order:stroke;stroke:var(--land2);stroke-linejoin:round;pointer-events:none}
+.bcn-t{font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-style:italic;fill:var(--ink);opacity:.8;paint-order:stroke;stroke:var(--land2);stroke-linejoin:round;pointer-events:none}
 .ti{width:18px;height:20px;flex:none;margin:-2px -2px 0 -4px}
-.rst{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 12px -6px #0005}
+.rst{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 4px 12px -6px #0005}
 .rst:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.rl.rz{width:auto;min-width:52px;font:800 17px Barlow,sans-serif;color:var(--ink);margin-right:4px}
+.rl.rz{width:auto;min-width:52px;font:800 17px "Plus Jakarta Sans",sans-serif;color:var(--ink);margin-right:4px}
 @media(max-width:480px){.gdart{margin-bottom:14px}.gdh{grid-template-columns:minmax(0,1fr)}.gdart{width:100%}.gdart>svg{max-width:220px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.gw{transition:none}}
 
@@ -306,7 +306,7 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 @media(max-width:600px){.fbar{flex-direction:column;align-items:stretch}.tq{width:100%}
  .hero{padding:10px 12px 30px;border-radius:16px;gap:8px}.hero h1{font-size:25px}.logo{width:38px;height:38px;border-radius:11px}.logo svg{width:28px}.sub{display:none}.sum span{font-size:13px;padding:3px 8px}.brand{gap:9px}
  .help{width:36px!important;min-height:36px;height:36px;padding:0;justify-content:center;font-size:18px;position:absolute;right:10px;top:10px}.help .ht,.help .chev{display:none}.help .hq{display:inline}.brand{padding-right:40px}.rails{height:20px}.tren{height:16px!important;bottom:9px!important}}
-.lug{font:700 clamp(24px,5vw,30px)/1.1 "Barlow Condensed",Barlow,sans-serif;margin:6px 0 8px}
+.lug{font:700 clamp(24px,5vw,30px)/1.1 "Plus Jakarta Sans",sans-serif;margin:6px 0 8px}
 .car+.fbar{margin-top:10px}
 .nowc{position:relative;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b3a53,#155e75);border-radius:14px;padding:5px 8px;margin:2px 0 12px;box-shadow:0 10px 24px -18px #0b3a53}
 .nowc .now{background:none;box-shadow:none;margin:0;padding:2px 0;flex:1;min-width:0;gap:6px;cursor:grab;user-select:none;scroll-behavior:auto}
@@ -314,7 +314,7 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .nowc .nw{min-height:32px;font-size:14px;padding:1px 12px 1px 4px}
 .nowc .nw>svg:not(.pin-i){width:38px;height:26px}
 .nowc .nl{font-size:16px}
-.na{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font:700 20px/1 Barlow,sans-serif;cursor:pointer;display:grid;place-items:center}
+.na{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font:700 20px/1 "Plus Jakarta Sans",sans-serif;cursor:pointer;display:grid;place-items:center}
 .na:hover{background:#ffffff40}
 @media(hover:none){.na{display:none}}
 .dsd{display:inline-block;font-size:.56em;white-space:nowrap;letter-spacing:.01em;color:#e8b54a}
@@ -326,7 +326,7 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .gpsv .sum,.gpsv .rst{display:none}
 .map .zoom,.mv,.mechip,.lmoff,.mhint{z-index:1001}
 .mv{position:absolute;left:10px;top:10px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;box-shadow:0 4px 12px -6px #0005}
-.mv button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.mv button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .mv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mv button:focus-visible,.zoom button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .zoom #zme{display:grid;place-items:center;color:#2563eb}
@@ -340,11 +340,11 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .maplibregl-popup-content ul{margin:6px 0;padding:0;list-style:none;display:grid;gap:3px}
 .maplibregl-popup-content a{font-weight:600}
 .lpl{color:#334155;margin:4px 0 6px}
-.ldst{font:700 14px Barlow,sans-serif;border-radius:8px}
+.ldst{font:700 14px "Plus Jakarta Sans",sans-serif;border-radius:8px}
 .lt{font-style:normal;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
 /* botón empezar viaje */
 .gob{margin:4px 0 14px;padding:12px;border-radius:14px;background:light-dark(#eef3ff,#16213a);border:1.5px solid light-dark(#c7d6fb,#2b3d66)}
-.gobtn{width:100%;min-height:50px;border:0;border-radius:12px;background:#2563eb;color:#fff;font:700 18px Barlow,sans-serif;cursor:pointer;box-shadow:0 8px 18px -10px #2563eb}
+.gobtn{width:100%;min-height:50px;border:0;border-radius:12px;background:#2563eb;color:#fff;font:700 18px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 8px 18px -10px #2563eb}
 .gobtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gob p{margin:8px 2px 0;font-size:14px;color:var(--mut)}.gob p:empty{display:none}
 /* hoja del viaje */
@@ -352,12 +352,12 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .trip[hidden]{display:none}
 body.tripon{padding-bottom:min(46vh,380px)}
 .tph{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;padding:10px 0 8px;border-bottom:1px solid var(--line);z-index:1}
-.tpn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.tph b{font:700 20px/1.05 "Barlow Condensed",Barlow,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.tph b{font:700 20px/1.05 "Plus Jakarta Sans",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tpph{font-size:12px;line-height:1.3;font-weight:700;border-radius:999px;padding:2px 9px;background:#2563eb;color:#fff}
-.tph button{flex:none;min-height:40px;min-width:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}
+.tph button{flex:none;min-height:40px;min-width:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 #tpx{font-size:18px;padding:0}
 .trip.min #tpb{display:none}.trip.min #tpx{transform:rotate(180deg)}
-#tpb h3{font:700 23px/1.12 "Barlow Condensed",Barlow,sans-serif;margin:8px 0 4px}
+#tpb h3{font:700 23px/1.12 "Plus Jakarta Sans",sans-serif;margin:8px 0 4px}
 #tpb p{margin:4px 0;font-size:15.5px;line-height:1.4}
 #tpb .badge{color:#fff;background:var(--c);vertical-align:2px}
 #tpb .badge.dk{color:#1b1b1b}
@@ -367,7 +367,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tplast{background:light-dark(#fff4ea,#2a1d12);border-radius:10px;padding:8px 10px}
 .tpok{color:light-dark(#166534,#86efac);font-weight:600}
 .tpa{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-.tpbtn{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:0;background:#2563eb;color:#fff;font:700 15.5px Barlow,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.tpbtn{flex:1 1 150px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:0;background:#2563eb;color:#fff;font:700 15.5px "Plus Jakarta Sans",sans-serif;text-decoration:none;cursor:pointer;text-align:center}
 .tpbtn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .tpl{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .tpl li{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:light-dark(#f4f6f9,#1d2826)}
@@ -375,12 +375,12 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tpl li em{font-style:normal;font-weight:700;font-size:13.5px;color:light-dark(#1d4ed8,#93c5fd)}
 .tpl li small{grid-column:2/-1;color:var(--mut);font-size:13px}
 .tpo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
-.tpo button{min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}
+.tpo button{min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 16px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .tpo button[aria-pressed=true]{border-color:#2563eb;background:#2563eb;color:#fff}
 .tpo label{font-size:14.5px;display:flex;align-items:center;gap:6px}
-.tpo input{min-height:42px;font:600 16px Barlow,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.tpo input{min-height:42px;font:600 16px "Plus Jakarta Sans",sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
 .tpf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
-.tpf button{min-height:36px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 13.5px Barlow,sans-serif;cursor:pointer}
+.tpf button{min-height:36px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .tpw{display:flex;align-items:center;gap:5px;min-height:36px}
 .tpg{flex-basis:100%}
 .vtoast{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:3000;width:min(92vw,460px);background:#0b3a53;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 14px 30px -14px #000a;transition:transform .3s;display:grid;gap:2px}
@@ -390,7 +390,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .map .zoom svg{position:static;inset:auto;width:22px;height:22px;cursor:inherit}
 .map .lm svg{position:static;inset:auto;width:auto;height:auto}
 .lm .maplibregl-canvas{outline:none}
-.lm .maplibregl-cooperative-gesture-screen{font:600 16px Barlow,sans-serif}
+.lm .maplibregl-cooperative-gesture-screen{font:600 16px "Plus Jakarta Sans",sans-serif}
 .mechip[hidden],.lmoff[hidden]{display:none!important}
 .tph #tpmap,.tph #tpend{font-size:13.5px;padding:0 8px}
 .avs{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:light-dark(#fff1f0,#2c1614);border:1.5px solid light-dark(#f5b4ad,#6b2a24)}
@@ -401,17 +401,17 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .avl{display:inline-block;font-weight:700;font-size:12.5px;padding:0 6px;border-radius:6px;background:light-dark(#b42318,#fca5a5);color:light-dark(#fff,#2c1614);margin-right:4px}
 .avn{margin:8px 0 0!important;font-size:13.5px!important;color:var(--mut)}
 .avs.sm{margin:10px 0 0}
-.cav{display:inline-block;margin:2px 0 4px;font:700 12.5px Barlow,sans-serif;background:light-dark(#fde8e6,#3a1714);color:light-dark(#b42318,#fca5a5);border-radius:6px;padding:1px 7px}
+.cav{display:inline-block;margin:2px 0 4px;font:700 12.5px "Plus Jakarta Sans",sans-serif;background:light-dark(#fde8e6,#3a1714);color:light-dark(#b42318,#fca5a5);border-radius:6px;padding:1px 7px}
 .tpl li.cx{opacity:.75}.tpl li.cx b{text-decoration:line-through}
 .trip.min .tpn{cursor:pointer}
 .lm{background:light-dark(#f1f3f6,#1b2647)}
 .tsum{display:grid;justify-items:center;text-align:center;gap:2px;margin:10px 0 6px;padding:12px 10px;border-radius:14px;background:light-dark(#eef3ff,#16213a);border:1.5px solid light-dark(#c7d6fb,#2b3d66)}
 .tsl{font-size:13px;font-weight:600;color:var(--mut)}
-.tsd{font:700 34px/1 "Barlow Condensed",Barlow,sans-serif}
+.tsd{font:700 34px/1 "Plus Jakarta Sans",sans-serif}
 .tst{font-size:16px}.tsx{font-size:14px;color:var(--mut)}
 .nxs{display:grid;gap:2px;margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:#1d4ed8;color:#fff}
 .nxs span{font-size:13px;opacity:.85;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.nxs b{font:700 26px/1.15 Barlow,sans-serif}
+.nxs b{font:700 26px/1.15 "Plus Jakarta Sans",sans-serif}
 .nxs small{font-size:14px;opacity:.9}.nxs small b{font-size:14px}
 .nxs.fin{background:#e8730c}
 .tstops{list-style:none;margin:6px 0 4px;padding:0 0 0 4px}
@@ -425,19 +425,19 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tstops li.end{font-weight:700}.tstops li.end::after{background:#e8730c;border-color:#fff;width:16px;height:16px;margin-top:-8px;left:-1px}
 .tstops em{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink)}
 .tstops li.nx em{background:#facc15;color:#111}.tstops li.end em{background:#e8730c;color:#fff}
-.tpsx{background:none;border:0;padding:4px 0 8px;color:var(--ink);font:600 15px Barlow,sans-serif;text-decoration:underline;cursor:pointer}
+.tpsx{background:none;border:0;padding:4px 0 8px;color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;text-decoration:underline;cursor:pointer}
 .vtag{margin:4px 0 6px;font-weight:700;color:#3b82f6;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
 .teta{display:flex;justify-content:space-between;gap:10px;margin:6px 0 8px;padding:10px 14px;border-radius:14px;background:#0b1226;color:#fff}
-.teta div{display:grid}.teta div+div{text-align:right}.teta span{font-size:13px;opacity:.8}.teta b{font:700 26px/1.1 Barlow,sans-serif}
-.tpvs select{max-width:58vw;min-height:34px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 13.5px Barlow,sans-serif}.tpvs select option{color:#111}
+.teta div{display:grid}.teta div+div{text-align:right}.teta span{font-size:13px;opacity:.8}.teta b{font:700 26px/1.1 "Plus Jakarta Sans",sans-serif}
+.tpvs select{max-width:58vw;min-height:34px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 13.5px "Plus Jakarta Sans",sans-serif}.tpvs select option{color:#111}
 .opb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:light-dark(#fff7ed,#2a1a0c);border:1.5px solid light-dark(#fdba74,#9a3412)}
-.opb a{flex:1 1 220px;color:light-dark(#9a3412,#fdba74);font:700 17px/1.25 Barlow,sans-serif;text-decoration:none}
-.opb button{background:none;border:0;color:light-dark(#9a3412,#fdba74);opacity:.75;font:500 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.opb a{flex:1 1 220px;color:light-dark(#9a3412,#fdba74);font:700 17px/1.25 "Plus Jakarta Sans",sans-serif;text-decoration:none}
+.opb button{background:none;border:0;color:light-dark(#9a3412,#fdba74);opacity:.75;font:500 14px "Plus Jakarta Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
 .opb.intrip{margin:10px 0}
 .pnote{margin:6px 0 0;font-size:13px;color:var(--mut)}
 .tpdst{margin:8px 0;padding:8px 12px;border-radius:12px;background:light-dark(#fef9c3,#3a3410);font-size:15px;line-height:1.35}
 .tpchg{margin:10px 0;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line)}
-.tpl li .tw{margin-left:8px;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13px Barlow,sans-serif;cursor:pointer}
+.tpl li .tw{margin-left:8px;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .tpl li .tw.on{background:#facc15;border-color:#facc15;color:#111}
 .twbox{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:light-dark(#fef9c3,#3a3410);font-size:15px;line-height:1.35}
 .twbox.miss{background:light-dark(#fee2e2,#3b1414)}.twbox ul{margin:6px 0;padding-left:18px}.twbox p{margin:6px 0 0}
@@ -463,6 +463,43 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .gpsv .mrow{display:none}
 @media(min-width:781px){.mapcol{position:sticky;top:12px;align-self:start;height:max(78vh,440px)}.mapcol .map{position:relative;top:0;flex:1;height:auto;min-height:0;max-height:none}}
 @media(max-width:400px){.mtop .zoom button{width:38px;height:38px}.mv button{padding:0 8px}}
+/* ===== estilos de la app (como las otras apps de Javier) — 1 dic ===== */
+:root[data-thm]:not([data-thm=rodalies]){--land1:color-mix(in srgb,var(--bg) 86%,var(--ink));--land2:color-mix(in srgb,var(--bg) 94%,var(--ink));--sea1:color-mix(in srgb,var(--bg) 62%,var(--seat));--sea2:color-mix(in srgb,var(--bg) 48%,var(--seat));--wave:color-mix(in srgb,var(--sea2) 70%,var(--ink));--coast:color-mix(in srgb,var(--bg) 35%,var(--seat));--mt:color-mix(in srgb,var(--bg) 72%,var(--ink));--mt2:color-mix(in srgb,var(--bg) 64%,var(--ink));--snow:var(--bg)}
+:root[data-thm]{--hero1:color-mix(in srgb,var(--acc) 70%,#000);--hero2:var(--acc)}
+:root[data-thm=noche]{color-scheme:dark;--bg:#0b0c0f;--ink:#eef1f5;--mut:#a2abba;--card:#151920;--line:#262c36;--acc:#b5cbf0;--seat:#2a4a72;--hero1:#151920;--hero2:#24395f}
+:root[data-thm=luminoso]{color-scheme:light;--bg:#f7f7f5;--ink:#111214;--mut:#4f5258;--card:#fff;--line:#e2e2de;--acc:#e5402b;--seat:#8fb6d8;--hero1:#111214;--hero2:#33363c}
+:root[data-thm=cobalto]{color-scheme:light;--bg:#f6f7fb;--ink:#14213d;--mut:#4b5672;--card:#fff;--line:#dde3f2;--acc:#1c3fa0;--seat:#8fb0e6}
+:root[data-thm=calido]{color-scheme:light;--bg:#f6efe3;--ink:#3a2a1e;--mut:#6e5a48;--card:#fffaf1;--line:#e6d8c2;--acc:#c2603b;--seat:#8fb8c4}
+:root[data-thm=natura]{color-scheme:dark;--bg:#111d17;--ink:#eef3ea;--mut:#adbcaa;--card:#18271f;--line:#2a3b31;--acc:#9cc3d5;--seat:#2f5d6b;--hero1:#18271f;--hero2:#3e6b48}
+:root[data-thm=sepia]{color-scheme:light;--bg:#f3ead8;--ink:#3b2b1c;--mut:#6d5a44;--card:#fbf4e6;--line:#e2d4ba;--acc:#7a4e2a;--seat:#a9bfc2}
+:root[data-thm=mar]{color-scheme:light;--bg:#f4f8fb;--ink:#0f2a3f;--mut:#4a6276;--card:#fff;--line:#dbe7f1;--acc:#0b5ea8;--seat:#7fb6e0}
+:root[data-thm=atardecer]{color-scheme:dark;--bg:#1e1424;--ink:#fbeff0;--mut:#d1b6c2;--card:#291c31;--line:#3e2c47;--acc:#f7b896;--seat:#3a3060;--hero1:#33223b;--hero2:#5a3550}
+:root[data-thm=nordico]{color-scheme:light;--bg:#eef0f2;--ink:#1d2329;--mut:#55606b;--card:#fff;--line:#d9dde2;--acc:#c8322f;--seat:#a9c2d6;--hero1:#1d2329;--hero2:#3a434c}
+:root[data-thm=contraste]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#e6e6e6;--card:#111;--line:#666;--acc:#ffd400;--seat:#1d3b5a;--hero1:#000;--hero2:#1c1c1c}
+:root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
+:root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
+/* portada: foto de fondo con velo para que el título se lea; si no hay foto, degradado del estilo */
+.hero{background:linear-gradient(180deg,#0000 20%,#000b),url(portada.jpg) center 60%/cover,linear-gradient(135deg,var(--hero1,#0b3a53),var(--hero2,#1b7a8c));min-height:200px;align-items:flex-end}
+.hero h1{font-weight:800;letter-spacing:-.025em;text-shadow:0 2px 12px #0008}
+.hero .by{text-shadow:0 1px 8px #0009}
+.thb{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #ffffff80;background:#0000003d;color:#fff;font:600 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;position:relative;z-index:1;backdrop-filter:blur(4px)}
+.help{background:#0000003d;backdrop-filter:blur(4px)}
+.ths{position:fixed;inset:0;z-index:3000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.ths[hidden]{display:none}
+.thsb{width:min(520px,100%);background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+.thh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.thh b{font-size:17px}
+.thx{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.tcard{aspect-ratio:3/4;border-radius:12px;border:2px solid var(--line);padding:0;overflow:hidden;cursor:pointer;background:none}
+.tcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.tp{display:flex;flex-direction:column;width:100%;height:100%;background:var(--a)}
+.tp i{display:block}
+.tp i:nth-child(1){height:34%;background:var(--b)}
+.tp i:nth-child(2){height:8px;width:60%;margin:10px auto 6px;border-radius:4px;background:var(--c)}
+.tp i:nth-child(3){height:6px;width:40%;margin:0 auto;border-radius:3px;background:var(--d)}
+@media(max-width:480px){.thb{flex:1;justify-content:center}.hero{min-height:220px}}
+@media(max-width:400px){.thb{position:absolute;right:52px;top:10px;width:36px;min-height:36px;height:36px;padding:0;justify-content:center;flex:none}.thb span{display:none}.brand{padding-right:88px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -478,6 +515,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
   <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="28" rx="7" fill="#fff"/><rect x="15" y="11" width="18" height="10" rx="2.5" fill="#0b3a53"/><circle cx="18" cy="27" r="2.4" fill="#e8730c"/><circle cx="30" cy="27" r="2.4" fill="#e8730c"/><path d="M17 34l-5 8M31 34l5 8M14 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
   <div><h1>Viajes por Catalunya <span class="dsd">desde Badalona</span></h1><span class="by">por Javier Ovalle</span></div>
  </div>
+ <button class="thb" id="thOpen" aria-haspopup="dialog" aria-controls="thSheet" aria-label="Estilo de la app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.3-1.7-.3-.9.2-1.8 1.2-1.8H17a4 4 0 0 0 4-4c0-5-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg><span>Estilo</span></button>
  <button class="help" id="help" aria-expanded="false" aria-controls="howto" aria-label="Instrucciones"><span class="ht">Instrucciones</span><span class="hq" aria-hidden="true">?</span> <span class="chev" aria-hidden="true">▾</span></button>
  <svg class="tren" viewBox="0 0 300 40" aria-hidden="true"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><rect x="100" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="200" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="96" y="12" width="4" height="18" fill="#cfdde3"/><rect x="196" y="12" width="4" height="18" fill="#cfdde3"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="100" y="24" width="96" height="4" fill="#e8730c"/><rect x="200" y="24" width="96" height="4" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="108" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="126" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="144" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="162" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="180" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="208" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="226" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="244" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="262" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="280" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/><circle cx="112" cy="36" r="3.4" fill="#082a3b"/><circle cx="128" cy="36" r="3.4" fill="#082a3b"/><circle cx="168" cy="36" r="3.4" fill="#082a3b"/><circle cx="184" cy="36" r="3.4" fill="#082a3b"/><circle cx="212" cy="36" r="3.4" fill="#082a3b"/><circle cx="228" cy="36" r="3.4" fill="#082a3b"/><circle cx="268" cy="36" r="3.4" fill="#082a3b"/><circle cx="284" cy="36" r="3.4" fill="#082a3b"/></svg>
  <svg class="rails" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H400M0 32H400" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M6 18v18"/><path d="M22 18v18"/><path d="M38 18v18"/><path d="M54 18v18"/><path d="M70 18v18"/><path d="M86 18v18"/><path d="M102 18v18"/><path d="M118 18v18"/><path d="M134 18v18"/><path d="M150 18v18"/><path d="M166 18v18"/><path d="M182 18v18"/><path d="M198 18v18"/><path d="M214 18v18"/><path d="M230 18v18"/><path d="M246 18v18"/><path d="M262 18v18"/><path d="M278 18v18"/><path d="M294 18v18"/><path d="M310 18v18"/><path d="M326 18v18"/><path d="M342 18v18"/><path d="M358 18v18"/><path d="M374 18v18"/><path d="M390 18v18"/></g></svg>
@@ -526,6 +564,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 </section>
 <section class="trip" id="trip" hidden aria-label="Viaje en curso"><div class="tph"><button id="tpx" aria-label="Ocultar o mostrar" aria-expanded="true">▾</button><div class="tpn"><b id="tpt">Viaje</b><span class="tpph" id="tpp">Ida</span></div><button id="tpmap">Mapa</button><button id="tpend">Terminar</button></div><div id="tpb" aria-live="polite"></div></section>
 <div class="vtoast" id="vtoast" role="alert"></div>
+<div class="ths" id="thSheet" role="dialog" aria-modal="true" aria-label="Elegir estilo de la app" hidden><div class="thsb"><div class="thh"><b>Estilo de la app</b><button type="button" class="thx" id="thClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="thg"><button type="button" class="tcard" data-thm="rodalies" aria-label="Estilo Rodalies (original)" title="Rodalies (original)"><span class="tp" style="--a:#0b3a53;--b:#155e75;--c:#e8730c;--d:#fbfaf6"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="noche" aria-label="Estilo Noche elegante" title="Noche elegante"><span class="tp" style="--a:#0b0c0f;--b:#151920;--c:#b5cbf0;--d:#eef1f5"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="luminoso" aria-label="Estilo Luminoso negro" title="Luminoso negro"><span class="tp" style="--a:#f7f7f5;--b:#efefec;--c:#111214;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="cobalto" aria-label="Estilo Luminoso azul" title="Luminoso azul"><span class="tp" style="--a:#f6f7fb;--b:#e9eefa;--c:#1c3fa0;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="calido" aria-label="Estilo Cálido mediterráneo" title="Cálido mediterráneo"><span class="tp" style="--a:#f6efe3;--b:#efe3cf;--c:#c2603b;--d:#7a8b4a"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="natura" aria-label="Estilo Naturaleza y aventura" title="Naturaleza y aventura"><span class="tp" style="--a:#111d17;--b:#3e6b48;--c:#9cc3d5;--d:#8a6a45"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="sepia" aria-label="Estilo Sepia vintage" title="Sepia vintage"><span class="tp" style="--a:#f3ead8;--b:#ebdfc6;--c:#6b4423;--d:#b08a3e"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="mar" aria-label="Estilo Mar Mediterráneo" title="Mar Mediterráneo"><span class="tp" style="--a:#f4f8fb;--b:#e6f0f8;--c:#0b5ea8;--d:#0b5ea8"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="atardecer" aria-label="Estilo Atardecer" title="Atardecer"><span class="tp" style="--a:#1e1424;--b:#33223b;--c:#f7b896;--d:#f7b896"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="nordico" aria-label="Estilo Invierno nórdico" title="Invierno nórdico"><span class="tp" style="--a:#eef0f2;--b:#e2e5e9;--c:#1d2329;--d:#c8322f"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="contraste" aria-label="Estilo Alto contraste" title="Alto contraste"><span class="tp" style="--a:#000000;--b:#1c1c1c;--c:#ffffff;--d:#ffd400"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="rosa" aria-label="Estilo Rosado lady" title="Rosado lady"><span class="tp" style="--a:#fcf1f4;--b:#f6e1e8;--c:#c94f7c;--d:#c94f7c"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="morado" aria-label="Estilo Morado inclusivo" title="Morado inclusivo"><span class="tp" style="--a:#17122a;--b:#2a2148;--c:#c4b2ff;--d:#c4b2ff"><i></i><i></i><i></i></span></button></div></div></div>
 <p class="foot">Última actualización: 23 de noviembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
 </div>
 <script>
@@ -1750,6 +1789,21 @@ function pinMsg(on){try{const k=location.pathname.endsWith("/")?"./index.html":"
 {const _ts=tripStart;tripStart=function(){_ts.apply(this,arguments);pinMsg(1)}}
 {const _te=tripEnd;tripEnd=function(){_te.apply(this,arguments);pinMsg(0)}}
 try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
+// ---------- estilo de la app (como las otras apps) ----------
+(function(){const K="vc-thm",DARK={noche:1,natura:1,atardecer:1,contraste:1,morado:1},TC={rodalies:"#e8730c",noche:"#0b0c0f",luminoso:"#f7f7f5",cobalto:"#f6f7fb",calido:"#f6efe3",natura:"#111d17",sepia:"#f3ead8",mar:"#f4f8fb",atardecer:"#1e1424",nordico:"#eef0f2",contraste:"#000000",rosa:"#fcf1f4",morado:"#17122a"};
+ const R=document.documentElement;
+ function set(t,save){if(!TC[t])t="rodalies";if(t=="rodalies"){delete R.dataset.thm;delete R.dataset.theme}else{R.dataset.thm=t;R.dataset.theme=DARK[t]?"dark":"light"}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=TC[t];
+  document.querySelectorAll("[data-thm]").forEach(b=>{if(b.classList.contains("tcard"))b.setAttribute("aria-pressed",b.dataset.thm==t)});
+  if(save)try{localStorage.setItem(K,t)}catch(e){}
+  try{typeof drawAll=="function"&&drawAll()}catch(e){}}
+ let t="rodalies";try{t=localStorage.getItem(K)||t}catch(e){}set(t);
+ const sh=document.getElementById("thSheet"),op=document.getElementById("thOpen");
+ const show=v=>{if(!sh)return;sh.hidden=!v;if(v)document.getElementById("thClose").focus();else op&&op.focus()};
+ document.addEventListener("click",e=>{const b=e.target.closest(".tcard[data-thm]");if(b){set(b.dataset.thm,true);return}
+  if(e.target.closest("#thOpen"))show(true);else if(e.target.closest("#thClose")||e.target===sh)show(false)});
+ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&sh&&!sh.hidden)show(false)});
+ addEventListener("storage",e=>{if(e.key==K&&e.newValue)set(e.newValue)})})();
 
 }
 </script>
