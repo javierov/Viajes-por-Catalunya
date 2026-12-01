@@ -500,6 +500,12 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tp i:nth-child(3){height:6px;width:40%;margin:0 auto;border-radius:3px;background:var(--d)}
 @media(max-width:480px){.thb{flex:1;justify-content:center}.hero{min-height:220px}}
 @media(max-width:400px){.thb{position:absolute;right:52px;top:10px;width:36px;min-height:36px;height:36px;padding:0;justify-content:center;flex:none}.thb span{display:none}.brand{padding-right:88px}}
+/* fotos de pueblos y dulces (Google Flow) */
+.card .cimg{display:block;width:100%;height:112px;object-fit:cover;background:var(--line)}
+.gw>.gimg{width:110px;height:82px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.gdart>.gimg{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;border-radius:16px;margin:auto}
+.nw>.gimg{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.card .star,.card .done,.card .pz{z-index:1}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -984,7 +990,7 @@ bridge:'<path d="M20 50h160v8H20z" fill="#fff"/><path d="M60 58q40-46 80 0" fill
 market:'<path d="M50 30h100l-8 16H58z" fill="#fff"/><path d="M58 30l6 16M78 30l2 16M100 30v16M122 30l-2 16M142 30l-6 16" stroke="#0002" stroke-width="6"/><rect x="62" y="46" width="76" height="26" fill="#fff" opacity=".55"/><circle cx="80" cy="60" r="5" fill="#ffd166"/><circle cx="96" cy="60" r="5" fill="#ff8fa3"/><circle cx="112" cy="60" r="5" fill="#9be15d"/>',
 church:'<path d="M70 84V46l30-18 30 18v38z" fill="#fff" opacity=".85"/><rect x="118" y="18" width="18" height="66" fill="#fff"/><path d="M127 6v10M122 10h10" stroke="#fff" stroke-width="3"/><path d="M92 84V64a8 8 0 0 1 16 0v20z" fill="#0002"/>',
 river:'<g><rect x="40" y="30" width="20" height="36" fill="#ffd166"/><rect x="60" y="22" width="18" height="44" fill="#ff8fa3"/><rect x="78" y="34" width="22" height="32" fill="#fff"/><rect x="100" y="26" width="18" height="40" fill="#f4a261"/><rect x="118" y="36" width="22" height="30" fill="#e9c46a"/><rect x="140" y="28" width="18" height="38" fill="#fff" opacity=".8"/></g><path d="M0 66h200v18H0z" fill="#fff" opacity=".35"/><path d="M20 74q20-4 40 0t40 0 40 0 40 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>'};
-function scene(id,z){const c=Z[z][1];return `<svg viewBox="0 0 200 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".62"/></linearGradient></defs><rect width="200" height="84" fill="url(#g-${id})"/>${SC[TH[id]]||SC.city}</svg>`}
+function scene(id,z){if(PIMG.has(id))return `<img class="cimg" src="img/p/${id}.jpg" alt="" loading="lazy" decoding="async">`;const c=Z[z][1];return `<svg viewBox="0 0 200 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".62"/></linearGradient></defs><rect width="200" height="84" fill="url(#g-${id})"/>${SC[TH[id]]||SC.city}</svg>`}
 const F={ab:false,t90:false,dia:false,sort:false};
 const FL=[["ab","Solo con el abono"],["t90","Menos de 1 h 30"],["dia","En el día"],["sort","Ordenar por tiempo"]];
 const pass=d=>{const s=stats(d[0]);return (!F.ab||!s.extra)&&(!F.t90||s.mins<=90)&&(!F.dia||!PLAN[d[0]])};
@@ -1130,7 +1136,9 @@ const placeOf=a=>{const w=(WHERE[a]||{}).towns||[];return w.length==0?"Toda Cata
 const glosOf=id=>GLOS.map((g,i)=>[g,i]).filter(([g])=>(WHERE[g[5]]?.towns||[]).includes(id));
 let gsel=0;
 const glosList=()=>{const q=norm(document.getElementById("gq").value.trim());return GLOS.map((g,i)=>[g,i]).filter(([g])=>{const w=WHERE[g[5]]||{};return !q||norm(g.slice(0,5).join(" ")+" "+Object.values(g[6]).join(" ")+" "+(w.t||"")+" "+(w.towns||[]).map(x=>ST[x][0]).join(" ")).includes(q)})};
-const artSvg=a=>`<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="44" r="38" fill="light-dark(#fbeee0,#3a2a1e)"/>${ART[a]||""}</svg>`;
+const GIMG=new Set(["braz", "bunyols", "carquinyolis", "catanies", "coca", "crema", "fava", "flaona", "forn", "margaritas", "massini", "melimato", "merlets", "mona", "montblanquins", "neules", "obrador", "panellets", "pessic", "sara", "tapons", "torro", "tortell", "xuixo"]),PIMG=new Set(["altafulla", "arboc", "arenys", "banyoles", "besalu", "blanes", "cadaques", "calafell", "caldes", "calella", "camprodon", "canet", "cardona", "castellfollit", "centelles", "figueres", "garraf", "garriga", "girona", "granollers", "hostalric", "igualada", "llavaneres", "lleida", "llivia", "lloret", "manresa", "martorell", "mataro", "miravet", "montblanc", "montserrat", "nuria", "olot", "pals", "pineda", "poblet", "puigcerda", "reus", "ripoll", "rupit", "sadurni", "salou", "santjoan", "santpol", "sitges", "solsona", "tarragona", "terrassa", "tortosa", "tossa", "vendrell", "vic", "vilafranca", "vilanova"]);
+const artSvg=a=>GIMG.has(a)?`<img class="gimg" src="img/g/${a}.jpg" alt="" loading="lazy" decoding="async">`:artSvg0(a);
+const artSvg0=a=>`<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="44" r="38" fill="light-dark(#fbeee0,#3a2a1e)"/>${ART[a]||""}</svg>`;
 function glosDetail(){const L=glosList(),gd=document.getElementById("gd");
  if(!L.length){gd.innerHTML='<p class="gempty">No hay ninguna palabra con esa búsqueda.</p>';return}
  if(!L.some(([,i])=>i==gsel))gsel=L[0][1];
