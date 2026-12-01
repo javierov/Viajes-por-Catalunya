@@ -506,6 +506,9 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .gdart>.gimg{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;border-radius:16px;margin:auto}
 .nw>.gimg{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .card .star,.card .done,.card .pz{z-index:1}
+.nxs .nxm{font-style:normal;font-weight:600;font-size:.62em;opacity:.85;white-space:nowrap}
+.twh{margin:8px 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff4e8,#2a1d10);border:1px solid light-dark(#fed7aa,#7c4a14);font-size:14.5px;line-height:1.35}
+.twh small{display:block;margin-top:3px;font-size:12px;color:var(--mut)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -828,7 +831,7 @@ const D=[
 ["calella","n",[r1("calella",55)],"El faro de Calella, les Torretes y el paseo de plátanos junto a la playa.","Les Torretes son dos torres de telegrafía óptica del siglo XIX: los mensajes viajaban de torre en torre con señales visuales."],
 ["pineda","n",[r1("pineda",58)],"La iglesia de Santa Maria, con una inscripción en la puerta que recuerda el ataque de los piratas turcos de Dragut en 1545; la larga playa y el paseo marítimo; el campo hacia el Montnegre.","La primera iglesia de Santa Maria se consagró en el año 1079; la actual es de los siglos XVI-XVIII."],
 ["igualada","x",[toP,["train","R4","pcat","martorell",35,1,"Dirección Sant Vicenç de Calders."],["train","IGF","martorell","igualada",55,0,"En la misma estación (Martorell Central) cambia a FGC, línea R6 dirección Igualada. Billete aparte."]],"El barrio del Rec, con las antiguas curtidurías junto al canal; el Museo de la Piel en Cal Boyer, una fábrica de algodón del siglo XIX; la basílica de Santa Maria y la Rambla.","Igualada vivió del curtido de pieles durante siglos; en la Adoberia de Cal Granotes se ve cómo se trabajaba. El tren llegó desde Martorell en 1893."],
-["blanes","n",[r1("blanes",70,"Dirección Maçanet-Massanes. La estación está a las afueras: bus urbano o unos 25 min a pie hasta el centro.")],"El Jardí Botànic Marimurtra, colgado sobre el mar, y la roca de Sa Palomera.","Sa Palomera marca el inicio oficial de la Costa Brava."],
+["blanes","n",[r1("blanes",70,"Dirección Maçanet-Massanes. La estación está a las afueras: bus urbano al centro (2,80 €, solo efectivo, más o menos cada hora) o unos 25 min a pie.")],"El Jardí Botànic Marimurtra, colgado sobre el mar, y la roca de Sa Palomera.","Sa Palomera marca el inicio oficial de la Costa Brava."],
 ["garraf","s",[toS,["train","R2S","sants","garraf",35,1,"Dirección Sant Vicenç de Calders. No todos los trenes paran en Garraf."]],"Las casetas de baño verdes y blancas, el pequeño puerto y las Bodegas Güell.","El tramo de tren entre acantilados y túneles es de los más bonitos de Cataluña."],
 ["sitges","s",[toS,["train","R2S","sants","sitges",40,1,"Dirección Sant Vicenç de Calders. Fíjate en que sea R2 Sud: los regionales no paran en Sitges."]],"La iglesia sobre la roca junto al mar, el Cau Ferrat de Rusiñol, el Museu de Maricel y el paseo marítimo.","Cada octubre se celebra aquí el Festival de Cine Fantástico, y su carnaval es de los más famosos de España."],
 ["vilanova","s",[toS,["train","R2S","sants","vilanova",50,1,"Dirección Sant Vicenç de Calders."]],"El Museu del Ferrocarril de Catalunya, al lado de la estación, y la Biblioteca Museu Víctor Balaguer.","Es la tierra del xató, que Vilanova y Sitges se disputan."],
@@ -1235,10 +1238,12 @@ const LLC={},LSC={};
 // estaciones de otro ramal que quedan cerca de un extremo: no son del tramo (Tordera está entre Blanes y Maçanet)
 const BEYOND={"79606":["79607"]};
 const notBeyond=(i,l)=>!((BEYOND[RK[l[2]]]||[]).includes(i)||(BEYOND[RK[l[3]]]||[]).includes(i));
+// ordena las paradas en cadena (siempre la más cercana a la anterior), así una costa que gira no se desordena
+function chainSort(arr,A){const out=[];let cur=A,left=arr.slice();while(left.length){let bi=0,bd=1e12;left.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}arr.splice(0,arr.length,...out);return arr}
 function legLL(l){const k=l.slice(0,4).join("|");if(LLC[k])return LLC[k];let r=null;
- if(l[0]=="train"&&RK[l[2]]&&RK[l[3]]){const lines=realLines(l);if(lines.length){const A=kLL(l[2]),B=kLL(l[3]),ab=hav(A,B);
-  const mid=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).map(i=>{const p=[RS[i][1],RS[i][2]];return {p,da:hav(A,p),db:hav(p,B)}}).filter(o=>o.da+o.db<ab*1.18+800&&o.da<ab+300&&o.db<ab+300).sort((x,y)=>x.da-y.da).map(o=>o.p);
-  const ids=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).filter(i=>{const p=[RS[i][1],RS[i][2]];const da=hav(A,p),db=hav(p,B);return da+db<ab*1.18+800&&da<ab+300&&db<ab+300});LSC[k]=ids;
+ if(l[0]=="train"&&RK[l[2]]&&RK[l[3]]){const lines=realLines(l);if(lines.length){const A=kLL(l[2]),B=kLL(l[3]),ab=hav(A,B),EF=lines.includes("R1")?1.32:1.18;
+  const mid=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).map(i=>{const p=[RS[i][1],RS[i][2]];return {p,da:hav(A,p),db:hav(p,B)}}).filter(o=>o.da+o.db<ab*EF+800&&o.da<ab+300&&o.db<ab+300).sort((x,y)=>x.da-y.da).map(o=>o.p);chainSort(mid,A);
+  const ids=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).filter(i=>{const p=[RS[i][1],RS[i][2]];const da=hav(A,p),db=hav(p,B);return da+db<ab*EF+800&&da<ab+300&&db<ab+300});LSC[k]=ids;
   if(mid.length)r=[A,...mid,B]}}
  return LLC[k]=r||seg(l[1],l[2],l[3]).map(kLL)}
 // paradas del tramo, en orden, con la distancia recorrida hasta cada una
@@ -1246,14 +1251,14 @@ const LSO={};
 function legStops(l){const k=l.slice(0,4).join("|");if(LSO[k])return LSO[k];const ch=legLL(l),ids=LSC[k];if(!ids||!ids.length)return LSO[k]=null;
  const A=kLL(l[2]),mid=ids.map(i=>({id:i,n:RS[i][0],ll:[RS[i][1],RS[i][2]]})).sort((x,y)=>hav(A,x.ll)-hav(A,y.ll));
  const st=[{id:RK[l[2]],n:ST[l[2]][0],ll:A},...mid,{id:RK[l[3]],n:ST[l[3]][0],ll:kLL(l[3]),fin:1}];
- st.forEach(o=>{o.cum=ch.length>1?onPath(ch,o.ll).tot-onPath(ch,o.ll).rem:0});st[0].cum=0;
+ st.forEach(o=>{o.cum=ch.length>1?onPath(ch,o.ll).tot-onPath(ch,o.ll).rem:0});st[0].cum=0;st.sort((x,y)=>x.fin?1:y.fin?-1:x.cum-y.cum);
  return LSO[k]=st}
 // ¿cuál es la próxima parada? (nunca retrocede dentro del mismo tramo)
 function nextStop(l){const st=legStops(l);if(!st||!ME)return null;const ch=legLL(l),pi=onPath(ch,ME.ll),pr=pi.tot-pi.rem;
  let i=st.findIndex((o,j)=>j>0&&o.cum>pr-250);if(i<0)i=st.length-1;const k=`${TR.ph}-${TR.li}`;
  if(TR.nsk!==k){TR.nsk=k;TR.ns=0}if(i<TR.ns)i=TR.ns;
  const at=i>0&&i<st.length-1&&Math.abs(st[i].cum-pr)<=250&&hav(ME.ll,st[i].ll)<450?i:-1;
- return {st,i,at}}
+ return {st,i,at,pr}}
 let VOZ=null;
 const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
 function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
@@ -1297,7 +1302,7 @@ async function nextTrains(l){
  const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 async function returnTimes(id){
  const legs=tripLegs(id,"vuelta");const k=legs.findIndex(liveTT);if(k<0)return null;
  let m=k;while(m+1<legs.length&&liveTT(legs[m+1])&&legs[m+1][2]==legs[m][3])m++;
@@ -1360,8 +1365,8 @@ function loadML(){if(window.maplibregl)return Promise.resolve();if(MLP)return ML
  MLP=add("maplibre-gl.js").catch(()=>add("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"));return MLP}
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)};
 // colores al estilo de la app de Rodalies: azul marino de noche, gris claro de día
-const PAL={dark:{bg:"#1b2647",res:"#1e2a4f",park:"#1b3348",water:"#0d1830",bld:"#243159",minor:"#2c3f72",major:"#35508f",casing:"#16203d",mw:"#2a6f75",rail:"#4c8dff",txt:"#aab9e2",halo:"#1b2647",bnd:"#3b4a78"},
- light:{bg:"#f1f3f6",res:"#eceff3",park:"#dfeee2",water:"#b9d6ee",bld:"#e2e5ea",minor:"#ffffff",major:"#ffffff",casing:"#d3d9e2",mw:"#f6c58a",rail:"#2563eb",txt:"#4b5563",halo:"#ffffff",bnd:"#c3c9d4"}};
+const PAL={dark:{bg:"#232a33",res:"#28303a",park:"#22362e",water:"#123c66",bld:"#303945",minor:"#3a4452",major:"#4a5566",casing:"#1a2028",mw:"#5b6b4f",rail:"#6b7686",txt:"#aab9e2",halo:"#1b2647",bnd:"#3b4a78"},
+ light:{bg:"#f2f0ea",res:"#ebe8e0",park:"#d9ead6",water:"#9fcbec",bld:"#e2e5ea",minor:"#ffffff",major:"#ffffff",casing:"#d3d9e2",mw:"#f6c58a",rail:"#9aa3ad",txt:"#4b5563",halo:"#ffffff",bnd:"#c3c9d4"}};
 async function mlStyle(){
  const p=isDark()?PAL.dark:PAL.light;let st;
  try{st=await (await fetch("https://tiles.openfreemap.org/styles/positron")).json()}catch(e){st={version:8,sources:{},layers:[]}}
@@ -1393,24 +1398,30 @@ function addLayers(){
  m.addSource("me",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  m.addSource("nx",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  m.addSource("acc",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
- m.addLayer({id:"route-halo",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":dk?"#0b1226":"#ffffff","line-width":10,"line-opacity":.9}});
- m.addLayer({id:"route-solid",type:"line",source:"route",filter:["!=",["get","dash"],1],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":5.5}});
+ m.addSource("trn",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+ m.addLayer({id:"route-halo",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":dk?"#0b1226":"#ffffff","line-width":["interpolate",["linear"],["zoom"],9,8,14,14],"line-opacity":.95}});
+ m.addLayer({id:"route-solid",type:"line",source:"route",filter:["!=",["get","dash"],1],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],9,5,14,9]}});
  m.addLayer({id:"route-dash",type:"line",source:"route",filter:["==",["get","dash"],1],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":5,"line-dasharray":[1.2,1.6]}});
  m.addLayer({id:"stops",type:"circle",source:"stops",paint:{"circle-radius":["interpolate",["linear"],["zoom"],8,2.5,13,5],"circle-color":"#ffffff","circle-stroke-color":["get","c"],"circle-stroke-width":2}});
  m.addLayer({id:"st-dot",type:"circle",source:"st",minzoom:9,paint:{"circle-radius":["interpolate",["linear"],["zoom"],9,3,13,7,16,10],"circle-color":"#e8730c","circle-stroke-color":"#ffffff","circle-stroke-width":["interpolate",["linear"],["zoom"],9,1,14,2]}});
  m.addLayer({id:"st-r",type:"symbol",source:"st",minzoom:12.5,layout:{"text-field":"R","text-font":["Noto Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],12.5,8,16,12],"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":"#ffffff"}});
- m.addLayer({id:"st-name",type:"symbol",source:"st",minzoom:12,layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-offset":[0,1.25],"text-anchor":"top","text-optional":true},paint:{"text-color":dk?"#e8edf9":"#1f2937","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":1.6}});
+ m.addLayer({id:"st-name",type:"symbol",source:"st",minzoom:12,layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-offset":[0,1.25],"text-anchor":"top","text-optional":true,"text-variable-anchor":["top","bottom","right","left"],"text-radial-offset":1.1},paint:{"text-color":dk?"#e8edf9":"#1f2937","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":1.6}});
  m.addLayer({id:"ends",type:"circle",source:"ends",paint:{"circle-radius":["case",["==",["get","d"],1],10,6],"circle-color":["case",["==",["get","d"],1],"#e8730c","#ffffff"],"circle-stroke-color":["case",["==",["get","d"],1],"#ffffff",["get","c"]],"circle-stroke-width":3}});
- m.addLayer({id:"ends-name",type:"symbol",source:"ends",filter:["==",["get","d"],1],layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":15,"text-offset":[0,-1.4],"text-anchor":"bottom","text-allow-overlap":true},paint:{"text-color":dk?"#ffffff":"#111827","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
+ m.addLayer({id:"ends-name",type:"symbol",source:"ends",filter:["==",["get","d"],1],layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":15,"text-variable-anchor":["bottom","top","right","left"],"text-radial-offset":1.3},paint:{"text-color":dk?"#ffffff":"#111827","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
  m.addLayer({id:"nx",type:"circle",source:"nx",paint:{"circle-radius":9,"circle-color":"#facc15","circle-stroke-color":dk?"#0b1226":"#ffffff","circle-stroke-width":3}});
- m.addLayer({id:"nx-name",type:"symbol",source:"nx",layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":14,"text-offset":[0,-1.3],"text-anchor":"bottom","text-allow-overlap":true},paint:{"text-color":dk?"#fde68a":"#92400e","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
+ m.addLayer({id:"nx-name",type:"symbol",source:"nx",layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":14,"text-variable-anchor":["bottom","top","right","left"],"text-radial-offset":1.3,"text-allow-overlap":true},paint:{"text-color":dk?"#fde68a":"#92400e","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
+ m.addLayer({id:"trn",type:"circle",source:"trn",paint:{"circle-radius":9,"circle-color":"#e8730c","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
+ m.addLayer({id:"trn-name",type:"symbol",source:"trn",layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-variable-anchor":["top","bottom","right","left"],"text-radial-offset":1.2},paint:{"text-color":dk?"#fdba74":"#9a3412","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
  m.addLayer({id:"acc",type:"fill",source:"acc",paint:{"fill-color":"#3b82f6","fill-opacity":.14}});
  m.addLayer({id:"me-halo",type:"circle",source:"me",paint:{"circle-radius":16,"circle-color":"#3b82f6","circle-opacity":.22}});
  m.addLayer({id:"me-dot",type:"circle",source:"me",paint:{"circle-radius":8,"circle-color":"#2563eb","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
- lmRoute();paintMe();lmNext()}
+ lmRoute();paintMe();lmNext();lmTrain()}
 function lmNext(){if(!LM||!LMREADY)return;let F=[];if(TR&&TR.on===TR.li&&TR.ph!="dest"&&TR.ph!="fin"){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);
- if(ns){const o=ns.st[ns.i];F=[{type:"Feature",properties:{n:"Próxima: "+o.n},geometry:{type:"Point",coordinates:[o.ll[1],o.ll[0]]}}]}}
- LM.getSource("nx").setData({type:"FeatureCollection",features:F})}
+ if(ns){const o=ns.st[ns.i];F=[{type:"Feature",properties:{n:"Próxima: "+o.n},geometry:{type:"Point",coordinates:[o.ll[1],o.ll[0]]}}];NXID=o.id;NXN=o.n}}
+ if(!F.length){NXID=null;NXN=null}
+ LM.getSource("nx").setData({type:"FeatureCollection",features:F});
+ try{LM.setFilter("st-name",NXN?["!=",["get","n"],NXN]:null);LM.setFilter("ends-name",NXN?["all",["==",["get","d"],1],["!=",["get","n"],NXN]]:["==",["get","d"],1])}catch(e){}}
+let NXID=null,NXN=null;
 async function lmInit(){
  if(LM)return;try{await loadML()}catch(e){document.getElementById("lmoff").hidden=false;return}if(LM)return;
  const el=document.getElementById("lm");THEME=isDark();
@@ -1434,17 +1445,21 @@ async function stLive(i){if(!RP)return;const j=await live("dep",{s:i},45e3);cons
  el.innerHTML=v.length?`<ul>${v.map(t=>`<li><b>${t.h}</b>${t.x?' <i class="lt">cancelado</i>':t.r?` <i class="lt">+${t.r}</i>`:""} ${esc(t.l)} → ${esc(t.dst)}${t.a?` · andén ${esc(t.a)}`:""}</li>`).join("")}</ul>`:"No hay trenes en las próximas horas."}
 function lmRoute(){
  if(!LM||!LMREADY)return;const id=TR?TR.id:sel,F=[],E=[];
- if(id){legsOf(id).forEach(l=>{const ln=LN[l[1]],c=lineColor(ln.c);F.push({type:"Feature",properties:{c,dash:ln.bus||l[0]=="metro"||l[0]=="walk"?1:0},geometry:{type:"LineString",coordinates:legLL(l).map(p=>[p[1],p[0]])}});
+ if(id){legsOf(id).forEach(l=>{const ln=LN[l[1]],c=TR?"#f97316":lineColor(ln.c);F.push({type:"Feature",properties:{c,dash:ln.bus||l[0]=="metro"||l[0]=="walk"?1:0},geometry:{type:"LineString",coordinates:legLL(l).map(p=>[p[1],p[0]])}});
   [l[2],l[3]].forEach(k=>{if(k!=id){const p=kLL(k);E.push({type:"Feature",properties:{c,d:0,n:ST[k][0]},geometry:{type:"Point",coordinates:[p[1],p[0]]}})}})});
   const p=kLL(id);E.push({type:"Feature",properties:{c:"#e8730c",d:1,n:ST[id][0]},geometry:{type:"Point",coordinates:[p[1],p[0]]}})}
  const S=[];if(id)legsOf(id).forEach(l=>{legLL(l);const ids=LSC[l.slice(0,4).join("|")]||[],c=lineColor(LN[l[1]].c);ids.forEach(i=>S.push({type:"Feature",properties:{c},geometry:{type:"Point",coordinates:[RS[i][2],RS[i][1]]}}))});
  LM.getSource("stops").setData({type:"FeatureCollection",features:S});
  LM.getSource("route").setData({type:"FeatureCollection",features:F});LM.getSource("ends").setData({type:"FeatureCollection",features:E})}
 function lmMe(){if(!LM||!LMREADY||!ME)return;LM.getSource("me").setData({type:"Feature",geometry:{type:"Point",coordinates:[ME.ll[1],ME.ll[0]]}});
- LM.getSource("acc").setData(circleGeo(ME.ll,Math.min(ME.acc,500)));if(FOLLOW&&VIEW=="gps"&&TR)LM.easeTo({center:[ME.ll[1],ME.ll[0]],duration:600})}
+ LM.getSource("acc").setData(circleGeo(ME.ll,Math.min(ME.acc,500)));if(FOLLOW&&VIEW=="gps"&&TR)followView()}
+function followView(){const pts=[ME.ll];try{if(TR.on===TR.li){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);if(ns)ns.st.slice(ns.i,ns.i+3).forEach(o=>pts.push(o.ll))}}catch(e){}
+ if(pts.length<2){LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:Math.min(LM.getZoom(),14),duration:600});return}
+ let a=[180,90],b=[-180,-90];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0])];b=[Math.max(b[0],p[1]),Math.max(b[1],p[0])]});
+ LM.fitBounds([a,b],{padding:{top:50,bottom:50,left:40,right:40},maxZoom:14.5,duration:600})}
 function lmFit(){
  if(!LM)return;const id=TR?TR.id:sel;
- if(TR&&ME){FOLLOW=true;LM.jumpTo({center:[ME.ll[1],ME.ll[0]],zoom:15});return}
+ if(TR&&ME){FOLLOW=true;LM.jumpTo({center:[ME.ll[1],ME.ll[0]],zoom:13.5});followView();return}
  if(id){const pts=legsOf(id).flatMap(legLL);let a=[180,90],b=[-180,-90];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0])];b=[Math.max(b[0],p[1]),Math.max(b[1],p[0])]});LM.fitBounds([a,b],{padding:40,duration:0,maxZoom:15});return}
  if(ME){LM.jumpTo({center:[ME.ll[1],ME.ll[0]],zoom:15});return}
  LM.jumpTo({center:[2.2488,41.4456],zoom:13})}
@@ -1639,10 +1654,10 @@ function dstHint(tr,l){if(!l||l[0]!="train")return "";const d=[...new Set(tr.fil
 async function trainsFrom(o,l){const d=RK[l[3]];const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 function chgStation(l){const st=legStops(l);if(!st||!ME)return null;let best=null,bd=1e9;st.slice(0,-1).forEach(o=>{const dd=hav(ME.ll,o.ll);if(dd<bd){bd=dd;best=o}});return bd<800?best:null}
 const trainsHtml=(tr,l)=>tr==null?(liveTT(l)?(RP?'<p class="tpm2">Cargando próximos trenes…</p>':""):""):!tr.length?'<p class="tpm2">No encuentro trenes en las próximas horas. Mira la app de Renfe Cercanías.</p>':
- sumCard(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:""}llega ${t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
+ sumCard(tr.find(t=>!t.x))+whereHtml(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:""}llega ${t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
 // lista de paradas: en el tren, las que faltan (la próxima resaltada); antes de subir, todas
 let SHOWST=false;
 function stopsHtml(l,ride){if(l[0]!="train")return "";const st=legStops(l);if(!st||st.length<3)return "";
@@ -1673,7 +1688,7 @@ async function tripRender(force){
   ${eta!=null?`<div class="teta"><div><span>Tiempo restante</span><b>${durTxt(eta)}</b></div><div><span>Hora de llegada</span><b>${hmm(nowMin()+eta)}</b></div></div>`:""}
   ${(()=>{const ns=l[0]=="train"&&nextStop(l);if(!ns)return "";const o=ns.st[ns.i],left=ns.st.length-1-ns.i;
    return ns.at>0?`<div class="nxs"><span>Estás en la estación</span><b>${esc(o.n)}</b><small>Después: ${esc(ns.st[ns.i+1].n)} · te bajas en <b>${esc(ST[l[3]][0])}</b></small></div>`
-    :`<div class="nxs${o.fin?" fin":""}"><span>${o.fin?"Próxima parada: ¡te bajas!":"Próxima parada"}</span><b>${esc(o.n)}</b>${o.fin?"":`<small>Te bajas en <b>${esc(ST[l[3]][0])}</b> · ${left==1?"1 parada después":`${left} paradas después`}</small>`}</div>`})()}
+    :`<div class="nxs${o.fin?" fin":""}"><span>${o.fin?"Próxima parada: ¡te bajas!":"Próxima parada"}</span><b>${esc(o.n)}<em class="nxm"> · ${(()=>{const mm=Math.round(Math.max(0,o.cum-ns.pr)/750);return mm<1?"ya llega":`en ${mm} min`})()}</em></b>${o.fin?"":`<small>Te bajas en <b>${esc(ST[l[3]][0])}</b> · ${left==1?"1 parada después":`${left} paradas después`}</small>`}</div>`})()}
   <p>${s.rem!=null?`Faltan <b>${mtxt(s.rem)}</b>${eta!=null?` · ≈ ${eta} min`:""}. `:""}Te aviso antes de bajar.${s.off>2500?' <i class="lt">Parece que no vas por esta ruta.</i>':""}</p>
   ${stopsHtml(l,true)}
   ${legs[TR.li+1]?`<p class="tpm2">Después: ${legs[TR.li+1][0]=="walk"?"a pie":verb[legs[TR.li+1][0]].toLowerCase()+" "+lineB(legs[TR.li+1])} hasta ${esc(ST[legs[TR.li+1][3]][0])}.</p>`:""}
@@ -1786,7 +1801,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=18;
+const APPV=19;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -1794,7 +1809,7 @@ addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce(
 // versión fija durante el viaje: pide al service worker que no cambie la app hasta terminar
 function pinMsg(on){try{const k=location.pathname.endsWith("/")?"./index.html":"."+location.pathname.slice(location.pathname.lastIndexOf("/"));
  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{(navigator.serviceWorker.controller||r.active)&&(navigator.serviceWorker.controller||r.active).postMessage({pin:on?1:0,key:k})})}catch(e){}}
-{const _ts=tripStart;tripStart=function(){_ts.apply(this,arguments);pinMsg(1)}}
+{const _ts=tripStart;tripStart=function(id){_ts.apply(this,arguments);pinMsg(1);setTimeout(()=>precacheRoute(id),1500)}}
 {const _te=tripEnd;tripEnd=function(){_te.apply(this,arguments);pinMsg(0)}}
 try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
 // ---------- estilo de la app (como las otras apps) ----------
@@ -1812,6 +1827,30 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   if(e.target.closest("#thOpen"))show(true);else if(e.target.closest("#thClose")||e.target===sh)show(false)});
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&sh&&!sh.hidden)show(false)});
  addEventListener("storage",e=>{if(e.key==K&&e.newValue)set(e.newValue)})})();
+
+// ---------- dónde viene tu tren (estimado con los horarios de Rodalies) ----------
+const nowF=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+function whereTrain(t){if(!t||!t.p||t.io==null||t.io<1)return null;const now=nowF(),P=t.p.slice(0,t.io+1).filter(x=>RS[x[0]]);if(P.length<2)return null;
+ const tm=x=>{let v=toMin(x);if(v<now-720)v+=1440;return v};
+ if(now<tm(P[0][2]))return {txt:`aún no sale de <b>${esc(RS[P[0][0]][0])}</b> (sale a las ${P[0][2]})`,ll:[RS[P[0][0]][1],RS[P[0][0]][2]],m:tm(P[P.length-1][1])-now};
+ for(let j=0;j<P.length-1;j++){const a=tm(P[j][2]),b=tm(P[j+1][1]);if(now>=a&&now<b){const f=(now-a)/Math.max(.5,b-a),A=RS[P[j][0]],B=RS[P[j+1][0]];
+  const ll=[A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f];let best=null,bd=1e12;for(const i in RS){if(!RS[i][3].includes(t.l))continue;const d=hav(ll,[RS[i][1],RS[i][2]]);if(d<bd){bd=d;best=i}}
+  return {txt:bd<700?`pasando por <b>${esc(RS[best][0])}</b>`:`viene por <b>${esc(RS[best][0])}</b>`,ll,m:tm(P[P.length-1][1])-now}}
+  if(j+1<P.length-1&&now>=tm(P[j+1][1])&&now<tm(P[j+1][2]))return {txt:`está en <b>${esc(RS[P[j+1][0]][0])}</b>`,ll:[RS[P[j+1][0]][1],RS[P[j+1][0]][2]],m:tm(P[P.length-1][1])-now}}
+ return null}
+let TRPOS=null;
+function whereHtml(t){const w=whereTrain(t);TRPOS=w&&w.ll;lmTrain();if(!w)return "";const m=Math.round(w.m);
+ return `<p class="twh">🚆 Tu tren de las ${t.h} ${w.txt} · ${m<=0?"está llegando":`llega en ${m} min`}<small>Posición aproximada, según los horarios de Rodalies.</small></p>`}
+function lmTrain(){if(!LM||!LMREADY||!LM.getSource("trn"))return;LM.getSource("trn").setData({type:"FeatureCollection",features:TRPOS?[{type:"Feature",properties:{n:"Tu tren"},geometry:{type:"Point",coordinates:[TRPOS[1],TRPOS[0]]}}]:[]})}
+
+// ---------- guardar el mapa de la ruta antes de salir (para cuando no hay señal en el tren) ----------
+async function precacheRoute(id){if(!navigator.onLine||!id)return;try{
+ const tj=await (await fetch("https://tiles.openfreemap.org/planet")).json();const tpl=tj.tiles&&tj.tiles[0];if(!tpl)return;
+ const pts=["ida","vuelta"].flatMap(ph=>{try{return tripLegs(id,ph).flatMap(legLL)}catch(e){return []}});const T=new Set();
+ const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
+ for(let z=9;z<=14;z++){const b=z>=13?1:0;for(const p of pts){const x=tx(p[1],z),y=ty(p[0],z);for(let dx=-b;dx<=b;dx++)for(let dy=-b;dy<=b;dy++)T.add(`${z}/${x+dx}/${y+dy}`)}}
+ const L=[...T];let i=0;const work=async()=>{while(i<L.length){const [z,x,y]=L[i++].split("/");try{await fetch(tpl.replace("{z}",z).replace("{x}",x).replace("{y}",y))}catch(e){}}};
+ await Promise.all([work(),work(),work(),work()]);lsSet("vc-mapcache",{id,n:L.length,t:Date.now()})}catch(e){}}
 
 }
 </script>
