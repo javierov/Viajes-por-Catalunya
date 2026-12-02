@@ -508,7 +508,11 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .lugrow{display:flex;align-items:center;gap:12px;margin:6px 0 8px;flex-wrap:wrap}
 .lugrow .lug{margin:0}
 .clchip{min-height:38px!important;padding:0 14px!important}
-.cw{position:absolute;left:8px;top:80px;z-index:1;background:#000b;color:#fff;font:700 12.5px "Plus Jakarta Sans",sans-serif;border-radius:999px;padding:2px 9px;box-shadow:0 2px 6px #0004;pointer-events:none}
+.dest .card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.cw{display:flex;align-items:center;gap:6px;padding:6px 12px;font:700 13.5px/1.2 "Plus Jakarta Sans",sans-serif;color:var(--ink);pointer-events:none}
+.cw small{color:var(--mut);font-weight:600;font-size:12px}
+.card:has(.cw) .star,.card:has(.cw) .done{top:38px}
+.card:has(.cw) .pz{top:86px}
 .clp{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .clt{font:700 16px "Plus Jakarta Sans",sans-serif;margin:0 0 8px}
 .clv{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--line);font-size:14.5px;line-height:1.4}
@@ -1951,7 +1955,7 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
  // insignia de hoy en cada tarjeta, si la caluga está encendida
  function cards(){const dl=document.getElementById("dest");if(!dl)return;dl.querySelectorAll(".cw").forEach(x=>x.remove());
   if(!ON||!DATA)return;const off=Math.max(0,[0,1,2,3,4,5,6].findIndex(j=>one(0,j).t>=todayKey()));
-  dl.querySelectorAll(".card").forEach(c=>{const i=IDX[c.dataset.id];if(i==null)return;const x=one(i,off),cb=c.querySelector(".cb");if(cb)cb.insertAdjacentHTML("beforebegin",`<span class="cw" aria-label="Hoy: ${WC(x.c)[1]}, máxima ${x.mx} grados, mínima ${x.mn}">${WC(x.c)[0]} ${x.mx}°/${x.mn}°</span>`)})}
+  dl.querySelectorAll(".card").forEach(c=>{const i=IDX[c.dataset.id];if(i==null)return;const x=one(i,off);c.insertAdjacentHTML("afterbegin",`<span class="cw" aria-label="Hoy: ${WC(x.c)[1]}, máxima ${x.mx} grados, mínima ${x.mn}"><span aria-hidden="true">${WC(x.c)[0]}</span> ${x.mx}° / ${x.mn}° <small>hoy</small></span>`)})}
  CHIP.setAttribute("aria-pressed",String(ON));
  CHIP.addEventListener("click",()=>{ON=!ON;lsSet(KON,ON);CHIP.setAttribute("aria-pressed",String(ON));cards();if(ON)load().then(cards)});
  const dl0=document.getElementById("dest");if(dl0)new MutationObserver(()=>cards()).observe(dl0,{childList:true});
