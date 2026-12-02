@@ -1964,19 +1964,68 @@ function sceneMes(out,T){const S=[255,214,90];for(let i=0;i<6;i++){const x=(i*11
 function sceneSug(out,T){const Y=[255,214,90],Bl=[40,140,230];const r=4+Math.round(Math.sin(T*3)*0.6);for(let d=-r;d<=r;d++)for(let e=-r;e<=r;e++)if(d*d+e*e<=r*r)ledSet(out,10+d,9+e,Y);
  for(let k=0;k<8;k++){const q=k/8*6.283+T;ledSet(out,Math.round(10+Math.cos(q)*(r+3)),Math.round(9+Math.sin(q)*(r+3)),[255,170,60])}
  for(let x=0;x<64;x++){const y=17+Math.round(Math.sin(x*0.5+T*4));ledSet(out,x,y,Bl);ledSet(out,x,y+1,[20,70,140])}
+ // en invierno (nov a mar) el sol sale medio tapado por una nube que se mueve
+ if([10,11,0,1,2].includes(new Date().getMonth())){const cx=Math.round(12+Math.sin(T*0.7)*3),CL=[205,212,225],CS=[150,158,175];for(const [ox,oy,rr] of [[0,0,3],[4,-1,4],[8,0,3],[3,2,3]])for(let d=-rr;d<=rr;d++)for(let e=-rr;e<=rr;e++)if(d*d+e*e<=rr*rr)ledSet(out,cx+ox+d,11+oy+e,e>1?CS:CL)}
  let x=24;for(const ch of "HOY:")ledGlyph(out,ch,x,4,1,[110,200,255]),x+=4;const s=IDLE.sug;
  return Math.max(5,ledMsg(out,s?plain(s.n)+(s.t?" ~"+plain(s.t):"")+"  TOCA AQUI":"ELIGE UN PUEBLO",23,2,T,22,[255,176,60]))}
 const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿A dónde vamos hoy?","Ruta pastelera","Este mes",""];
 function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
- if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(s.i==0||s.i==2||s.i==3)idleData()}
+ if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(SCN[s.i]===sceneSug||SCN[s.i]===sceneMes)idleData()}
  const len=SCN[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
- const t=document.getElementById("ledt");if(t)t.textContent=s.i==3&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:SCAP[s.i]}
+ const t=document.getElementById("ledt");if(t)t.textContent=SCN[s.i]===sceneSug&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:SCAP[s.i]}
 {const _ls=ledSync;ledSync=function(){_ls();if(LED.on||LED.mode==="idle"&&false)return;const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
  const idle=!TR&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(idle&&LED.mode!=="idle"){idleData();box.hidden=false;LED.mode="idle";LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}}}
 {const _lt=ledTick;ledTick=function(ts){if(LED.on&&LED.mode==="idle"){if(TR){LED.on=false;LED.mode="";ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}return _lt(ts)}}
-document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&LED.sc.i==3&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
+document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
+// ---------- Navidad en la pantallita (solo en diciembre): trineo con renos, árbol, tió ----------
+function snow(out,T,n=22,h=40){for(let i=0;i<n;i++){const x=Math.round((i*17+Math.sin(T*1.3+i)*2+64)%64),y=Math.floor((T*(5+i%4*2)+i*7)%h);ledSet(out,x,y,[230,238,255])}}
+function sky(out,h=40){for(let y=0;y<h;y++)for(let x=0;x<64;x++)ledSet(out,x,y,[4,6,18+Math.floor(y*0.5)]);for(const [x,y] of [[5,3],[19,7],[33,2],[47,6],[59,10],[27,12],[11,14]])ledSet(out,x,y,[200,200,255])}
+function sceneSleigh(out,T){sky(out,26);// luna
+ for(let d=-4;d<=4;d++)for(let e=-4;e<=4;e++)if(d*d+e*e<=16&&!((d+2)*(d+2)+(e-1)*(e-1)<=12))ledSet(out,54+d,6+e,[255,240,180]);
+ // tejados con nieve
+ for(let x=0;x<64;x++){const h=x%16<8?20:22;for(let y=h;y<26;y++)ledSet(out,x,y,y==h?[235,240,255]:[40,30,50]);if(x%16==4&&!(Math.floor(T*2+x)%3==0))ledSet(out,x,h+3,[255,200,90])}
+ // trineo y renos cruzando el cielo
+ const x0=Math.round(-50+((T*20)%(64+60))),yb=9+Math.round(Math.sin(T*3)*2);const Bn=[140,90,50],Rd=[220,30,40],G=[255,214,90];
+ for(let k=0;k<3;k++){const rx=x0+28+k*8,ry=yb+Math.round(Math.sin(T*6+k)*1);// reno
+  for(let x=0;x<5;x++)ledSet(out,rx+x,ry,Bn);for(let x=1;x<4;x++)ledSet(out,rx+x,ry-1,Bn);ledSet(out,rx+5,ry-1,Bn);ledSet(out,rx+5,ry-2,Bn);ledSet(out,rx+6,ry-2,k==2?[255,40,40]:Bn);
+  ledSet(out,rx+4,ry-3,[200,170,120]);ledSet(out,rx+5,ry-4,[200,170,120]);const leg=Math.floor(T*8+k)%2;ledSet(out,rx+leg,ry+1,Bn);ledSet(out,rx+3+leg,ry+1,Bn)}
+ for(let x=x0+12;x<x0+28;x+=2)ledSet(out,x,yb-1+Math.round((x-x0)/12),[180,160,120]);// riendas
+ // trineo con Santa
+ for(let x=0;x<11;x++){ledSet(out,x0+x,yb+2,Rd);ledSet(out,x0+x,yb+1,Rd)}for(let x=-1;x<12;x++)ledSet(out,x0+x,yb+4,G);ledSet(out,x0-1,yb+3,G);ledSet(out,x0+11,yb+3,G);
+ for(let x=3;x<8;x++)for(let y=-3;y<1;y++)ledSet(out,x0+x,yb+y,Rd);for(let x=3;x<8;x++)ledSet(out,x0+x,yb-1,[250,250,250]);ledSet(out,x0+5,yb-4,[250,210,180]);ledSet(out,x0+6,yb-4,[250,210,180]);ledSet(out,x0+5,yb-5,Rd);ledSet(out,x0+6,yb-6,[255,255,255]);
+ for(let x=0;x<3;x++)for(let y=-2;y<1;y++)ledSet(out,x0+x,yb+y,[90,60,30]);// saco
+ // estela de chispas
+ for(let i=1;i<10;i++)if((i+Math.floor(T*12))%3)ledSet(out,x0-i*2,yb+3+Math.round(Math.sin(i+T*5)),[255,214,90].map(v=>v*(1-i/11)));
+ snow(out,T,10,26);return ledMsg(out,"¡FELIZ NAVIDAD!",28,2,T,22,[255,70,60])}
+function sceneTree(out,T){sky(out,40);const G1=[30,140,60],G2=[20,100,45],cx=16;
+ for(let r=0;r<22;r++){const w=Math.floor(r/2.2)+1;for(let x=-w;x<=w;x++)ledSet(out,cx+x,8+r,(x+r)%3?G1:G2)}
+ for(let y=30;y<34;y++)for(let x=-2;x<=2;x++)ledSet(out,cx+x,y,[110,60,30]);
+ // estrella
+ const st=Math.floor(T*3)%2?[255,240,120]:[255,200,40];ledSet(out,cx,6,st);ledSet(out,cx-1,7,st);ledSet(out,cx+1,7,st);ledSet(out,cx,7,st);ledSet(out,cx,8,st);ledSet(out,cx,5,st);
+ // luces que se encienden en cadena
+ const LC=[[255,60,60],[255,214,90],[80,180,255],[255,120,220]];for(let i=0;i<16;i++){const r=3+(i*7)%19,w=Math.floor(r/2.2)+1,x=cx+((i*5)%(2*w+1))-w;if((i+Math.floor(T*6))%4!=0)ledSet(out,x,8+r,LC[i%4])}
+ // regalos
+ for(const [x0,w,c] of [[3,6,[220,40,50]],[26,5,[60,120,230]],[31,4,[240,190,40]]]){for(let x=0;x<w;x++)for(let y=0;y<4;y++)ledSet(out,x0+x,30+y,x==Math.floor(w/2)||y==1?[255,240,200]:c)}
+ for(let x=0;x<64;x++)ledSet(out,x,34,[230,238,255]);snow(out,T,16,34);
+ const c1=Math.floor(T*2)%2?[255,70,60]:[255,214,90],c2=Math.floor(T*2)%2?[255,214,90]:[255,70,60];let xx=40;for(const ch of "BON")ledGlyph(out,ch,xx,8,2,c1),xx+=8;xx=37;for(const ch of "NADAL")ledGlyph(out,ch,xx,22,1,c2),xx+=5;return 7}
+function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)ledSet(out,x,y,[230,238,255]);
+ const hit=Math.floor(T*2.5)%2,jy=hit?1:0,Bk=[120,75,40],Bk2=[90,55,28],Bl=[200,40,50];
+ // el tronco con manta roja, cara sonriente y barretina
+ for(let x=10;x<34;x++)for(let y=0;y<9;y++)ledSet(out,x,20+y+jy,(x+y)%4?Bk:Bk2);for(let y=0;y<9;y++){ledSet(out,34,20+y+jy,[170,120,70]);ledSet(out,35,21+y+jy,[150,100,60])}
+ for(let x=10;x<27;x++)for(let y=0;y<7;y++)ledSet(out,x,19+y+jy+(y>3?3:0),(x+y)%5?Bl:[150,20,30]);
+ ledSet(out,31,23+jy,[20,20,20]);ledSet(out,34,23+jy,[20,20,20]);for(let x=31;x<35;x++)ledSet(out,x,26+jy,[60,20,20]);ledSet(out,30,25+jy,[60,20,20]);
+ for(let x=29;x<36;x++)ledSet(out,x,19+jy,Bl);for(let x=31;x<36;x++)ledSet(out,x,18+jy,Bl);ledSet(out,36,17+jy,Bl);ledSet(out,37,16+jy,Bl);
+ // patas
+ for(const lx of [14,28])for(let y=29;y<32;y++)ledSet(out,lx,y+jy,Bk2);
+ // el palo que golpea
+ const sx=hit?44:47,sy=hit?20:14;for(let i=0;i<9;i++)ledSet(out,sx+Math.round(i*0.6),sy-i,[170,130,80]);
+ if(hit){for(const [dx,dy] of [[-3,-3],[0,-5],[3,-3],[4,0]])ledSet(out,40+dx,22+dy,[255,214,90])}
+ // regalitos que salen volando
+ for(let i=0;i<3;i++){const k=((T*0.8+i*0.33)%1),x=Math.round(20+i*6+k*6),y=Math.round(30-Math.sin(k*3.14)*12);ledSet(out,x,y,[[80,180,255],[255,120,220],[255,214,90]][i]);ledSet(out,x+1,y,[[80,180,255],[255,120,220],[255,214,90]][i])}
+ snow(out,T,10,31);let x=1;for(const ch of "CAGA TIO")ledGlyph(out,ch,x,3,2,[255,214,90]),x+=8;return 7}
+{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!")}}
 
 }
 </script>
