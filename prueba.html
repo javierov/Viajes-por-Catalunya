@@ -1879,7 +1879,7 @@ function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride")
  ledPaint(buf);const t=document.getElementById("ledt");if(t)t.textContent=msg?(m<=0?"Tu tren ya llega":`Tu tren llega en ${m} min`):"";LED.raf=requestAnimationFrame(ledTick)}
 function ledSync(){const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
  if(k=="dest"||k=="fin"){if(!LED.yay)LED.yay=Date.now()}else LED.yay=0;const yay=LED.yay&&Date.now()-LED.yay<180000;
- LED.mode=yay?"yay":k=="ride"&&LEDR?"ride":"board";const want=(k=="board"&&LEDI||k=="ride"&&LEDR||yay)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ {const nm=yay?"yay":k=="ride"&&LEDR?"ride":"board";if(nm!=LED.mode)LED.t0=0;LED.mode=nm}const want=(k=="board"&&LEDI||k=="ride"&&LEDR||yay)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(yay&&!LED.yayT){LED.yayT=setTimeout(()=>{LED.yayT=0;ledSync()},180500)}
  if(want&&!LED.on){box.hidden=false;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}
  else if(!want&&LED.on){LED.on=false;cancelAnimationFrame(LED.raf);box.hidden=true}else if(!want)box.hidden=true}
@@ -1914,13 +1914,27 @@ function ledClock(t,r){const out=new Uint8ClampedArray(64*40*3),Wt=[235,240,245]
  return out}
 F35["+"]="000010111010000";
 // ¡LLEGASTE! con fuegos artificiales
-function ledYay(T){const out=new Uint8ClampedArray(64*40*3),COL=[[255,90,70],[255,214,90],[110,200,255],[160,255,140],[255,140,230],[255,176,60]];
- for(let b=0;b<4;b++){const per=1.7,tt=(T+b*0.45)%per,seed=Math.floor((T+b*0.45)/per)*7+b*13,rx=((seed*37)%44)+10,ry=((seed*17)%12)+7,c=COL[(seed+b)%COL.length];
-  if(tt<0.35){const y=Math.round(39-(39-ry)*(tt/0.35));ledSet(out,rx,y,[255,230,180]);ledSet(out,rx,y+1,[120,90,60])}
-  else{const k=(tt-0.35)/(per-0.35),r=2+k*11,fade=1-k;for(let i=0;i<20;i++){const q=i/20*6.283+seed;const x=Math.round(rx+Math.cos(q)*r),y=Math.round(ry+Math.sin(q)*r+k*k*5);if(fade>0.1&&(fade>0.4||(i+Math.floor(T*12))%2))ledSet(out,x,y,c.map(v=>v*Math.max(.35,fade)))}}}
- const msg="¡LLEGASTE!"+(LEDDEST?" "+plain(LEDDEST):""),w=[...msg].length*8;let x;
- if(w<=64){x=Math.floor((64-w)/2)}else x=64-Math.floor(T*18)%(w+64);
- for(const ch of plain(msg)==msg?msg:msg){ledGlyph(out,ch,x,25,2,Math.floor(T*3)%2?[255,214,90]:[255,176,60]);x+=8}
+function ledYay(T){const out=new Uint8ClampedArray(64*40*3);
+ const HUE=[[[255,250,220],[255,200,90],[255,120,40]],[[255,240,250],[255,150,200],[230,60,150]],[[245,235,255],[190,140,255],[120,70,230]],[[235,255,255],[120,230,255],[40,140,230]],[[255,255,230],[255,220,80],[200,140,30]],[[240,255,240],[140,255,140],[40,180,80]]];
+ const msg="¡LLEGASTE!"+(LEDDEST?" "+plain(LEDDEST):""),w=[...msg].length*8,SC=6,TXT=(w+64)/20,cyc=SC+TXT,ph=T%cyc,txt=ph>=SC,skyH=txt?22:30;
+ // cielo de noche, cerros, luces del pueblo y el agua
+ for(let y=0;y<40;y++)for(let x=0;x<64;x++){let c=null;if(y<skyH)c=[6,8,22+Math.floor(y*0.6)];ledSet(out,x,y,c||[0,0,0])}
+ if(!txt){const hill=x=>25+Math.round(2*Math.sin(x*0.21)+1.5*Math.sin(x*0.07+1));for(let x=0;x<64;x++){for(let y=hill(x);y<31;y++)ledSet(out,x,y,[14,18,30])}
+  for(let x=3;x<64;x+=5){if((x*7+Math.floor(T*2))%11)ledSet(out,x,30,[255,200,90])}for(let y=31;y<40;y++)for(let x=0;x<64;x++)ledSet(out,x,y,[4,6,16])}
+ // fuegos: crisantemos llenos (centro claro, borde de color), chispas doradas que caen
+ for(let b=0;b<5;b++){const per=1.6+(b%3)*0.3,pp=T+b*0.47,tt=pp%per,n=Math.floor(pp/per),seed=n*11+b*5,rx=8+((seed*29)%48),ry=5+((seed*13)%(txt?8:12)),H=HUE[(n*2+b)%HUE.length],R=7+(seed%5);
+  if(tt<0.32){const y=Math.round(skyH-(skyH-ry)*(tt/0.32));if(y<skyH){ledSet(out,rx,y,[255,235,190]);if(y+1<skyH)ledSet(out,rx,y+1,[200,120,50])}continue}
+  const k=(tt-0.32)/(per-0.32),r=R*Math.min(1,Math.pow(k*2.2,.55)),fade=k<0.45?1:Math.max(0,1-(k-0.45)/0.55),drop=k*k*4;
+  if(k<0.06){for(let d=-1;d<=1;d++)for(let e=-1;e<=1;e++)ledSet(out,rx+d,ry+e,[255,255,255])}
+  const rays=28;for(let i=0;i<rays;i++){const q=i/rays*6.283+n;for(let d=Math.max(1,r*0.35);d<=r;d+=1){const f=d/R,x=Math.round(rx+Math.cos(q)*d),y=Math.round(ry+Math.sin(q)*d+drop*f);if(y>=skyH)continue;
+    const c=f<0.45?H[0]:f<0.75?H[1]:H[2],tw=k>0.5&&((i*3+Math.floor(d)+Math.floor(T*16))%4==0);
+    if(k>0.6&&d<r*0.7)continue;const g=fade*(tw?1.15:1);if(g>0.06)ledSet(out,x,y,c.map(v=>Math.min(255,v*g)))}}
+  // chispas doradas que caen al final
+  if(k>0.55){for(let i=0;i<10;i++){const q=i/10*6.283+n*2,x=Math.round(rx+Math.cos(q)*R*0.9),y=Math.round(ry+Math.sin(q)*R*0.9+(k-0.55)*16);if(y<skyH&&(i+Math.floor(T*12))%3)ledSet(out,x,y,[255,200,80].map(v=>v*fade))}}}
+ // reflejo en el agua
+ if(!txt){for(let y=31;y<40;y++){const sy=30-(y-30)*2;if(sy<0)continue;for(let x=0;x<64;x++){const o=(sy*64+x)*3,a=(y*64+x)*3,wob=(x+y+Math.floor(T*6))%3==0?0.15:0.35;if(out[o]+out[o+1]+out[o+2]>120){out[a]=out[o]*wob;out[a+1]=out[o+1]*wob;out[a+2]=out[o+2]*wob}}}}
+ // letrero corrido
+ if(txt){let x=64-Math.floor((ph-SC)*20);for(const ch of msg){ledGlyph(out,ch,x,26,2,Math.floor(T*3)%2?[255,214,90]:[255,176,60]);x+=8}}
  ledPaint(out);const t=document.getElementById("ledt");if(t)t.textContent=LEDDEST?`¡Llegaste a ${LEDDEST}!`:"¡Llegaste!"}
 
 }
