@@ -1698,7 +1698,7 @@ async function tripRender(force){
   ${eta!=null?`<div class="teta"><div><span>Tiempo restante</span><b>${durTxt(eta)}</b></div><div><span>Hora de llegada</span><b>${hmm(nowMin()+eta)}</b></div></div>`:""}
   ${(()=>{const ns=l[0]=="train"&&nextStop(l);if(!ns)return "";const o=ns.st[ns.i],left=ns.st.length-1-ns.i;
    return ns.at>0?`<div class="nxs"><span>Estás en la estación</span><b>${esc(o.n)}</b><small>Después: ${esc(ns.st[ns.i+1].n)} · te bajas en <b>${esc(ST[l[3]][0])}</b></small></div>`
-    :`<div class="nxs${o.fin?" fin":""}"><span>${o.fin?"Próxima parada: ¡te bajas!":"Próxima parada"}</span><b>${esc(o.n)}<em class="nxm"> · ${(()=>{const mm=Math.round(Math.max(0,o.cum-ns.pr)/750);return mm<1?"ya llega":`en ${mm} min`})()}</em></b>${o.fin?"":`<small>Te bajas en <b>${esc(ST[l[3]][0])}</b> · ${left==1?"1 parada después":`${left} paradas después`}</small>`}</div>`})()}
+    :`<div class="nxs${o.fin?" fin":""}"><span>${o.fin?"Próxima parada: ¡te bajas!":"Próxima parada"}</span><b>${esc(o.n)}<em class="nxm"> · ${(()=>{const mm=Math.round(Math.max(0,o.cum-ns.pr)/750);LEDR={n:o.n,mm,fin:!!o.fin};setTimeout(ledSync,0);return mm<1?"ya llega":`en ${mm} min`})()}</em></b>${o.fin?"":`<small>Te bajas en <b>${esc(ST[l[3]][0])}</b> · ${left==1?"1 parada después":`${left} paradas después`}</small>`}</div>`})()}
   <p>${s.rem!=null?`Faltan <b>${mtxt(s.rem)}</b>${eta!=null?` · ≈ ${eta} min`:""}. `:""}Te aviso antes de bajar.${s.off>2500?' <i class="lt">Parece que no vas por esta ruta.</i>':""}</p>
   ${stopsHtml(l,true)}
   ${legs[TR.li+1]?`<p class="tpm2">Después: ${legs[TR.li+1][0]=="walk"?"a pie":verb[legs[TR.li+1][0]].toLowerCase()+" "+lineB(legs[TR.li+1])} hasta ${esc(ST[legs[TR.li+1][3]][0])}.</p>`:""}
@@ -1862,8 +1862,8 @@ async function precacheRoute(id){if(!navigator.onLine||!id)return;try{
  const L=[...T];let i=0;const work=async()=>{while(i<L.length){const [z,x,y]=L[i++].split("/");try{await fetch(tpl.replace("{z}",z).replace("{x}",x).replace("{y}",y))}catch(e){}}};
  await Promise.all([work(),work(),work(),work()]);lsSet("vc-mapcache",{id,n:L.length,t:Date.now()})}catch(e){}}
 // ---------- pantallita LED: el tren que llega (pixel art hecho con pixelfx) ----------
-let LEDI=null;const LED={img:null,px:null,f:0,t0:0,raf:0,on:false};
-const F35={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",":":"000010000010000","·":"000000010000000","!":"010010010000010","¡":"010000010010010"," ":"000000000000000","A":"010101111101101","B":"110101110101110","C":"011100100100011","D":"110101101101110","E":"111100110100111","G":"011100101101011","I":"111010010010111","L":"100100100100111","M":"101111111101101","N":"101111111111101","O":"010101101101010","P":"110101110100100","R":"110101110101101","S":"011100010001110","T":"111010010010010","U":"101101101101111","Y":"101101010010010","Z":"111001010100111"};
+var LEDI=null,LEDR=null;const LED={img:null,px:null,f:0,t0:0,raf:0,on:false};
+const F35={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",":":"000010000010000","·":"000000010000000","!":"010010010000010","¡":"010000010010010"," ":"000000000000000","A":"010101111101101","B":"110101110101110","C":"011100100100011","D":"110101101101110","E":"111100110100111","G":"011100101101011","I":"111010010010111","L":"100100100100111","M":"101111111101101","N":"110101101101101","O":"010101101101010","P":"110101110100100","R":"110101110101101","S":"011100010001110","T":"111010010010010","U":"101101101101111","Y":"101101010010010","Z":"111001010100111","F":"111100110100100","H":"101101111101101","J":"001001001101010","K":"101101110101101","Q":"010101101110011","V":"101101101101010","W":"101101111111101","X":"101101010101101","-":"000000111000000","'":"010010000000000",".":"000000000000010"};
 function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
 function ledFrame(n){const W=64,H=40,col=n%6,row=Math.floor(n/6),D=LED.px,out=new Uint8ClampedArray(W*H*3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
@@ -1871,18 +1871,37 @@ function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[.
  for(const ch of cs){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const X=x+gx*3+sx,Y=12+gy*3+sy;if(X<0||X>=W||Y<0||Y>=H)continue;const o=(Y*W+X)*3;out[o]=255;out[o+1]=176;out[o+2]=60}}x+=12}return {out,w:cs.length*12}}
 function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const g=c.getContext("2d");g.fillStyle="#07080a";g.fillRect(0,0,192,120);
  for(let y=0;y<40;y++)for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc(x*3+1.5,y*3+1.5,lit?1.35:1.05,0,6.283);g.fill()}}
-function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
+function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
  const msg=m==null?"":m<=0?"¡YA LLEGA!":`${LEDI.l} ${LEDI.h} · ${m} MIN`;
  const A=49/15,HOLD=1.2,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+SCR,k=T%cyc;let buf;
  if(k<A)buf=ledFrame(Math.min(48,Math.floor(k*15)));else if(k<A+HOLD)buf=ledFrame(48);else buf=ledText(msg,Math.floor((k-A-HOLD)*24)-64).out;
  if(m!=null&&m<=0&&k>=A&&Math.floor(T*2)%2)buf=ledFrame(48);
  ledPaint(buf);const t=document.getElementById("ledt");if(t)t.textContent=msg?(m<=0?"Tu tren ya llega":`Tu tren llega en ${m} min`):"";LED.raf=requestAnimationFrame(ledTick)}
 function ledSync(){const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
- const want=k=="board"&&LEDI&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ LED.mode=k=="ride"&&LEDR?"ride":"board";const want=(k=="board"&&LEDI||k=="ride"&&LEDR)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(want&&!LED.on){box.hidden=false;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}
  else if(!want&&LED.on){LED.on=false;cancelAnimationFrame(LED.raf);box.hidden=true}else if(!want)box.hidden=true}
 {const _wh=whereHtml;whereHtml=function(t){LEDI=t&&!t.x?{a:t.m,h:t.h,l:t.l}:null;setTimeout(ledSync,0);return _wh(t)}}
 {const _gr=gobRefresh;gobRefresh=function(){_gr();ledSync()}}
+
+// tablero LED en el tren: la vía con las paradas pasando, la próxima parpadeando y un letrero corrido
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ç/gi,"C").replace(/·/g," ").toUpperCase();
+function ledGlyph(out,ch,x,y,sz,c){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<sz;sy++)for(let sx=0;sx<sz;sx++){const X=x+gx*sz+sx,Y=y+gy*sz+sy;if(X<0||X>=64||Y<0||Y>=40)continue;const o=(Y*64+X)*3;out[o]=c[0];out[o+1]=c[1];out[o+2]=c[2]}}}
+function ledSet(out,x,y,c){if(x<0||x>=64||y<0||y>=40)return;const o=(y*64+x)*3;out[o]=c[0];out[o+1]=c[1];out[o+2]=c[2]}
+function ledRide(T){const out=new Uint8ClampedArray(64*40*3),A=[255,176,60],Wt=[235,240,245],O=[240,122,26],B=[20,24,30],Y=[255,214,90],G=[90,98,110];
+ const R=LEDR||{n:"",mm:0},near=R.mm<1;
+ // vía y paradas que pasan de derecha a izquierda (el tren va hacia la derecha)
+ const sp=near?6:14,off=Math.floor(T*sp)%20;for(let x=0;x<64;x++)ledSet(out,x,13,G);
+ for(let k=-1;k<5;k++){const x=k*20-off+10;for(let d=-1;d<=1;d++)for(let e=-1;e<=1;e++)if(Math.abs(d)+Math.abs(e)<2)ledSet(out,x+d,13+e,Wt)}
+ // la próxima parada: un punto grande que parpadea delante del tren
+ const nx=near?40:54;if(Math.floor(T*3)%2||near){for(let d=-2;d<=2;d++)for(let e=-2;e<=2;e++)if(d*d+e*e<=5)ledSet(out,nx+d,13+e,Y)}
+ // el tren de lado, con el morro naranja, rebotando un pelo
+ const bob=Math.floor(T*6)%2,tx=8;for(let x=0;x<22;x++)for(let y=0;y<6;y++){const X=tx+x,Yy=6+y+bob;let c=Wt;if(y==1||y==2)c=(x%4==1||x%4==2)?B:Wt;if(y==4)c=O;if(x>=19)c=y<3?B:O;if(x==21&&y==0)continue;ledSet(out,X,Yy,c)}
+ ledSet(out,tx+21,9+bob,Y);
+ // letrero corrido: PRÓXIMA: MATARÓ · EN 3 MIN
+ const msg=plain(R.fin?`TE BAJAS EN ${R.n}  `:`PROXIMA: ${R.n}  `)+(near?"¡YA LLEGA!":`EN ${R.mm} MIN`),w=[...msg].length*8,scr=Math.floor(T*18)%(w+64);
+ let x=64-scr;for(const ch of msg){ledGlyph(out,ch,x,24,2,R.fin&&Math.floor(T*2)%2?Y:A);x+=8}
+ ledPaint(out);const t=document.getElementById("ledt");if(t)t.textContent=`Próxima: ${R.n}`}
 
 }
 </script>
