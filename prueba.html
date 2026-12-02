@@ -503,25 +503,33 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .hero .help{right:12px}.hero .thb{right:58px}
 .hero .thb span,.hero .help .ht,.hero .help .chev{display:none!important}.hero .help .hq{display:inline!important}
 .hero .brand{padding-right:142px}
-/* Clima: tercer botón redondo y hoja con el pronóstico */
-.hero .thb.clb{right:104px}
-.clsb{max-height:90vh;overflow:auto}
-.clsel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Plus Jakarta Sans",sans-serif;padding:0 10px}
-.clv{margin:12px 0 8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--line);font-size:15px;line-height:1.4}
-.cld{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
-.cld button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px "Plus Jakarta Sans",sans-serif;cursor:pointer;min-height:80px;min-width:0}
+/* Clima: caluga junto a «Lugares», insignia en las tarjetas y bloque en la ficha del pueblo */
+.hero .brand{padding-right:96px}
+.lugrow{display:flex;align-items:center;gap:12px;margin:6px 0 8px;flex-wrap:wrap}
+.lugrow .lug{margin:0}
+.clchip{min-height:38px!important;padding:0 14px!important}
+.cw{position:absolute;left:8px;top:80px;z-index:1;background:#000b;color:#fff;font:700 12.5px "Plus Jakarta Sans",sans-serif;border-radius:999px;padding:2px 9px;box-shadow:0 2px 6px #0004;pointer-events:none}
+.clp{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.clt{font:700 16px "Plus Jakarta Sans",sans-serif;margin:0 0 8px}
+.clv{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.cld{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cld button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px "Plus Jakarta Sans",sans-serif;cursor:pointer;min-height:80px;min-width:0}
 .cld button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .cld .e{font-size:20px;line-height:1.25}.cld .t{font-weight:700;font-size:12px}.cld small{color:var(--mut);font-size:10px}
-.cldet{font-size:15px;line-height:1.45;margin:6px 0}
-.cldet b{font-size:16px}
+.cldet{font-size:14.5px;line-height:1.45;margin:6px 0}
+.cldet b{font-size:15.5px}
 .clw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.clw span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
-.clh{font-weight:700;font-size:14px;margin:14px 0 6px}
-.clbest{display:grid;gap:6px}
-.clbest button,.clgo,.clrt{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;width:100%}
-.clgo{background:var(--acc);border-color:var(--acc);color:#fff;justify-content:center;margin-top:12px}
+.clw span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13.5px}
+.clm summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.clbest{display:grid;gap:6px;margin-top:4px}
+.clbest button,.clrt{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;width:100%}
 .clrt{justify-content:center;margin-top:8px}
-.clnote{font-size:12px;color:var(--mut);margin:12px 0 0;line-height:1.4}
+.clnote{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.4}
+/* pantallita: llena todo su marco; el texto de abajo queda solo para lectores de pantalla */
+.mtop>.led{padding:0!important;position:relative;overflow:hidden;background:#07080a;border:3px solid #2b2f36;display:block}
+.mtop>.led::before{content:"";display:block;padding-top:62.5%}
+.mtop>.led canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0;border:0;box-shadow:none}
+.mtop>.led .ledt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media(max-width:480px){.hero{min-height:220px}}
 /* fotos de pueblos y dulces (Google Flow) */
@@ -582,7 +590,6 @@ body.tripon{padding-bottom:min(46vh,380px)}
   <div><h1>Viajes por Catalunya <span class="dsd">desde Badalona</span></h1><span class="by">por Javier Ovalle</span></div>
  </div>
  <button class="thb" id="thOpen" aria-haspopup="dialog" aria-controls="thSheet" aria-label="Estilo de la app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.3-1.7-.3-.9.2-1.8 1.2-1.8H17a4 4 0 0 0 4-4c0-5-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg><span>Estilo</span></button>
- <button class="thb clb" id="clOpen" aria-haspopup="dialog" aria-controls="clSheet" aria-label="El tiempo en tu destino"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.6M9 13.9v1M2.5 9h1.6M14.9 9h.6M4.4 4.4l1.1 1.1M13.6 4.4l-1.1 1.1"/><path d="M8.5 20.5h9.3a3.4 3.4 0 0 0 .4-6.8 4.8 4.8 0 0 0-9.2 1.2 2.9 2.9 0 0 0-.5 5.6z" fill="var(--hero1,#0b3a53)"/></svg></button>
  <button class="help" id="help" aria-expanded="false" aria-controls="howto" aria-label="Instrucciones"><span class="ht">Instrucciones</span><span class="hq" aria-hidden="true">?</span> <span class="chev" aria-hidden="true">▾</span></button>
  <svg class="tren" viewBox="0 0 400 40" aria-hidden="true"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/><rect x="100" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="100" y="24" width="96" height="4" fill="#e8730c"/><rect x="108" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="126" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="144" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="162" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="180" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="112" cy="36" r="3.4" fill="#082a3b"/><circle cx="128" cy="36" r="3.4" fill="#082a3b"/><circle cx="168" cy="36" r="3.4" fill="#082a3b"/><circle cx="184" cy="36" r="3.4" fill="#082a3b"/><rect x="200" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="200" y="24" width="96" height="4" fill="#e8730c"/><rect x="208" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="226" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="244" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="262" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="280" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="212" cy="36" r="3.4" fill="#082a3b"/><circle cx="228" cy="36" r="3.4" fill="#082a3b"/><circle cx="268" cy="36" r="3.4" fill="#082a3b"/><circle cx="284" cy="36" r="3.4" fill="#082a3b"/><g transform="translate(396 0) scale(-1 1)"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/></g><rect x="96" y="12" width="4" height="18" fill="#cfdde3"/><rect x="196" y="12" width="4" height="18" fill="#cfdde3"/><rect x="296" y="12" width="4" height="18" fill="#cfdde3"/></svg>
  <svg class="rails" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H400M0 32H400" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M6 18v18"/><path d="M22 18v18"/><path d="M38 18v18"/><path d="M54 18v18"/><path d="M70 18v18"/><path d="M86 18v18"/><path d="M102 18v18"/><path d="M118 18v18"/><path d="M134 18v18"/><path d="M150 18v18"/><path d="M166 18v18"/><path d="M182 18v18"/><path d="M198 18v18"/><path d="M214 18v18"/><path d="M230 18v18"/><path d="M246 18v18"/><path d="M262 18v18"/><path d="M278 18v18"/><path d="M294 18v18"/><path d="M310 18v18"/><path d="M326 18v18"/><path d="M342 18v18"/><path d="M358 18v18"/><path d="M374 18v18"/><path d="M390 18v18"/></g></svg>
@@ -600,7 +607,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <li>Los tiempos son aproximados: <b>revisa la hora de vuelta</b> antes de salir. Abajo del mapa tienes <b>«Qué cubre mi abono»</b>.</li>
 </ol></div></div>
 <div class="tabs edge" id="tabs"></div>
-<h2 class="lug">Lugares</h2>
+<div class="lugrow"><h2 class="lug">Lugares</h2><button type="button" class="tab clchip" id="clChip" aria-pressed="true" aria-label="Mostrar el tiempo de hoy en cada pueblo">☀️ Clima</button></div>
 <div class="car"><div class="dest" id="dest"></div><button class="arr l" id="al" aria-label="Anteriores">‹</button><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
 <div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
@@ -631,7 +638,6 @@ body.tripon{padding-bottom:min(46vh,380px)}
 </section>
 <section class="trip" id="trip" hidden aria-label="Viaje en curso"><div class="tph"><button id="tpx" aria-label="Ocultar o mostrar" aria-expanded="true">▾</button><div class="tpn"><b id="tpt">Viaje</b><span class="tpph" id="tpp">Ida</span></div><button id="tpmap">Mapa</button><button id="tpend">Terminar</button></div><div id="tpb" aria-live="polite"></div></section>
 <div class="vtoast" id="vtoast" role="alert"></div>
-<div class="ths" id="clSheet" role="dialog" aria-modal="true" aria-label="El tiempo en tu destino" hidden><div class="thsb clsb"><div class="thh"><b>El tiempo en tu destino</b><button type="button" class="thx" id="clClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label class="sr" for="clTown" style="position:absolute;left:-9999px">Pueblo</label><select class="clsel" id="clTown"></select><div id="clBody" aria-live="polite"></div></div></div>
 <div class="ths" id="thSheet" role="dialog" aria-modal="true" aria-label="Elegir estilo de la app" hidden><div class="thsb"><div class="thh"><b>Estilo de la app</b><button type="button" class="thx" id="thClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="thg"><button type="button" class="tcard" data-thm="rodalies" aria-label="Estilo Rodalies (original)" title="Rodalies (original)"><span class="tp" style="--a:#0b3a53;--b:#155e75;--c:#e8730c;--d:#fbfaf6"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="noche" aria-label="Estilo Noche elegante" title="Noche elegante"><span class="tp" style="--a:#0b0c0f;--b:#151920;--c:#b5cbf0;--d:#eef1f5"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="luminoso" aria-label="Estilo Luminoso negro" title="Luminoso negro"><span class="tp" style="--a:#f7f7f5;--b:#efefec;--c:#111214;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="cobalto" aria-label="Estilo Luminoso azul" title="Luminoso azul"><span class="tp" style="--a:#f6f7fb;--b:#e9eefa;--c:#1c3fa0;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="calido" aria-label="Estilo Cálido mediterráneo" title="Cálido mediterráneo"><span class="tp" style="--a:#f6efe3;--b:#efe3cf;--c:#c2603b;--d:#7a8b4a"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="natura" aria-label="Estilo Naturaleza y aventura" title="Naturaleza y aventura"><span class="tp" style="--a:#111d17;--b:#3e6b48;--c:#9cc3d5;--d:#8a6a45"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="sepia" aria-label="Estilo Sepia vintage" title="Sepia vintage"><span class="tp" style="--a:#f3ead8;--b:#ebdfc6;--c:#6b4423;--d:#b08a3e"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="mar" aria-label="Estilo Mar Mediterráneo" title="Mar Mediterráneo"><span class="tp" style="--a:#f4f8fb;--b:#e6f0f8;--c:#0b5ea8;--d:#0b5ea8"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="atardecer" aria-label="Estilo Atardecer" title="Atardecer"><span class="tp" style="--a:#1e1424;--b:#33223b;--c:#f7b896;--d:#f7b896"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="nordico" aria-label="Estilo Invierno nórdico" title="Invierno nórdico"><span class="tp" style="--a:#eef0f2;--b:#e2e5e9;--c:#1d2329;--d:#c8322f"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="contraste" aria-label="Estilo Alto contraste" title="Alto contraste"><span class="tp" style="--a:#000000;--b:#1c1c1c;--c:#ffffff;--d:#ffd400"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="rosa" aria-label="Estilo Rosado lady" title="Rosado lady"><span class="tp" style="--a:#fcf1f4;--b:#f6e1e8;--c:#c94f7c;--d:#c94f7c"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="morado" aria-label="Estilo Morado inclusivo" title="Morado inclusivo"><span class="tp" style="--a:#17122a;--b:#2a2148;--c:#c4b2ff;--d:#c4b2ff"><i></i><i></i><i></i></span></button></div></div></div>
 <p class="foot">Última actualización: 23 de noviembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
 </div>
@@ -1887,34 +1893,34 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&sh&&!sh.hidden)show(false)});
  addEventListener("storage",e=>{if(e.key==K&&e.newValue)set(e.newValue)})})();
 
-// ---------- Clima: pronóstico de 7 días por pueblo (Open-Meteo, gratis y sin clave) ----------
+// ---------- Clima: caluga junto a «Lugares», tiempo en las tarjetas y en la ficha del pueblo (Open-Meteo, gratis y sin clave) ----------
 (function(){
- const K="vc-clima",KT="vc-clima-town",SH=document.getElementById("clSheet"),OP=document.getElementById("clOpen"),SEL=document.getElementById("clTown"),BODY=document.getElementById("clBody");
- if(!SH||!OP||!SEL||!BODY)return;
- const TOWNS=[["badalona","Badalona (casa)",ST.badalona[1],ST.badalona[2]],...D.map(d=>[d[0],ST[d[0]][0],ST[d[0]][1],ST[d[0]][2]])];
- const IDX={};TOWNS.forEach((t,i)=>IDX[t[0]]=i);
- let DATA=null,TOWN="badalona",DAY=0,LOADING=false,ERR="";
+ const K="vc-clima2",KON="vc-clima-on",CHIP=document.getElementById("clChip");
+ if(!CHIP)return;
+ const TOWNS=D.map(d=>[d[0],ST[d[0]][0],ST[d[0]][1],ST[d[0]][2]]),IDX={};TOWNS.forEach((t,i)=>IDX[t[0]]=i);
+ let DATA=null,DAY=0,ERR="",P=null,ON=lsGet(KON,true)!==false;
  const WC=c=>c==0?["☀️","despejado"]:c==1?["🌤️","casi despejado"]:c==2?["⛅","parcialmente nublado"]:c==3?["☁️","nublado"]:(c==45||c==48)?["🌫️","niebla"]:(c>=51&&c<=57)?["🌦️","llovizna"]:(c>=61&&c<=67)?["🌧️","lluvia"]:(c>=71&&c<=77)?["🌨️","nieve"]:(c>=80&&c<=82)?["🌦️","chubascos"]:(c==85||c==86)?["🌨️","nevadas"]:c>=95?["⛈️","tormenta"]:["☁️","nublado"];
  const dayShort=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"}).replace(".","");
  const dayLong=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
- const day=(i,k)=>{const L=DATA.res[i];return L.daily[k]};
  function one(i,j){const d=DATA.res[i].daily;return {t:d.time[j],c:d.weather_code[j],mx:Math.round(d.temperature_2m_max[j]),mn:Math.round(d.temperature_2m_min[j]),p:d.precipitation_probability_max[j]==null?0:d.precipitation_probability_max[j],mm:d.precipitation_sum[j]||0,w:Math.round(d.wind_speed_10m_max[j]||0),sn:d.snowfall_sum[j]||0}}
  // cuanto mayor, mejor día para una excursión: sin lluvia, poco viento, ni helada ni calor
  const score=x=>100-x.p*.6-Math.min(x.mm,10)*4-Math.min(x.sn,10)*3-Math.max(0,x.w-20)*.8-Math.abs(x.mx-17)*1.5-(x.mn<0?10:0);
  const todayKey=()=>{const d=new Date(),m=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+m(d.getMonth()+1)+"-"+m(d.getDate())};
- function url(){const la=TOWNS.map(t=>t[2].toFixed(2)).join(","),lo=TOWNS.map(t=>t[3].toFixed(2)).join(",");
-  return "https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,snowfall_sum&timezone=Europe%2FMadrid&forecast_days=7&wind_speed_unit=kmh"}
- async function load(force){
+ const url=()=>"https://api.open-meteo.com/v1/forecast?latitude="+TOWNS.map(t=>t[2].toFixed(2)).join(",")+"&longitude="+TOWNS.map(t=>t[3].toFixed(2)).join(",")+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,snowfall_sum&timezone=Europe%2FMadrid&forecast_days=7&wind_speed_unit=kmh";
+ const okc=c=>c&&c.res&&c.res.length==TOWNS.length;
+ function load(force){
+  if(P)return P;
   const c=lsGet(K,null);
-  if(c&&c.res&&c.res.length==TOWNS.length&&!force&&Date.now()-c.t<36e5){DATA=c;return}
-  if(c&&c.res&&c.res.length==TOWNS.length)DATA=c;
-  if(!navigator.onLine&&DATA){return}
-  LOADING=true;ERR="";draw();
-  try{const r=await fetch(url());if(!r.ok)throw 0;const j=await r.json();const res=Array.isArray(j)?j:[j];if(res.length!=TOWNS.length)throw 0;
-   DATA={t:Date.now(),res:res.map(x=>({daily:x.daily}))};lsSet(K,DATA)}
-  catch(e){ERR=DATA?"No pude actualizar el tiempo; esto es lo último que tengo.":"No pude traer el tiempo. Revisa la conexión."}
-  LOADING=false;DAY=Math.min(DAY,6)}
- function chips(x){const o=[];
+  if(!DATA&&okc(c))DATA=c;
+  if(DATA&&!force&&Date.now()-DATA.t<36e5)return Promise.resolve();
+  if(!navigator.onLine&&DATA)return Promise.resolve();
+  P=(async()=>{ERR="";
+   try{const r=await fetch(url());if(!r.ok)throw 0;const j=await r.json();const res=Array.isArray(j)?j:[j];if(res.length!=TOWNS.length)throw 0;
+    DATA={t:Date.now(),res:res.map(x=>({daily:x.daily}))};lsSet(K,DATA)}
+   catch(e){ERR=DATA?"No pude actualizar el tiempo; esto es lo último que tengo.":"No pude traer el tiempo. Revisa la conexión."}
+   P=null})();
+  return P}
+ function chipsOf(x){const o=[];
   if(x.mn<=0)o.push("🥶 Puede helar: guantes y gorro");else if(x.mx<=11)o.push("🧥 Abrigo gordo");else if(x.mx<=16||x.mn<=5)o.push("🧥 Abrigo");else if(x.mx<=21)o.push("🧶 Capa de más");else o.push("👕 Ropa ligera");
   if(x.sn>=0.5)o.push("❄️ Nieve: calzado con agarre");
   if(x.p>=40||x.mm>=1)o.push("☂️ Paraguas");
@@ -1922,45 +1928,43 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   if((x.c==0||x.c==1)&&x.mx>=12)o.push("🕶️ Gafas de sol");
   if(x.c==45||x.c==48)o.push("🌫️ Niebla: sal con margen");
   return o}
- function draw(){
-  if(!DATA){BODY.innerHTML=LOADING?'<p class="clnote">Trayendo el tiempo…</p>':'<p class="clnote">'+(ERR||"")+'</p><button type="button" class="clrt" id="clRetry">Reintentar</button>';return}
-  const ti=IDX[TOWN],days=[0,1,2,3,4,5,6].map(j=>one(ti,j));
-  const off=days.findIndex(x=>x.t>=todayKey());if(off>0&&DAY<off)DAY=off;
-  const sc=days.map(score),st0=Math.max(0,off);let best=st0;for(let i=st0;i<7;i++)if(sc[i]>sc[best])best=i;
+ function body(id){
+  const nm=ST[id][0];
+  if(!DATA)return `<h3 class="clt">☀️ El tiempo en ${esc(nm)}</h3>`+(ERR?`<p class="clnote">${esc(ERR)}</p><button type="button" class="clrt" id="clRetry">Reintentar</button>`:`<p class="clnote">Trayendo el tiempo…</p>`);
+  const ti=IDX[id],days=[0,1,2,3,4,5,6].map(j=>one(ti,j)),tk=todayKey();
+  const off=Math.max(0,days.findIndex(x=>x.t>=tk));if(DAY<off)DAY=off;
+  const sc=days.map(score);let best=off;for(let i=off;i<7;i++)if(sc[i]>sc[best])best=i;
   const b=days[best],bd=WC(b.c)[1];
-  const isToday=days[best].t==todayKey();
-  const nm=TOWNS[ti][1].replace(" (casa)","");
-  const ver=sc[best]<35?`Semana complicada en ${esc(nm)}. El menos malo es <b>${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°, lluvia ${b.p}%.`:`El mejor día para ir a ${esc(nm)} es <b>${isToday?"hoy, ":""}${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°${b.p<20?", sin lluvia":", lluvia "+b.p+"%"}.`;
+  const ver=sc[best]<35?`Semana complicada en ${esc(nm)}. El menos malo es <b>${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°, lluvia ${b.p}%.`:`El mejor día para ir a ${esc(nm)} es <b>${b.t==tk?"hoy, ":""}${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°${b.p<20?", sin lluvia":", lluvia "+b.p+"%"}.`;
   const x=days[DAY],wc=WC(x.c);
-  const strip=days.map((d,j)=>`<button type="button" data-d="${j}" aria-pressed="${j==DAY}" aria-label="${esc(dayLong(d.t))}"><span>${j==0&&d.t==todayKey()?"hoy":esc(dayShort(d.t))}</span><span class="e" aria-hidden="true">${WC(d.c)[0]}</span><span class="t">${d.mx}°</span><small>${d.mn}°</small><small>${d.p}%</small></button>`).join("");
+  const strip=days.map((d,j)=>`<button type="button" data-d="${j}" aria-pressed="${j==DAY}" aria-label="${esc(dayLong(d.t))}"><span>${d.t==tk?"hoy":esc(dayShort(d.t))}</span><span class="e" aria-hidden="true">${WC(d.c)[0]}</span><span class="t">${d.mx}°</span><small>${d.mn}°</small><small>${d.p}%</small></button>`).join("");
   const rk=TOWNS.map((t,i)=>[i,score(one(i,DAY))]).filter(r=>r[0]!=ti).sort((a,c)=>c[1]-a[1]).slice(0,4);
-  const rkh=rk.map(([i])=>{const y=one(i,DAY);return `<button type="button" data-t="${TOWNS[i][0]}"><span>${WC(y.c)[0]} ${esc(TOWNS[i][1].replace(" (casa)",""))}</span><span>${y.mx}°/${y.mn}° · ${y.p}%</span></button>`}).join("");
-  const age=Math.round((Date.now()-DATA.t)/6e4);
-  const agetxt=age<2?"ahora mismo":age<90?`hace ${age} min`:`hace ${Math.round(age/60)} h`;
-  BODY.innerHTML=`<div class="clv">${ver}</div><div class="cld" role="group" aria-label="Días">${strip}</div>
+  const rkh=rk.map(([i])=>{const y=one(i,DAY);return `<button type="button" data-t="${TOWNS[i][0]}"><span>${WC(y.c)[0]} ${esc(TOWNS[i][1])}</span><span>${y.mx}°/${y.mn}° · ${y.p}%</span></button>`}).join("");
+  const age=Math.round((Date.now()-DATA.t)/6e4),agetxt=age<2?"ahora mismo":age<90?`hace ${age} min`:`hace ${Math.round(age/60)} h`;
+  return `<h3 class="clt">☀️ El tiempo en ${esc(nm)}</h3><div class="clv">${ver}</div><div class="cld" role="group" aria-label="Días">${strip}</div>
   <div class="cldet"><b>${wc[0]} ${esc(dayLong(x.t))}</b><br>${wc[1][0].toUpperCase()+wc[1].slice(1)}. Máx ${x.mx}° · Mín ${x.mn}° · Lluvia ${x.p}% (${x.mm.toFixed(1)} mm) · Viento hasta ${x.w} km/h${x.sn>=0.5?` · Nieve ${x.sn.toFixed(1)} cm`:""}</div>
-  <div class="clw">${chips(x).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
-  <div class="clh">Mejor tiempo ese día, en otros pueblos</div><div class="clbest">${rkh}</div>
-  ${TOWN!="badalona"?`<button type="button" class="clgo" id="clGo">Ver el viaje a ${esc(nm)}</button>`:""}
+  <div class="clw">${chipsOf(x).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+  <details class="clm"><summary>¿Dónde hace mejor tiempo ese día?</summary><div class="clbest">${rkh}</div></details>
   ${ERR?`<p class="clnote"><b>${esc(ERR)}</b></p><button type="button" class="clrt" id="clRetry">Reintentar</button>`:""}
-  <p class="clnote">Datos de Open-Meteo, actualizados ${agetxt}. Son una previsión, no una promesa: mira de nuevo antes de salir.</p>`}
- function fill(){SEL.innerHTML=TOWNS.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("");SEL.value=TOWN}
- async function open(){
-  TOWN=(typeof sel!="undefined"&&sel&&IDX[sel]!=null)?sel:(IDX[lsGet(KT,"")]!=null?lsGet(KT,""):"badalona");DAY=0;
-  fill();SH.hidden=false;document.getElementById("clClose").focus();draw();await load();if(!SH.hidden)draw()}
- function close(){SH.hidden=true;OP.focus()}
- SEL.addEventListener("change",()=>{TOWN=SEL.value;lsSet(KT,TOWN);draw()});
+  <p class="clnote">Datos de Open-Meteo, actualizados ${agetxt}. Es una previsión, no una promesa: mira de nuevo antes de salir.</p>`}
+ function drawPanel(){const el=document.getElementById("clp");if(el&&sel)el.innerHTML=body(sel)}
+ // insignia de hoy en cada tarjeta, si la caluga está encendida
+ function cards(){const dl=document.getElementById("dest");if(!dl)return;dl.querySelectorAll(".cw").forEach(x=>x.remove());
+  if(!ON||!DATA)return;const off=Math.max(0,[0,1,2,3,4,5,6].findIndex(j=>one(0,j).t>=todayKey()));
+  dl.querySelectorAll(".card").forEach(c=>{const i=IDX[c.dataset.id];if(i==null)return;const x=one(i,off),cb=c.querySelector(".cb");if(cb)cb.insertAdjacentHTML("beforebegin",`<span class="cw" aria-label="Hoy: ${WC(x.c)[1]}, máxima ${x.mx} grados, mínima ${x.mn}">${WC(x.c)[0]} ${x.mx}°/${x.mn}°</span>`)})}
+ CHIP.setAttribute("aria-pressed",String(ON));
+ CHIP.addEventListener("click",()=>{ON=!ON;lsSet(KON,ON);CHIP.setAttribute("aria-pressed",String(ON));cards();if(ON)load().then(cards)});
+ const dl0=document.getElementById("dest");if(dl0)new MutationObserver(()=>cards()).observe(dl0,{childList:true});
+ {const _p=panel;panel=function(){_p();if(!sel)return;const at=document.querySelector("#p .gob")||document.querySelector("#p .tot");if(!at)return;
+  at.insertAdjacentHTML("afterend",'<section class="clp" id="clp" aria-label="El tiempo en este pueblo"></section>');drawPanel();
+  if(!DATA||ERR||Date.now()-DATA.t>=36e5)load().then(()=>{drawPanel();cards()})}}
  document.addEventListener("click",e=>{
-  if(e.target.closest("#clOpen")){open();return}
-  if(e.target.closest("#clClose")||e.target===SH){close();return}
-  if(SH.hidden)return;
-  const d=e.target.closest(".cld button");if(d){DAY=+d.dataset.d;draw();return}
-  const t=e.target.closest(".clbest button");if(t){TOWN=t.dataset.t;lsSet(KT,TOWN);SEL.value=TOWN;draw();SH.querySelector(".clsb").scrollTo({top:0,behavior:"smooth"});return}
-  if(e.target.closest("#clRetry")){load(true).then(()=>{if(!SH.hidden)draw()});return}
-  if(e.target.closest("#clGo")){const id=TOWN;
+  const d=e.target.closest("#clp .cld button");if(d){DAY=+d.dataset.d;drawPanel();return}
+  const t=e.target.closest("#clp .clbest button");if(t){const id=t.dataset.t;
    if(!LIST().some(x=>x[0]==id)){zone="all";F.ab=F.t90=F.dia=F.sort=false;Q="";const q=document.getElementById("tq");if(q)q.value=""}
-   close();pick(id);const pn=document.getElementById("p");if(pn)pn.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}});
- document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!SH.hidden)close()});
+   pick(id);toMap();return}
+  if(e.target.closest("#clRetry"))load(true).then(()=>{drawPanel();cards()})});
+ load().then(()=>{cards();if(sel)drawPanel()});
 })();
 
 // ---------- dónde viene tu tren (estimado con los horarios de Rodalies) ----------
@@ -1994,8 +1998,12 @@ function ledFrame(n){const W=64,H=40,col=n%7,row=Math.floor(n/7),D=LED.px,out=ne
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
 function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[...str.toUpperCase()];let x=-off;
  for(const ch of cs){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const X=x+gx*3+sx,Y=12+gy*3+sy;if(X<0||X>=W||Y<0||Y>=H)continue;const o=(Y*W+X)*3;out[o]=255;out[o+1]=176;out[o+2]=60}}x+=12}return {out,w:cs.length*12}}
-function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const g=c.getContext("2d");g.fillStyle="#07080a";g.fillRect(0,0,192,120);
- for(let y=0;y<40;y++)for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc(x*3+1.5,y*3+1.5,lit?1.35:1.05,0,6.283);g.fill()}}
+function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const fr=c.parentNode,dp=Math.min(2,window.devicePixelRatio||1),W=Math.max(64,Math.round((fr.clientWidth||192)*dp)),H=Math.max(40,Math.round((fr.clientHeight||120)*dp));
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ // puntos cuadrados que llenan todo el marco: si sobra alto, el cielo y el suelo de la escena se prolongan
+ const g=c.getContext("2d"),s=W/64,R=Math.max(40,Math.round(H/s)),sy=H/R,top=Math.floor((R-40)/2),rd=Math.min(s,sy);
+ g.fillStyle="#07080a";g.fillRect(0,0,W,H);
+ for(let ry=0;ry<R;ry++){const y=Math.min(39,Math.max(0,ry-top));for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc((x+.5)*s,(ry+.5)*sy,(lit?.45:.35)*rd,0,6.283);g.fill()}}}
 function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}if(LED.mode=="yay"){ledYay((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
  const rr=LEDI&&LEDI.r>0?LEDI.r:0,msg=m==null?"":m<=0?"¡YA LLEGA!":`${LEDI.l} ${LEDI.h}${rr?` · RETRASO +${rr}`:""} · ${m} MIN`;
  const A=76/15,HOLD=1.2,CK=rr?2.6:0,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+CK+SCR,k=T%cyc;let buf;
