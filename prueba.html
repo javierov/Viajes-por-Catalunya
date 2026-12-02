@@ -1936,6 +1936,47 @@ function ledYay(T){const out=new Uint8ClampedArray(64*40*3);
  // letrero corrido
  if(txt){let x=64-Math.floor((ph-SC)*20);for(const ch of msg){ledGlyph(out,ch,x,26,2,Math.floor(T*3)%2?[255,214,90]:[255,176,60]);x+=8}}
  ledPaint(out);const t=document.getElementById("ledt");if(t)t.textContent=LEDDEST?`¡Llegaste a ${LEDDEST}!`:"¡Llegaste!"}
+// ---------- pantallita LED sin viaje: escenas entretenidas (tren que pasa, pastelito, este mes, idea para hoy) ----------
+F35["?"]="111001011000010";F35["¿"]="010000110100111";F35[","]="000000000010100";F35["~"]="000011110000000";
+const IDLE={sug:null,mes:"",last:-1};
+function idleData(){const cs=[...document.querySelectorAll('.card[data-id]')].filter(c=>c.offsetParent!==null);
+ if(cs.length){const d=new Date(),c=cs[(d.getDate()*7+d.getHours())%cs.length],h=c.querySelector("h3"),m=(c.textContent.match(/≈\s*([^·]+?)\s*·/)||[])[1];IDLE.sug={id:c.dataset.id,n:h?h.textContent.trim():c.dataset.id,t:m?m.replace(/\s+/g," ").trim():""}}
+ const now=document.getElementById("now");IDLE.mes="";if(now){let on=false;for(const el of now.children){if(el.classList.contains("nl")){if(on)break;on=true;continue}if(on){IDLE.mes=el.textContent.replace(/\s+/g," ").trim();break}}}}
+function ledMsg(out,msg,y,sz,T,spd,col){const w=[...msg].length*(sz*4),sc=Math.floor(T*spd)%(w+64);let x=64-sc;for(const ch of msg){ledGlyph(out,ch,x,y,sz,col);x+=sz*4}return (w+64)/spd}
+function sceneTrain(out,T){const Wt=[235,240,245],O=[240,122,26],B=[20,24,30],Y=[255,214,90],G=[90,98,110];
+ for(let x=0;x<64;x++){ledSet(out,x,17,G);if(x%4==0)ledSet(out,x,18,[60,66,76])}
+ const L=44,x0=Math.round(-L+((T*26)%(64+L+20))),bob=Math.floor(T*8)%2;
+ for(let x=0;x<L;x++)for(let y=0;y<8;y++){const X=x0+x,Yy=8+y-bob*0;let c=Wt;if(y>=1&&y<=3)c=(x%5==1||x%5==2||x%5==3)?B:Wt;if(y==5)c=O;if(x>=L-4)c=y<4?B:O;if(x<3)c=y<4?B:O;if((x==0||x==L-1)&&y==0)continue;if(x%11==10)c=[150,158,170];ledSet(out,X,Yy,c)}
+ ledSet(out,x0+L,13,Y);ledSet(out,x0+L+1,13,[255,240,180]);for(const wx of [4,10,L-11,L-5])ledSet(out,x0+wx,16,(Math.floor(T*10)%2)?[70,80,95]:[30,34,40]);
+ return ledMsg(out,"¿A DONDE VAMOS HOY?",24,2,T,22,[255,176,60])}
+function sceneCake(out,T){const bob=Math.round(Math.sin(T*5)*1.5),cx=14,P=[255,140,190],P2=[230,90,150],W=[255,240,245],R=[230,30,50],Br=[150,90,50],Br2=[110,60,30];
+ for(let i=0;i<14;i++){const sx=(i*13+7)%40,sy=Math.floor((T*14+i*9)%34);ledSet(out,sx,sy,[[255,214,90],[110,200,255],[160,255,140],[255,140,230]][i%4])}
+ // capacillo
+ for(let y=0;y<8;y++){const w=7-Math.floor(y/3);for(let x=-w;x<=w;x++)ledSet(out,cx+x,24+y+bob,x%2?Br:Br2)}
+ // crema en tres pisos
+ for(const [yy,w] of [[22,9],[19,7],[16,5],[13,3]])for(let x=-w;x<=w;x++){ledSet(out,cx+x,yy+bob,x%3==0?W:P);ledSet(out,cx+x,yy+1+bob,P2)}
+ ledSet(out,cx,10+bob,R);ledSet(out,cx+1,10+bob,R);ledSet(out,cx,11+bob,R);ledSet(out,cx+1,11+bob,R);ledSet(out,cx+1,9+bob,[60,140,60]);ledSet(out,cx+2,8+bob,[60,140,60]);
+ const tx=["RUTA","PASTE-","LERA"];tx.forEach((s,i)=>{let x=32;for(const ch of s){ledGlyph(out,ch,x,4+i*11,1,i==1?[255,140,190]:[255,176,60]);x+=4}});
+ for(const [x,y] of [[33,32],[45,35],[56,31]])if(Math.floor(T*4+x)%3==0)ledSet(out,x,y,[255,255,255]);return 6}
+function sceneMes(out,T){const S=[255,214,90];for(let i=0;i<6;i++){const x=(i*11+5)%64,y=(i*7+3)%18,on=Math.floor(T*5+i)%3==0;if(on){ledSet(out,x,y,S);ledSet(out,x-1,y,[160,120,40]);ledSet(out,x+1,y,[160,120,40]);ledSet(out,x,y-1,[160,120,40]);ledSet(out,x,y+1,[160,120,40])}}
+ let x=4;for(const ch of "ESTE MES")ledGlyph(out,ch,x,6,1,[110,200,255]),x+=4;
+ return Math.max(5,ledMsg(out,plain(IDLE.mes||"FIESTAS Y DULCES DE TEMPORADA"),20,2,T,22,[255,176,60]))}
+function sceneSug(out,T){const Y=[255,214,90],Bl=[40,140,230];const r=4+Math.round(Math.sin(T*3)*0.6);for(let d=-r;d<=r;d++)for(let e=-r;e<=r;e++)if(d*d+e*e<=r*r)ledSet(out,10+d,9+e,Y);
+ for(let k=0;k<8;k++){const q=k/8*6.283+T;ledSet(out,Math.round(10+Math.cos(q)*(r+3)),Math.round(9+Math.sin(q)*(r+3)),[255,170,60])}
+ for(let x=0;x<64;x++){const y=17+Math.round(Math.sin(x*0.5+T*4));ledSet(out,x,y,Bl);ledSet(out,x,y+1,[20,70,140])}
+ let x=24;for(const ch of "HOY:")ledGlyph(out,ch,x,4,1,[110,200,255]),x+=4;const s=IDLE.sug;
+ return Math.max(5,ledMsg(out,s?plain(s.n)+(s.t?" ~"+plain(s.t):"")+"  TOCA AQUI":"ELIGE UN PUEBLO",23,2,T,22,[255,176,60]))}
+const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿A dónde vamos hoy?","Ruta pastelera","Este mes",""];
+function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
+ if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(s.i==0||s.i==2||s.i==3)idleData()}
+ const len=SCN[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
+ const t=document.getElementById("ledt");if(t)t.textContent=s.i==3&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:SCAP[s.i]}
+{const _ls=ledSync;ledSync=function(){_ls();if(LED.on||LED.mode==="idle"&&false)return;const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
+ const idle=!TR&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(idle&&LED.mode!=="idle"){idleData();box.hidden=false;LED.mode="idle";LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}}}
+{const _lt=ledTick;ledTick=function(ts){if(LED.on&&LED.mode==="idle"){if(TR){LED.on=false;LED.mode="";ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}return _lt(ts)}}
+document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&LED.sc.i==3&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
+setTimeout(()=>{try{ledSync()}catch(e){}},1500);
 
 }
 </script>
