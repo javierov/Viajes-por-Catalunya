@@ -519,6 +519,15 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .led canvas{width:144px;height:90px;border-radius:8px;background:#07080a;border:3px solid #2b2f36;box-shadow:inset 0 0 0 1px #000,0 2px 6px #0006}
 .ledt{font-size:12px;font-weight:600;color:var(--mut)}
 @media(max-width:400px){.led canvas{width:128px;height:80px}}
+/* zona de arriba del mapa ordenada: a la izquierda el tipo de mapa y debajo los botones; a la derecha la pantallita */
+.mtop{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 12px;align-items:start}
+.mtop>.mv{grid-column:1;grid-row:1;justify-self:start}
+.mtop>.zoom{grid-column:1;grid-row:2;justify-self:start}
+.mtop>.led{grid-column:2;grid-row:1/3;justify-self:end;align-self:stretch;width:100%;max-width:260px;margin:0;gap:4px}
+.mtop>.led canvas{width:100%!important;height:auto!important;aspect-ratio:64/40;display:block}
+.mtop>.led .ledt{font-size:12.5px;text-align:center;line-height:1.2}
+.mtop:has(>.led[hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+@media(max-width:400px){.mtop{gap:6px 8px}.mtop .zoom{gap:4px}.mtop .zoom button{width:38px;height:38px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
