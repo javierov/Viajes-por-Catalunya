@@ -1865,7 +1865,7 @@ async function precacheRoute(id){if(!navigator.onLine||!id)return;try{
 var LEDI=null,LEDR=null,LEDDEST="";const LED={img:null,px:null,f:0,t0:0,raf:0,on:false};
 const F35={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",":":"000010000010000","·":"000000010000000","!":"010010010000010","¡":"010000010010010"," ":"000000000000000","A":"010101111101101","B":"110101110101110","C":"011100100100011","D":"110101101101110","E":"111100110100111","G":"011100101101011","I":"111010010010111","L":"100100100100111","M":"101111111101101","N":"110101101101101","O":"010101101101010","P":"110101110100100","R":"110101110101101","S":"011100010001110","T":"111010010010010","U":"101101101101111","Y":"101101010010010","Z":"111001010100111","F":"111100110100100","H":"101101111101101","J":"001001001101010","K":"101101110101101","Q":"010101101110011","V":"101101101101010","W":"101101111111101","X":"101101010101101","-":"000000111000000","'":"010010000000000",".":"000000000000010"};
 function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
-function ledFrame(n){const W=64,H=40,col=n%6,row=Math.floor(n/6),D=LED.px,out=new Uint8ClampedArray(W*H*3);
+function ledFrame(n){const W=64,H=40,col=n%7,row=Math.floor(n/7),D=LED.px,out=new Uint8ClampedArray(W*H*3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
 function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[...str.toUpperCase()];let x=-off;
  for(const ch of cs){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const X=x+gx*3+sx,Y=12+gy*3+sy;if(X<0||X>=W||Y<0||Y>=H)continue;const o=(Y*W+X)*3;out[o]=255;out[o+1]=176;out[o+2]=60}}x+=12}return {out,w:cs.length*12}}
@@ -1873,9 +1873,9 @@ function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;cons
  for(let y=0;y<40;y++)for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc(x*3+1.5,y*3+1.5,lit?1.35:1.05,0,6.283);g.fill()}}
 function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}if(LED.mode=="yay"){ledYay((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
  const rr=LEDI&&LEDI.r>0?LEDI.r:0,msg=m==null?"":m<=0?"¡YA LLEGA!":`${LEDI.l} ${LEDI.h}${rr?` · RETRASO +${rr}`:""} · ${m} MIN`;
- const A=49/15,HOLD=1.2,CK=rr?2.6:0,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+CK+SCR,k=T%cyc;let buf;
- if(k<A)buf=ledFrame(Math.min(48,Math.floor(k*15)));else if(k<A+HOLD)buf=ledFrame(48);else if(k<A+HOLD+CK)buf=ledClock(k-A-HOLD,rr);else buf=ledText(msg,Math.floor((k-A-HOLD-CK)*24)-64).out;
- if(m!=null&&m<=0&&k>=A&&Math.floor(T*2)%2)buf=ledFrame(48);
+ const A=76/15,HOLD=1.2,CK=rr?2.6:0,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+CK+SCR,k=T%cyc;let buf;
+ if(k<A)buf=ledFrame(Math.min(75,Math.floor(k*15)));else if(k<A+HOLD)buf=ledFrame(75);else if(k<A+HOLD+CK)buf=ledClock(k-A-HOLD,rr);else buf=ledText(msg,Math.floor((k-A-HOLD-CK)*24)-64).out;
+ if(m!=null&&m<=0&&k>=A&&Math.floor(T*2)%2)buf=ledFrame(75);
  ledPaint(buf);const t=document.getElementById("ledt");if(t)t.textContent=msg?(m<=0?"Tu tren ya llega":`Tu tren llega en ${m} min`):"";LED.raf=requestAnimationFrame(ledTick)}
 function ledSync(){const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
  if(k=="dest"||k=="fin"){if(!LED.yay)LED.yay=Date.now()}else LED.yay=0;const yay=LED.yay&&Date.now()-LED.yay<180000;
