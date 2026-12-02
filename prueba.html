@@ -532,7 +532,20 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .mtop>.led .ledt{font-size:12.5px;text-align:center;line-height:1.2}
 .mtop:has(>.led[hidden]){grid-template-columns:1fr}
 @media(max-width:400px){.mtop{gap:8px}.mtop>.mctl,.mtop>.led{padding:6px}.mtop .mctl .zoom{gap:4px}.mtop .mctl .zoom button{height:40px}.mtop .mctl .mv button{font-size:12.5px;padding:0 5px;letter-spacing:-.1px}}
-@media(min-width:700px){.mtop{grid-template-columns:auto minmax(0,300px);justify-content:space-between}.mtop .mctl .mv button{padding:0 14px}}
+
+
+/* botones del mapa: una barra segmentada como la de «Mapa / Calles y GPS», con iconos de la misma línea */
+.mtop>.mctl{display:grid;grid-template-rows:1fr 1fr;gap:8px;justify-content:stretch}
+.mtop .mctl .mv{height:100%;align-items:stretch}
+.mtop .mctl .mv button{flex:1 1 auto;white-space:normal;line-height:1.1;text-align:center;font-size:clamp(12px,3.4vw,14px);padding:0 4px;min-height:0}
+.mtop .mctl .zoom{display:flex;gap:0;height:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;box-sizing:border-box}
+.mtop .mctl .zoom button{flex:1 1 0;width:auto;height:auto;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;position:relative;transition:background .15s,transform .1s}
+.mtop .mctl .zoom button+button::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.mtop .mctl .zoom button svg{width:22px;height:22px}
+.mtop .mctl .zoom button:active{background:var(--card);transform:scale(.94)}
+.mtop .mctl .zoom #zme{color:var(--acc)}
+@media(hover:hover){.mtop .mctl .zoom button:hover{background:var(--card)}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -571,7 +584,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
- <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button><button id="zr" aria-label="Centrar el mapa" style="font-size:17px">⤢</button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox">
+ <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox">
   <div class="lm" id="lm" aria-label="Mapa de calles con tu posición"></div>
   
   
