@@ -498,8 +498,12 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tp i:nth-child(1){height:34%;background:var(--b)}
 .tp i:nth-child(2){height:8px;width:60%;margin:10px auto 6px;border-radius:4px;background:var(--c)}
 .tp i:nth-child(3){height:6px;width:40%;margin:0 auto;border-radius:3px;background:var(--d)}
-@media(max-width:480px){.thb{flex:1;justify-content:center}.hero{min-height:220px}}
-@media(max-width:400px){.thb{position:absolute;right:52px;top:10px;width:36px;min-height:36px;height:36px;padding:0;justify-content:center;flex:none}.thb span{display:none}.brand{padding-right:88px}}
+/* Estilo e Instrucciones: siempre dos botones redondos pequeños en la esquina de arriba, en todas las pantallas */
+.hero .help,.hero .thb{position:absolute!important;top:12px;width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;justify-content:center;flex:none!important;margin:0!important}
+.hero .help{right:12px}.hero .thb{right:58px}
+.hero .thb span,.hero .help .ht,.hero .help .chev{display:none!important}.hero .help .hq{display:inline!important}
+.hero .brand{padding-right:96px}
+@media(max-width:480px){.hero{min-height:220px}}
 /* fotos de pueblos y dulces (Google Flow) */
 .card .cimg{display:block;width:100%;height:112px;object-fit:cover;background:var(--line)}
 .gw>.gimg{width:110px;height:82px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
