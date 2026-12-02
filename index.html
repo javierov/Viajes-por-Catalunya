@@ -502,7 +502,39 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .hero .help,.hero .thb{position:absolute!important;top:12px;width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;justify-content:center;flex:none!important;margin:0!important}
 .hero .help{right:12px}.hero .thb{right:58px}
 .hero .thb span,.hero .help .ht,.hero .help .chev{display:none!important}.hero .help .hq{display:inline!important}
+.hero .brand{padding-right:142px}
+/* Clima: caluga junto a «Lugares», insignia en las tarjetas y bloque en la ficha del pueblo */
 .hero .brand{padding-right:96px}
+.lugrow{display:flex;align-items:center;gap:12px;margin:6px 0 8px;flex-wrap:wrap}
+.lugrow .lug{margin:0}
+.clchip{min-height:38px!important;padding:0 14px!important}
+.dest .card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.cw{display:flex;align-items:center;gap:6px;padding:6px 12px;font:700 13.5px/1.2 "Plus Jakarta Sans",sans-serif;color:var(--ink);pointer-events:none}
+.cw small{color:var(--mut);font-weight:600;font-size:12px}
+.card:has(.cw) .star,.card:has(.cw) .done{top:38px}
+.card:has(.cw) .pz{top:86px}
+.clp{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.clt{font:700 16px "Plus Jakarta Sans",sans-serif;margin:0 0 8px}
+.clv{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.cld{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cld button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px "Plus Jakarta Sans",sans-serif;cursor:pointer;min-height:80px;min-width:0}
+.cld button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cld .e{font-size:20px;line-height:1.25}.cld .t{font-weight:700;font-size:12px}.cld small{color:var(--mut);font-size:10px}
+.cldet{font-size:14.5px;line-height:1.45;margin:6px 0}
+.cldet b{font-size:15.5px}
+.clw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.clw span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13.5px}
+.clm summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.clbest{display:grid;gap:6px;margin-top:4px}
+.clbest button,.clrt{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;width:100%}
+.clrt{justify-content:center;margin-top:8px}
+.clnote{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.4}
+/* pantallita: llena todo su marco; el texto de abajo queda solo para lectores de pantalla */
+.mtop>.led{padding:0!important;position:relative;overflow:hidden;background:#07080a;border:3px solid #2b2f36;display:block}
+.mtop>.led::before{content:"";display:block;padding-top:62.5%}
+.mtop>.led canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0;border:0;box-shadow:none}
+.mtop>.led .ledt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 @media(max-width:480px){.hero{min-height:220px}}
 /* fotos de pueblos y dulces (Google Flow) */
 .card .cimg{display:block;width:100%;height:112px;object-fit:cover;background:var(--line)}
@@ -579,7 +611,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <li>Los tiempos son aproximados: <b>revisa la hora de vuelta</b> antes de salir. Abajo del mapa tienes <b>«Qué cubre mi abono»</b>.</li>
 </ol></div></div>
 <div class="tabs edge" id="tabs"></div>
-<h2 class="lug">Lugares</h2>
+<div class="lugrow"><h2 class="lug">Lugares</h2><button type="button" class="tab clchip" id="clChip" aria-pressed="true" aria-label="Mostrar el tiempo de hoy en cada pueblo">☀️ Clima</button></div>
 <div class="car"><div class="dest" id="dest"></div><button class="arr l" id="al" aria-label="Anteriores">‹</button><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
 <div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
@@ -1838,7 +1870,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=19;
+const APPV=20;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -1864,6 +1896,80 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   if(e.target.closest("#thOpen"))show(true);else if(e.target.closest("#thClose")||e.target===sh)show(false)});
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&sh&&!sh.hidden)show(false)});
  addEventListener("storage",e=>{if(e.key==K&&e.newValue)set(e.newValue)})})();
+
+// ---------- Clima: caluga junto a «Lugares», tiempo en las tarjetas y en la ficha del pueblo (Open-Meteo, gratis y sin clave) ----------
+(function(){
+ const K="vc-clima2",KON="vc-clima-on",CHIP=document.getElementById("clChip");
+ if(!CHIP)return;
+ const TOWNS=D.map(d=>[d[0],ST[d[0]][0],ST[d[0]][1],ST[d[0]][2]]),IDX={};TOWNS.forEach((t,i)=>IDX[t[0]]=i);
+ let DATA=null,DAY=0,ERR="",P=null,ON=lsGet(KON,true)!==false;
+ const WC=c=>c==0?["☀️","despejado"]:c==1?["🌤️","casi despejado"]:c==2?["⛅","parcialmente nublado"]:c==3?["☁️","nublado"]:(c==45||c==48)?["🌫️","niebla"]:(c>=51&&c<=57)?["🌦️","llovizna"]:(c>=61&&c<=67)?["🌧️","lluvia"]:(c>=71&&c<=77)?["🌨️","nieve"]:(c>=80&&c<=82)?["🌦️","chubascos"]:(c==85||c==86)?["🌨️","nevadas"]:c>=95?["⛈️","tormenta"]:["☁️","nublado"];
+ const dayShort=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"}).replace(".","");
+ const dayLong=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+ function one(i,j){const d=DATA.res[i].daily;return {t:d.time[j],c:d.weather_code[j],mx:Math.round(d.temperature_2m_max[j]),mn:Math.round(d.temperature_2m_min[j]),p:d.precipitation_probability_max[j]==null?0:d.precipitation_probability_max[j],mm:d.precipitation_sum[j]||0,w:Math.round(d.wind_speed_10m_max[j]||0),sn:d.snowfall_sum[j]||0}}
+ // cuanto mayor, mejor día para una excursión: sin lluvia, poco viento, ni helada ni calor
+ const score=x=>100-x.p*.6-Math.min(x.mm,10)*4-Math.min(x.sn,10)*3-Math.max(0,x.w-20)*.8-Math.abs(x.mx-17)*1.5-(x.mn<0?10:0);
+ const todayKey=()=>{const d=new Date(),m=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+m(d.getMonth()+1)+"-"+m(d.getDate())};
+ const url=()=>"https://api.open-meteo.com/v1/forecast?latitude="+TOWNS.map(t=>t[2].toFixed(2)).join(",")+"&longitude="+TOWNS.map(t=>t[3].toFixed(2)).join(",")+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,snowfall_sum&timezone=Europe%2FMadrid&forecast_days=7&wind_speed_unit=kmh";
+ const okc=c=>c&&c.res&&c.res.length==TOWNS.length;
+ function load(force){
+  if(P)return P;
+  const c=lsGet(K,null);
+  if(!DATA&&okc(c))DATA=c;
+  if(DATA&&!force&&Date.now()-DATA.t<36e5)return Promise.resolve();
+  if(!navigator.onLine&&DATA)return Promise.resolve();
+  P=(async()=>{ERR="";
+   try{const r=await fetch(url());if(!r.ok)throw 0;const j=await r.json();const res=Array.isArray(j)?j:[j];if(res.length!=TOWNS.length)throw 0;
+    DATA={t:Date.now(),res:res.map(x=>({daily:x.daily}))};lsSet(K,DATA)}
+   catch(e){ERR=DATA?"No pude actualizar el tiempo; esto es lo último que tengo.":"No pude traer el tiempo. Revisa la conexión."}
+   P=null})();
+  return P}
+ function chipsOf(x){const o=[];
+  if(x.mn<=0)o.push("🥶 Puede helar: guantes y gorro");else if(x.mx<=11)o.push("🧥 Abrigo gordo");else if(x.mx<=16||x.mn<=5)o.push("🧥 Abrigo");else if(x.mx<=21)o.push("🧶 Capa de más");else o.push("👕 Ropa ligera");
+  if(x.sn>=0.5)o.push("❄️ Nieve: calzado con agarre");
+  if(x.p>=40||x.mm>=1)o.push("☂️ Paraguas");
+  if(x.w>=30)o.push("🌬️ Cortaviento: hay viento");
+  if((x.c==0||x.c==1)&&x.mx>=12)o.push("🕶️ Gafas de sol");
+  if(x.c==45||x.c==48)o.push("🌫️ Niebla: sal con margen");
+  return o}
+ function body(id){
+  const nm=ST[id][0];
+  if(!DATA)return `<h3 class="clt">☀️ El tiempo en ${esc(nm)}</h3>`+(ERR?`<p class="clnote">${esc(ERR)}</p><button type="button" class="clrt" id="clRetry">Reintentar</button>`:`<p class="clnote">Trayendo el tiempo…</p>`);
+  const ti=IDX[id],days=[0,1,2,3,4,5,6].map(j=>one(ti,j)),tk=todayKey();
+  const off=Math.max(0,days.findIndex(x=>x.t>=tk));if(DAY<off)DAY=off;
+  const sc=days.map(score);let best=off;for(let i=off;i<7;i++)if(sc[i]>sc[best])best=i;
+  const b=days[best],bd=WC(b.c)[1];
+  const ver=sc[best]<35?`Semana complicada en ${esc(nm)}. El menos malo es <b>${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°, lluvia ${b.p}%.`:`El mejor día para ir a ${esc(nm)} es <b>${b.t==tk?"hoy, ":""}${esc(dayLong(b.t))}</b>: ${bd}, ${b.mx}°/${b.mn}°${b.p<20?", sin lluvia":", lluvia "+b.p+"%"}.`;
+  const x=days[DAY],wc=WC(x.c);
+  const strip=days.map((d,j)=>`<button type="button" data-d="${j}" aria-pressed="${j==DAY}" aria-label="${esc(dayLong(d.t))}"><span>${d.t==tk?"hoy":esc(dayShort(d.t))}</span><span class="e" aria-hidden="true">${WC(d.c)[0]}</span><span class="t">${d.mx}°</span><small>${d.mn}°</small><small>${d.p}%</small></button>`).join("");
+  const rk=TOWNS.map((t,i)=>[i,score(one(i,DAY))]).filter(r=>r[0]!=ti).sort((a,c)=>c[1]-a[1]).slice(0,4);
+  const rkh=rk.map(([i])=>{const y=one(i,DAY);return `<button type="button" data-t="${TOWNS[i][0]}"><span>${WC(y.c)[0]} ${esc(TOWNS[i][1])}</span><span>${y.mx}°/${y.mn}° · ${y.p}%</span></button>`}).join("");
+  const age=Math.round((Date.now()-DATA.t)/6e4),agetxt=age<2?"ahora mismo":age<90?`hace ${age} min`:`hace ${Math.round(age/60)} h`;
+  return `<h3 class="clt">☀️ El tiempo en ${esc(nm)}</h3><div class="clv">${ver}</div><div class="cld" role="group" aria-label="Días">${strip}</div>
+  <div class="cldet"><b>${wc[0]} ${esc(dayLong(x.t))}</b><br>${wc[1][0].toUpperCase()+wc[1].slice(1)}. Máx ${x.mx}° · Mín ${x.mn}° · Lluvia ${x.p}% (${x.mm.toFixed(1)} mm) · Viento hasta ${x.w} km/h${x.sn>=0.5?` · Nieve ${x.sn.toFixed(1)} cm`:""}</div>
+  <div class="clw">${chipsOf(x).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+  <details class="clm"><summary>¿Dónde hace mejor tiempo ese día?</summary><div class="clbest">${rkh}</div></details>
+  ${ERR?`<p class="clnote"><b>${esc(ERR)}</b></p><button type="button" class="clrt" id="clRetry">Reintentar</button>`:""}
+  <p class="clnote">Datos de Open-Meteo, actualizados ${agetxt}. Es una previsión, no una promesa: mira de nuevo antes de salir.</p>`}
+ function drawPanel(){const el=document.getElementById("clp");if(el&&sel)el.innerHTML=body(sel)}
+ // insignia de hoy en cada tarjeta, si la caluga está encendida
+ function cards(){const dl=document.getElementById("dest");if(!dl)return;dl.querySelectorAll(".cw").forEach(x=>x.remove());
+  if(!ON||!DATA)return;const off=Math.max(0,[0,1,2,3,4,5,6].findIndex(j=>one(0,j).t>=todayKey()));
+  dl.querySelectorAll(".card").forEach(c=>{const i=IDX[c.dataset.id];if(i==null)return;const x=one(i,off);c.insertAdjacentHTML("afterbegin",`<span class="cw" aria-label="Hoy: ${WC(x.c)[1]}, máxima ${x.mx} grados, mínima ${x.mn}"><span aria-hidden="true">${WC(x.c)[0]}</span> ${x.mx}° / ${x.mn}° <small>hoy</small></span>`)})}
+ CHIP.setAttribute("aria-pressed",String(ON));
+ CHIP.addEventListener("click",()=>{ON=!ON;lsSet(KON,ON);CHIP.setAttribute("aria-pressed",String(ON));cards();if(ON)load().then(cards)});
+ const dl0=document.getElementById("dest");if(dl0)new MutationObserver(()=>cards()).observe(dl0,{childList:true});
+ {const _p=panel;panel=function(){_p();if(!sel)return;const at=document.querySelector("#p .gob")||document.querySelector("#p .tot");if(!at)return;
+  at.insertAdjacentHTML("afterend",'<section class="clp" id="clp" aria-label="El tiempo en este pueblo"></section>');drawPanel();
+  if(!DATA||ERR||Date.now()-DATA.t>=36e5)load().then(()=>{drawPanel();cards()})}}
+ document.addEventListener("click",e=>{
+  const d=e.target.closest("#clp .cld button");if(d){DAY=+d.dataset.d;drawPanel();return}
+  const t=e.target.closest("#clp .clbest button");if(t){const id=t.dataset.t;
+   if(!LIST().some(x=>x[0]==id)){zone="all";F.ab=F.t90=F.dia=F.sort=false;Q="";const q=document.getElementById("tq");if(q)q.value=""}
+   pick(id);toMap();return}
+  if(e.target.closest("#clRetry"))load(true).then(()=>{drawPanel();cards()})});
+ load().then(()=>{cards();if(sel)drawPanel()});
+})();
 
 // ---------- dónde viene tu tren (estimado con los horarios de Rodalies) ----------
 const nowF=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
@@ -1896,8 +2002,12 @@ function ledFrame(n){const W=64,H=40,col=n%7,row=Math.floor(n/7),D=LED.px,out=ne
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
 function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[...str.toUpperCase()];let x=-off;
  for(const ch of cs){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const X=x+gx*3+sx,Y=12+gy*3+sy;if(X<0||X>=W||Y<0||Y>=H)continue;const o=(Y*W+X)*3;out[o]=255;out[o+1]=176;out[o+2]=60}}x+=12}return {out,w:cs.length*12}}
-function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const g=c.getContext("2d");g.fillStyle="#07080a";g.fillRect(0,0,192,120);
- for(let y=0;y<40;y++)for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc(x*3+1.5,y*3+1.5,lit?1.35:1.05,0,6.283);g.fill()}}
+function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const fr=c.parentNode,dp=Math.min(2,window.devicePixelRatio||1),W=Math.max(64,Math.round((fr.clientWidth||192)*dp)),H=Math.max(40,Math.round((fr.clientHeight||120)*dp));
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ // puntos cuadrados que llenan todo el marco: si sobra alto, el cielo y el suelo de la escena se prolongan
+ const g=c.getContext("2d"),s=W/64,R=Math.max(40,Math.round(H/s)),sy=H/R,top=Math.floor((R-40)/2),rd=Math.min(s,sy);
+ g.fillStyle="#07080a";g.fillRect(0,0,W,H);
+ for(let ry=0;ry<R;ry++){const y=Math.min(39,Math.max(0,ry-top));for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc((x+.5)*s,(ry+.5)*sy,(lit?.45:.35)*rd,0,6.283);g.fill()}}}
 function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}if(LED.mode=="yay"){ledYay((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
  const rr=LEDI&&LEDI.r>0?LEDI.r:0,msg=m==null?"":m<=0?"¡YA LLEGA!":`${LEDI.l} ${LEDI.h}${rr?` · RETRASO +${rr}`:""} · ${m} MIN`;
  const A=76/15,HOLD=1.2,CK=rr?2.6:0,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+CK+SCR,k=T%cyc;let buf;
