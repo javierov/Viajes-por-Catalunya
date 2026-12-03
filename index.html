@@ -1870,7 +1870,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=20;
+const APPV=21;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2165,6 +2165,63 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 {const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!")}}
 
 }
+</script>
+<script>
+/* Estadísticas anónimas (GoatCounter): sin cookies, sin cuentas, sin ubicación ni nombres.
+   Solo cuentan dentro de la app de Android. Se apagan con «Estadísticas anónimas» en Instrucciones.
+   Para probarlas en un navegador: abrir la página con ?gctest (guarda los eventos en window.vcStatsLog y no envía nada). */
+(function(){
+  const GC="https://javierov.goatcounter.com/count",APP="Viajes por Catalunya",Q="vc-gcq",OFF="vc-nostats";
+  const test=/[?&]gctest\b/.test(location.search);
+  let native=false;
+  try{const C=window.Capacitor;native=!!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))}catch(e){}
+  if(!native&&!test)return;
+  const LOG=window.vcStatsLog=[];
+  const off=()=>{try{return localStorage.getItem(OFF)==="1"}catch(e){return false}};
+  /* interruptor en «Instrucciones» */
+  try{const hw=document.querySelector("#howto > div");if(hw&&!document.getElementById("gcToggle")){
+    hw.insertAdjacentHTML("beforeend",'<p class="gcs" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gcToggle" style="margin-top:3px"><span><b>Estadísticas anónimas</b>: cuentan qué pantallas y botones se usan para mejorar la app. Sin nombre, sin cuenta y sin tu ubicación. Desmárcalas si no quieres que se cuente nada.</span></label></p>');
+    const cb=document.getElementById("gcToggle");cb.checked=!off();
+    cb.addEventListener("change",()=>{try{if(cb.checked)localStorage.removeItem(OFF);else localStorage.setItem(OFF,"1")}catch(e){}})}}catch(e){}
+  function url(p,ev,t){const u=new URLSearchParams({p:p,t:t||p,s:screen.width,rnd:Math.random().toString(36).slice(2)});if(ev)u.set("e","true");return GC+"?"+u}
+  function load(){try{return JSON.parse(localStorage.getItem(Q)||"[]")}catch(e){return[]}}
+  function save(a){try{localStorage.setItem(Q,JSON.stringify(a.slice(-80)))}catch(e){}}
+  function send(u){if(off())return;if(test){LOG.push(decodeURIComponent(u));return}
+    if(!navigator.onLine){save(load().concat(u));return}
+    const i=new Image();i.onerror=()=>save(load().concat(u));i.src=u}
+  function flush(){if(off()||test||!navigator.onLine)return;const a=load();if(!a.length)return;save([]);a.forEach(send)}
+  const lastEv={};const ev=n=>{try{const now=Date.now();if(lastEv[n]&&now-lastEv[n]<800)return;lastEv[n]=now;send(url(APP+" · "+n,true))}catch(e){}};
+  const once={};const ev1=n=>{if(once[n])return;once[n]=1;ev(n)};
+  window.addEventListener("online",flush);flush();
+  /* visita (cuenta aperturas de la app) */
+  send(url(test?"/gctest":"/app",false,APP));
+  /* viajes (se detectan por la pantalla, no por el código interno) */
+  const cardName=c=>{try{return c.querySelector(".cb b").textContent.trim()}catch(e){return c.dataset.id}};
+  const selTown=()=>{const c=document.querySelector('.card[aria-pressed="true"]');return c?cardName(c):"un pueblo"};
+  let arrived={},lastTheme=null;
+  try{const tp=document.getElementById("trip");if(tp)new MutationObserver(()=>{const h=tp.querySelector("h3");const m=h&&/^Llegaste a (.+)/.exec(h.textContent.trim());if(m&&!arrived[m[1]]){arrived[m[1]]=1;ev("llegó a su destino: "+m[1])}}).observe(tp,{childList:true,subtree:true,characterData:true})}catch(e){}
+  const A={on:"subió al tren",off:"se bajó del tren",pick:"se bajó en otra parada",chg:"usó «Cambio de tren aquí»",home:"usó «Vuelvo a casa desde aquí»",menu:"abrió «Algo cambió…»",vtest:"probó la voz",stops:"abrió la lista de paradas",vis:"marcó el pueblo como visitado",end:"cerró el aviso del viaje"};
+  const ZN={pas:"Ruta pastelera"};
+  /* toques */
+  document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+    const c=t.closest(".card[data-id]");if(c){ev("pueblo: "+cardName(c));return}
+    const gb=t.closest("#gob");if(gb){if(/Empezar viaje/.test(gb.textContent)){arrived={};ev("empezó un viaje a "+selTown())}return}
+    const a=t.closest("[data-a]");if(a){const n=A[a.dataset.a];if(n)ev(n);return}
+    if(t.closest("[data-tw]")){ev("usó «Avísame para este tren»");return}
+    if(t.closest("#clChip")){ev("tocó «Clima»");return}
+    if(t.closest("#thOpen")){ev1("abrió «Estilo»");return}
+    const th=t.closest("[data-thm]");if(th){if(lastTheme!==th.dataset.thm){lastTheme=th.dataset.thm;ev("estilo: "+th.dataset.thm)}return}
+    if(t.closest("#help")){ev1("abrió «Instrucciones»");return}
+    const v=t.closest("[data-v]");if(v){ev("mapa: "+(v.dataset.v=="gps"?"Calles y GPS":"Mapa dibujado"));return}
+    const z=t.closest("[data-zone]");if(z){ev("zona: "+(ZN[z.dataset.zone]||z.dataset.zone));return}
+    const tb=t.closest("#tabs .tab");if(tb){ev("pestaña: "+tb.textContent.trim().slice(0,30));return}
+    const fl=t.closest("#filt button");if(fl){ev("filtro: "+fl.textContent.trim().slice(0,30));return}
+    if(t.closest("[data-g]")){ev1("miró el glosario pastelero");return}
+    if(t.closest("[data-op=go]")){ev("abrió la encuesta");return}
+    if(t.closest("#zme,#mechip")){ev1("usó «◎ Dónde estoy»");return}
+    if(t.closest("#led")){ev1("tocó la pantallita");return}
+  },true);
+})();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
 </body>
