@@ -1585,7 +1585,7 @@ const PRICE_NOTE='<p class="pnote">Precios aproximados de un billete de ida por 
 function priceNote(){const ol=document.querySelector("#p ol.steps");if(!ol||document.querySelector("#p .pnote"))return;if([...ol.querySelectorAll(".tag.out")].some(t=>/€/.test(t.textContent)))ol.insertAdjacentHTML("afterend",PRICE_NOTE)}
 // ---- Encuesta común («opinion/» del cuestionario): botón «¿Qué tal tu viaje?» ----
 const OP_APP="Viajes por Catalunya";
-const OP_URL="https://javierov.github.io/viajes-disenados-a-mano/opinion/?a="+encodeURIComponent(OP_APP)+"&s="+encodeURIComponent("mapa,donde,trayectos,Modo viaje,Próxima parada,Horarios en vivo,Avisos de Rodalies,Ruta pastelera");
+const OP_URL="https://viajes-disenados-a-mano.pages.dev/opinion/?a="+encodeURIComponent(OP_APP)+"&s="+encodeURIComponent("mapa,donde,trayectos,Modo viaje,Próxima parada,Horarios en vivo,Avisos de Rodalies,Ruta pastelera");
 const opDone=()=>{try{return localStorage.getItem("tvdm-opinion:"+OP_APP)!=null}catch(e){return false}};
 const opShow=()=>lsGet("vc-op-ready",0)&&!opDone()&&lsGet("vc-op-later","")!=today();
 function opReady(){if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
