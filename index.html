@@ -1870,7 +1870,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=22;
+const APPV=23;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2194,6 +2194,10 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
   const lastEv={};const ev=n=>{try{const now=Date.now();if(lastEv[n]&&now-lastEv[n]<800)return;lastEv[n]=now;send(url(APP+" · "+n,true))}catch(e){}};
   const once={};const ev1=n=>{if(once[n])return;once[n]=1;ev(n)};
   window.addEventListener("online",flush);flush();
+  /* rato seguido con la app en pantalla: «usó N min» al llegar a 1, 5, 15, 30 y 60 min (vuelve a empezar al salir de la app) */
+  let shownAt=document.hidden?0:Date.now(),reached={};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){shownAt=0;reached={}}else shownAt=Date.now()});
+  setInterval(()=>{if(!shownAt||document.hidden)return;const m=(Date.now()-shownAt)/60000;[1,5,15,30,60].forEach(n=>{if(m>=n&&!reached[n]){reached[n]=1;ev("usó "+n+" min")}})},15000);
   /* visita (cuenta aperturas de la app) */
   send(url(test?"/gctest":"/app",false,APP));
   /* viajes (se detectan por la pantalla, no por el código interno) */
