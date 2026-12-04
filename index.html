@@ -1870,7 +1870,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=21;
+const APPV=22;
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2167,7 +2167,7 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 }
 </script>
 <script>
-/* Estadísticas anónimas (GoatCounter): sin cookies, sin cuentas, sin ubicación ni nombres.
+/* Estadísticas anónimas (GoatCounter): sin cookies, sin cuentas ni nombres; solo país o región aproximados.
    Solo cuentan dentro de la app de Android. Se apagan con «Estadísticas anónimas» en Instrucciones.
    Para probarlas en un navegador: abrir la página con ?gctest (guarda los eventos en window.vcStatsLog y no envía nada). */
 (function(){
@@ -2180,9 +2180,10 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
   const off=()=>{try{return localStorage.getItem(OFF)==="1"}catch(e){return false}};
   /* interruptor en «Instrucciones» */
   try{const hw=document.querySelector("#howto > div");if(hw&&!document.getElementById("gcToggle")){
-    hw.insertAdjacentHTML("beforeend",'<p class="gcs" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="gcToggle" style="margin-top:3px"><span><b>Estadísticas anónimas</b>: cuentan qué pantallas y botones se usan para mejorar la app. Sin nombre, sin cuenta y sin tu ubicación. Desmárcalas si no quieres que se cuente nada.</span></label></p>');
-    const cb=document.getElementById("gcToggle");cb.checked=!off();
-    cb.addEventListener("change",()=>{try{if(cb.checked)localStorage.removeItem(OFF);else localStorage.setItem(OFF,"1")}catch(e){}})}}catch(e){}
+    hw.insertAdjacentHTML("beforeend",'<div class="gcs" style="margin-top:14px"><label class="sw"><input type="checkbox" role="switch" id="gcToggle"><span class="tr"></span><span>Estadísticas anónimas: <span id="gcState"></span></span></label><p style="margin:4px 0 0;color:var(--mut)">Cuentan qué pantallas y botones se usan para mejorar la app. Sin nombre, sin cuenta y sin tu ubicación exacta (solo el país o la región aproximados). Apágalas si no quieres que se cuente nada.</p></div>');
+    const cb=document.getElementById("gcToggle"),st=document.getElementById("gcState");
+    const show=()=>{st.textContent=cb.checked?"activadas":"desactivadas"};cb.checked=!off();show();
+    cb.addEventListener("change",()=>{try{if(cb.checked)localStorage.removeItem(OFF);else localStorage.setItem(OFF,"1")}catch(e){}show()})}}catch(e){}
   function url(p,ev,t){const u=new URLSearchParams({p:p,t:t||p,s:screen.width,rnd:Math.random().toString(36).slice(2)});if(ev)u.set("e","true");return GC+"?"+u}
   function load(){try{return JSON.parse(localStorage.getItem(Q)||"[]")}catch(e){return[]}}
   function save(a){try{localStorage.setItem(Q,JSON.stringify(a.slice(-80)))}catch(e){}}
