@@ -478,6 +478,11 @@ body.tripon{padding-bottom:min(46vh,380px)}
 :root[data-thm=contraste]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#e6e6e6;--card:#111;--line:#666;--acc:#ffd400;--seat:#1d3b5a;--hero1:#000;--hero2:#1c1c1c}
 :root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
 :root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
+/* mapa a pantalla completa (desde la 1.0.11): botón en la esquina; en pantalla completa se mueve con un dedo */
+.mfs{position:absolute;top:10px;right:10px;z-index:6;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0003}
+.map.full{position:fixed!important;inset:0!important;top:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;border-radius:0!important;border:0!important;z-index:1500;touch-action:none}
+.map.full .mfs{top:calc(10px + env(safe-area-inset-top));width:48px;height:48px}
+body.mfon{overflow:hidden}
 /* buscador con sugerencias (desde 2 letras) */
 .tqw{position:relative;flex:none;width:170px}.tqw .tq{width:100%}
 .tqs{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:60vh;overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 30px -12px #0006;overflow:hidden;min-width:260px}
@@ -681,7 +686,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="fbar"><div class="tqw"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tqs"><div class="tqs" id="tqs" role="listbox" aria-label="Pueblos que coinciden" hidden></div></div><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
- <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox">
+ <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox"><button type="button" class="mfs" id="mfs" aria-label="Ver el mapa a pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div class="lm" id="lm" aria-label="Mapa de calles con tu posición"></div>
   
   
@@ -1241,14 +1246,15 @@ const toWorld=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb[0]+(cx-r.
 const mh=document.getElementById("mhint");let mhT;const hint=t=>{mh.textContent=t;mh.classList.add("on");clearTimeout(mhT);mhT=setTimeout(()=>mh.classList.remove("on"),1400)};
 const pickAt=(cx,cy)=>{const [wx,wy]=toWorld(cx,cy),s=sc();let best=null,bd=(svg.clientWidth<600?26:16)*s;
  D.forEach(d=>{const [x,y]=xy(d[0]),dd=Math.hypot(x-wx,y-wy)*(show(d)||d[0]==sel?1:1.6);if(dd<bd){bd=dd;best=d[0]}});if(best)pick(best)};
-let tap=null,multi=false,tz=null;
+let tap=null,multi=false,tz=null,one=null;const FULL=()=>mapbox&&mapbox.classList.contains("full");
 const startPinch=e=>{const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)}};
 const mapbox=document.getElementById("mapbox");
 ["gesturestart","gesturechange"].forEach(t=>mapbox.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 mapbox.addEventListener("touchmove",e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false});
-svg.addEventListener("touchstart",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)};mh.classList.remove("on")}else{multi=false;tz=null;tap=[e.touches[0].clientX,e.touches[0].clientY]}},{passive:false});
+svg.addEventListener("touchstart",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)};mh.classList.remove("on")}else{multi=false;tz=null;tap=[e.touches[0].clientX,e.touches[0].clientY];one=FULL()?{x:tap[0],y:tap[1],vb:[...vb]}:null}},{passive:false});
 svg.addEventListener("touchmove",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;if(!tz)startPinch(e);const [a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),k=tz.d/Math.max(d,1),r=svg.getBoundingClientRect(),mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2,nw=tz.vb[2]*k,nh=tz.vb[3]*k;
   setVB([tz.m[0]-(mx-r.left)/r.width*nw,tz.m[1]-(my-r.top)/r.height*nh,nw,nh])}
+ else if(e.touches.length==1&&one&&!multi&&FULL()){e.preventDefault();const t=e.touches[0],r=svg.getBoundingClientRect();setVB([one.vb[0]-(t.clientX-one.x)/r.width*one.vb[2],one.vb[1]-(t.clientY-one.y)/r.height*one.vb[3],one.vb[2],one.vb[3]])}
  else if(e.touches.length==1&&tap&&!multi){const t=e.touches[0],dx=Math.abs(t.clientX-tap[0]),dy=Math.abs(t.clientY-tap[1]);if(dx>14&&dx>dy)hint("Usa dos dedos para mover el mapa")}},{passive:false});
 svg.addEventListener("touchend",e=>{if(e.touches.length<2)tz=null},{passive:true});
 svg.addEventListener("pointerdown",e=>{if(e.pointerType=="touch")return;svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");
@@ -1267,6 +1273,16 @@ svg.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){const g=e.targ
 const zoomBy=k=>{const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];setVB([c[0]-vb[2]*k/2,c[1]-vb[3]*k/2,vb[2]*k,vb[3]*k])};
 document.getElementById("zi").onclick=()=>zoomBy(.7);document.getElementById("zo").onclick=()=>zoomBy(1.4);
 document.getElementById("tq").addEventListener("input",e=>{Q=norm(e.target.value.trim());refresh()});
+// mapa a pantalla completa: el mismo botón lo abre y lo cierra; también se cierra con «Atrás» o Escape
+(()=>{const b=document.getElementById("mfs"),m=document.getElementById("mapbox");if(!b||!m)return;
+ const IC_OPEN=b.innerHTML,IC_CLOSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+ const after=on=>setTimeout(()=>{try{if(typeof LM!=="undefined"&&LM){LM.resize();on?LM.cooperativeGestures.disable():LM.cooperativeGestures.enable()}}catch(e){}window.dispatchEvent(new Event("resize"));try{setVB([...vb]);fitSel(true)}catch(e){}},80);
+ const set=on=>{m.classList.toggle("full",on);document.body.classList.toggle("mfon",on);b.innerHTML=on?IC_CLOSE:IC_OPEN;b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Volver al tamaño normal":"Ver el mapa a pantalla completa");after(on)};
+ b.addEventListener("click",e=>{e.stopPropagation();const on=!m.classList.contains("full");set(on);try{if(on)history.pushState({mf:1},"");else if(history.state&&history.state.mf)history.back()}catch(x){}});
+ addEventListener("popstate",()=>{if(m.classList.contains("full"))set(false)});
+ addEventListener("keydown",e=>{if(e.key=="Escape"&&m.classList.contains("full")){set(false);try{if(history.state&&history.state.mf)history.back()}catch(x){}}});
+})();
+
 // buscador con sugerencias: desde 2 letras, sin tildes; primero los que empiezan así, luego por palabra, luego los que lo contienen
 (()=>{const q=document.getElementById("tq"),box=document.getElementById("tqs");if(!q||!box)return;let L=[],k=-1;
  const close=()=>{box.hidden=true;q.setAttribute("aria-expanded","false");k=-1};
@@ -1478,11 +1494,27 @@ try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
 const nTTS=()=>nPl("TextToSpeech");
 // voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
-let NV=[];try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{NV=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i})).filter(v=>/^es/i.test(v.l)).sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+let NV=[],NCA=null;try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NV=all.filter(v=>/^es/i.test(v.l));setTimeout(vozCfg,0);NV=NV.sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
 function say(t,force){if(!force&&(!TR||TR.voz===false))return;
  const N=nTTS();if(N){const o={text:t,lang:"es-ES",rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
-  Promise.resolve().then(()=>N.speak(o)).catch(()=>{try{sayWeb(t)}catch(e){}});return}
+  // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
+  const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
+  Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t)}catch(e){}});return}
  sayWeb(t)}
+let CAN=null;function caSplit(t){if(!CAN){const set=new Set();try{Object.values(ST).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}try{Object.values(RS).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}
+  CAN=[...set].filter(n=>n.length>2&&n!=="Badalona").sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));CAN=CAN.length?new RegExp("("+CAN.join("|")+")","g"):/$^/}
+ const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>p[0].trim())}
+// elegir la voz en «Instrucciones» (app de Android, desde la 1.0.11)
+function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto > div");if(!hw)return;let box=document.getElementById("vozCfg");
+ if(!box){hw.insertAdjacentHTML("beforeend",'<div class="gcs" id="vozCfg" style="margin-top:14px"></div>');box=document.getElementById("vozCfg")}
+ const cur=String(lsGet("vc-voz",""));
+ box.innerHTML=`<label class="tpw tpvs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Voz de los avisos:</b> <select id="cfgvoz"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label>`+
+  (NCA?`<label class="sw" style="margin-top:8px"><input type="checkbox" role="switch" id="cfgca"${lsGet("vc-vozca",1)?" checked":""}><span class="tr"></span><span>Nombres de estaciones en catalán</span></label>`:"")+
+  `<p style="margin:6px 0 0"><button type="button" class="tab" id="cfgprueba">▶ Probar voz</button></p><p style="margin:4px 0 0;color:var(--mut)">Las voces son las de tu teléfono. Si no ves voces en español de España o en catalán, instálalas en Ajustes › Idioma › Texto a voz (Google).</p>`;
+ }catch(e){}}
+document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
+document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
+setTimeout(vozCfg,800);
 function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
 function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet("vc-voz",""));
