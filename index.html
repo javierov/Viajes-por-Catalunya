@@ -1474,9 +1474,14 @@ let VOZ=null;
 const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
 function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
-function say(t,force){if(!force&&(!TR||TR.voz===false)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
+// voz nativa en la app de Android (desde la 1.0.10): el navegador interno de Android no trae la voz del navegador
+const nTTS=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?(window.__vcTTS||(window.__vcTTS=C.registerPlugin("TextToSpeech"))):null}catch(e){return null}};
+function say(t,force){if(!force&&(!TR||TR.voz===false))return;
+ const N=nTTS();if(N){Promise.resolve().then(()=>N.speak({text:t,lang:"es-ES",rate:.95,pitch:1.05,volume:1,queueStrategy:0})).catch(()=>{try{sayWeb(t)}catch(e){}});return}
+ sayWeb(t)}
+function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
-function voiceSel(){const vs=esVoices();if(vs.length<1)return "";const cur=(pickVoice()||{}).name;
+function voiceSel(){const vs=esVoices();if(vs.length<1)return nTTS()?'<button data-a="vtest">Probar voz</button>':"";const cur=(pickVoice()||{}).name;
  return `<label class="tpw tpvs">Voz: <select id="tpvs">${vs.map(v=>`<option value="${esc(v.name)}"${v.name==cur?" selected":""}>${esc(v.name.replace(/^(Microsoft|Google|Samsung)\s*/i,"").replace(/\s*\(.*?\)\s*/g," ").trim()||v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
 const isLive=l=>l[0]=="train"&&!LIVE_NO.has(l[1])&&RK[l[2]]&&RK[l[3]];
 const isBusR=l=>l[0]=="bus"&&/^BUS[3V]$/.test(l[1])&&RK[l[2]]&&RK[l[3]];
