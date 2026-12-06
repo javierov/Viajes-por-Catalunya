@@ -2516,6 +2516,7 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 <script>
 // portada con vídeos del tren (maqueta): pasa de un vídeo al siguiente con un fundido
 (()=>{const box=document.querySelector(".hvid");if(!box)return;
+ {const m=location.search.match(/[?&]alto=(\d{2,3})/);if(m){const h=document.querySelector(".hero.hv");if(h)h.style.height=`min(${+m[1]}vh,${Math.round(+m[1]*8.6)}px)`}}
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const L=[["img/v/tren-1.mp4","Maresme","50%"],["img/v/tren-2.mp4","Blanes","50%"],["img/v/tren-3.mp4","Garraf","50%"],["img/v/tren-4.mp4","Sitges","50%"]];
  const V=[...box.querySelectorAll("video")],pl=document.getElementById("hvpl");let i=0,a=0,busy=false;
