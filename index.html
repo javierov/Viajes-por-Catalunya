@@ -586,7 +586,7 @@ body.mfon{overflow:hidden}
 .twh small{display:block;margin-top:3px;font-size:12px;color:var(--mut)}
 /* pantallita LED del tren que llega */
 .led{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px}
-.led[hidden]{display:none}
+.led[hidden]{display:none!important}
 .led canvas{width:144px;height:90px;border-radius:8px;background:#07080a;border:3px solid #2b2f36;box-shadow:inset 0 0 0 1px #000,0 2px 6px #0006}
 .ledt{font-size:12px;font-weight:600;color:var(--mut)}
 @media(max-width:400px){.led canvas{width:128px;height:80px}}
@@ -1322,7 +1322,7 @@ document.getElementById("dest").addEventListener("click",e=>{const b=e.target.cl
 const edges=()=>document.querySelectorAll(".edge").forEach(el=>el.classList.toggle("more",el.scrollLeft+el.clientWidth<el.scrollWidth-4));
 document.querySelectorAll(".edge").forEach(el=>el.addEventListener("scroll",edges,{passive:true}));
 const scr=k=>{const dl=document.getElementById("dest");dl.scrollBy({left:k*dl.clientWidth*.8,behavior:"smooth"})};
-const hb=document.getElementById("help"),hw=document.getElementById("howto");hb.onclick=()=>{const o=hb.getAttribute("aria-expanded")!="true";hb.setAttribute("aria-expanded",o);hw.classList.toggle("open",o)};
+const hb=document.getElementById("help"),hw=document.getElementById("howto");hb.onclick=()=>{const o=hb.getAttribute("aria-expanded")!="true";hb.setAttribute("aria-expanded",o);hw.classList.toggle("open",o);if(o){/* con un viaje en marcha, el panel del viaje tapaba las instrucciones: se pliega y se va a ellas */const tp=document.getElementById("trip");if(tp&&!tp.hidden&&!tp.classList.contains("min")){tp.classList.add("min");const x=document.getElementById("tpx");if(x)x.setAttribute("aria-expanded","false")}setTimeout(()=>hw.scrollIntoView({behavior:"smooth",block:"start"}),60)}};
 
 const WHERE={
 xuixo:{t:"En casi cualquier pastelería de Girona. La de referencia es Tornés, ganadora del Concurso Mundial del Xuixo de 2026.",towns:["girona"]},
@@ -2133,7 +2133,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=36;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=37;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2462,14 +2462,36 @@ function sceneSug(out,T){const Y=[255,214,90],Bl=[40,140,230];const r=4+Math.rou
  let x=24;for(const ch of "HOY:")ledGlyph(out,ch,x,4,1,[110,200,255]),x+=4;const s=IDLE.sug;
  return Math.max(5,ledMsg(out,s?plain(s.n)+(s.t?" ~"+plain(s.t):"")+"  TOCA AQUI":"ELIGE UN PUEBLO",23,2,T,22,[255,176,60]))}
 const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿Adónde voy hoy? (toca la pantallita)","Ruta pastelera","Este mes",""];
-function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
- if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(SCN[s.i]===sceneSug||SCN[s.i]===sceneMes)idleData()}
- const len=SCN[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
- const t=document.getElementById("ledt");if(t)t.textContent=SCN[s.i]===sceneSug&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:SCAP[s.i]}
-{const _ls=ledSync;ledSync=function(){/* al empezar un viaje, el tablero de reposo se apaga ya (antes esperaba al siguiente fotograma) */if(TR&&LED.mode==="idle"){LED.on=false;LED.mode="";ledCancel()}_ls();if(LED.on||LED.mode==="idle"&&false)return;const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
- const idle=!TR&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(idle&&LED.mode!=="idle"){idleData();box.hidden=false;LED.mode="idle";LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;ledCancel();ledReq()})}}}
-{const _lt=ledTick;ledTick=function(ts){if(LED.on&&LED.mode==="idle"){if(TR){LED.on=false;LED.mode="";ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);ledReq();return}return _lt(ts)}}
+function ledIdle(T){const W=LED.mode==="walk",SC=W?walkScn():SCN,CAP=W?WCAP:SCAP;const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
+ if(T-s.t0>s.len){s.i=(s.i+1)%SC.length;s.t0=T;if(SC[s.i]===sceneSug||SC[s.i]===sceneMes)idleData()}
+ const len=SC[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
+ const t=document.getElementById("ledt");if(t)t.textContent=SC[s.i]===sceneSug&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:CAP[s.i]}
+{const _ls=ledSync;ledSync=function(){/* el tablero no se esconde nunca: sin viaje, escenas de reposo; en viaje sin tablero de tren (yendo a la estación, sin horarios…), escenas de camino; con tren, el tablero del tren */
+ const box=document.getElementById("led");if(!box)return;const pm=LED.mode,pon=LED.on,pt=LED.t0;const amb=pm==="idle"||pm==="walk";if(amb)LED.on=false;
+ _ls();if(LED.on)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(amb){LED.mode="";ledCancel()}return}
+ const nm=TR?"walk":"idle";box.hidden=false;
+ if(pm===nm&&pon){LED.mode=nm;LED.t0=pt;LED.on=true;return}
+ idleData();LED.mode=nm;LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;ledCancel();ledReq()})}}
+{const _lt=ledTick;ledTick=function(ts){/* al terminar el viaje, el tablero del tren deja paso a las escenas de reposo */if(LED.on&&!TR&&LED.mode!=="idle"&&LED.mode!=="walk"){LED.on=false;ledSync();return}if(LED.on&&(LED.mode==="idle"||LED.mode==="walk")){if((LED.mode==="idle")===!!TR){ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);ledReq();return}return _lt(ts)}}
+/* camino a la estación: una persona andando hacia el cartel de Rodalies, con los minutos a pie */
+function sceneWalk(out,T){const Gr=[70,76,88],Sk=[250,205,160],Sh=[40,140,230],Pn=[120,128,160],Bg=[240,122,26],R=[230,40,50],W=[245,245,250];
+ for(let i=0;i<7;i++){if(Math.floor(T*3+i*2)%5)ledSet(out,(i*9+4)%64,(i*5+2)%10,[90,100,140])}
+ for(let x=0;x<64;x++){ledSet(out,x,33,Gr);if((x+Math.floor(T*6))%6<3)ledSet(out,x,34,[45,48,58])}
+ // cartel de la estación
+ for(let y=12;y<33;y++)ledSet(out,57,y,[120,126,140]);for(let x=51;x<64;x++)for(let y=12;y<21;y++)ledSet(out,x,y,R);ledGlyph(out,"R",55,14,1,W);ledGlyph(out,"1",59,14,1,W);
+ // persona: avanza y vuelve a empezar; piernas y brazos alternos, rebote al andar
+ const cyc=7,u=(T%cyc)/cyc,x=Math.round(-6+u*52),st=Math.floor(T*6)%2,bo=st?0:-1;
+ for(let d=-1;d<=1;d++)for(let e=-1;e<=1;e++)ledSet(out,x+d,19+e+bo,Sk);ledSet(out,x-1,18+bo,[60,40,30]);ledSet(out,x,17+bo,[60,40,30]);ledSet(out,x+1,18+bo,[60,40,30]);
+ for(let y=21;y<27;y++)for(let d=-1;d<=1;d++)ledSet(out,x+d,y+bo,Sh);for(let y=21;y<26;y++)ledSet(out,x-2,y+bo,Bg);
+ ledSet(out,x+(st?2:-2),23+bo,Sk);ledSet(out,x+(st?2:-2),24+bo,Sk);
+ for(let y=27;y<33;y++){const sp=y>=30?1:0;ledSet(out,x-1+(st?-sp:sp),y,Pn);ledSet(out,x+1+(st?sp:-sp),y,Pn)}
+ ledSet(out,x-1+(st?-2:0),32,[20,20,24]);ledSet(out,x+1+(st?2:0),32,[20,20,24]);
+ let m=0;try{const g=stage();if(g&&g.dF)m=walkMin(g.dF)}catch(e){}
+ return Math.max(7,ledMsg(out,m?`A LA ESTACION · ${m} MIN A PIE`:"VAMOS A LA ESTACION",2,1,T,18,[255,176,60]))}
+const WCAP=[];let WSC=null;
+function walkScn(){if(!WSC){const xm=new Date().getMonth()==11;WSC=[sceneWalk];WCAP.push("Camino de la estación");
+ if(xm){WSC.push(sceneSleigh,sceneTree,sceneTio);WCAP.push("¡Feliz Navidad!","Bon Nadal","¡Caga tió!")}
+ WSC.push(sceneCake,sceneMes);WCAP.push("Ruta pastelera","Este mes")}return WSC}
 document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneTrain&&window.VC_AVH){VC_AVH.open();return}if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
 // ---------- Navidad en la pantallita (solo en diciembre): trineo con renos, árbol, tió ----------
