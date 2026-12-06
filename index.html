@@ -1504,6 +1504,12 @@ const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test
 function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 // voz nativa en la app de Android (desde la 1.0.10): el navegador interno de Android no trae la voz del navegador
+/* La app de Android trae el puente nativo de Capacitor pero no su librería web, que es la que define registerPlugin.
+   Sin esto, ningún módulo nativo (voz, GPS en segundo plano, avisos) respondía. Esto hace lo mismo que esa librería. */
+(()=>{try{const C=window.Capacitor;if(!C||C.registerPlugin||typeof C.nativePromise!="function")return;
+ C.registerPlugin=name=>{const lis=(ev,cb)=>{const id=C.nativeCallback(name,"addListener",{eventName:ev},cb);const h={remove:()=>Promise.resolve(C.nativePromise(name,"removeListener",{eventName:ev,callbackId:id})).catch(()=>{})};const pr=Promise.resolve(h);pr.remove=h.remove;return pr};
+  return new Proxy({},{get:(_,m)=>{if(m==="then"||typeof m!=="string")return undefined;if(m==="addListener")return lis;
+   return (o,cb)=>typeof cb=="function"?new Promise(r=>r(C.nativeCallback(name,m,o||{},cb))):C.nativePromise(name,m,o||{})}})}}catch(e){}})();
 const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
 const nTTS=()=>nPl("TextToSpeech");
 // voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
@@ -2127,7 +2133,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=33;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=34;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2334,7 +2340,7 @@ async function precacheRoute(id){if(!navigator.onLine||!id)return;try{
 // ---------- pantallita LED: el tren que llega (pixel art hecho con pixelfx) ----------
 var LEDI=null,LEDR=null,LEDDEST="";const LED={img:null,px:null,f:0,t0:0,raf:0,on:false};
 const F35={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",":":"000010000010000","·":"000000010000000","!":"010010010000010","¡":"010000010010010"," ":"000000000000000","A":"010101111101101","B":"110101110101110","C":"011100100100011","D":"110101101101110","E":"111100110100111","G":"011100101101011","I":"111010010010111","L":"100100100100111","M":"101111111101101","N":"110101101101101","O":"010101101101010","P":"110101110100100","R":"110101110101101","S":"011100010001110","T":"111010010010010","U":"101101101101111","Y":"101101010010010","Z":"111001010100111","F":"111100110100100","H":"101101111101101","J":"001001001101010","K":"101101110101101","Q":"010101101110011","V":"101101101101010","W":"101101111111101","X":"101101010101101","-":"000000111000000","'":"010010000000000",".":"000000000000010"};
-function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
+function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onerror=()=>{};im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
 function ledFrame(n){const W=64,H=40,col=n%7,row=Math.floor(n/7),D=LED.px,out=new Uint8ClampedArray(W*H*3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
 function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[...str.toUpperCase()];let x=-off;
@@ -2355,7 +2361,7 @@ function ledSync(){const box=document.getElementById("led");if(!box)return;let k
  if(k=="dest"||k=="fin"){if(!LED.yay)LED.yay=Date.now()}else LED.yay=0;const yay=LED.yay&&Date.now()-LED.yay<180000;
  {const nm=yay?"yay":k=="ride"&&LEDR?"ride":"board";if(nm!=LED.mode)LED.t0=0;LED.mode=nm}const want=(k=="board"&&LEDI||k=="ride"&&LEDR||yay)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(yay&&!LED.yayT){LED.yayT=setTimeout(()=>{LED.yayT=0;ledSync()},180500)}
- if(want&&!LED.on){box.hidden=false;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}
+ if(want&&!LED.on){/* el tablero solo se muestra cuando ya tiene dibujo (antes salía un recuadro negro si la imagen tardaba o fallaba) */ledLoad(()=>{box.hidden=false;LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}
  else if(!want&&LED.on){LED.on=false;cancelAnimationFrame(LED.raf);box.hidden=true}else if(!want)box.hidden=true}
 {const _wh=whereHtml;whereHtml=function(t){LEDI=t&&!t.x?{a:t.m,h:t.h,l:t.l,r:Math.round(t.r||0)}:null;setTimeout(ledSync,0);return _wh(t)}}
 {const _gr=gobRefresh;gobRefresh=function(){_gr();ledSync()}}
