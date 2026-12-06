@@ -479,14 +479,16 @@ body.tripon{padding-bottom:min(46vh,380px)}
 :root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
 :root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
 /* portada con vídeos del tren (maqueta): 4 vídeos que se funden; sin vídeo o con «reducir movimiento», foto quieta */
-.hero.hv{background:#0b3a53;min-height:230px}
+.hero.hv{background:#0b3a53;min-height:0;height:min(70vh,150vw,600px);align-items:flex-start;align-content:flex-start;margin-left:-4px;margin-right:-4px}
 .hvid{position:absolute;inset:0;z-index:0;background:#0b3a53 url(img/v/tren-1.jpg) center/cover;pointer-events:none}
 .hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
 .hvid video.on{opacity:1}
-.hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000a)}
+.hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0008 0%,#0000 34%)}
+.hero.hv h1{font-size:clamp(31px,9vw,46px)!important;text-shadow:0 2px 14px #000a,0 1px 3px #0008}
+.hero.hv .dsd,.hero.hv .by{text-shadow:0 1px 8px #000c,0 1px 2px #0009}
 .hero.hv>*:not(.hvid){position:relative;z-index:1}
 .hero.hv .tren,.hero.hv .rails{display:none}
-.hvpl{position:absolute!important;left:14px;top:12px;font-size:12px;font-weight:700;color:#fff;background:#0006;padding:2px 9px;border-radius:999px;backdrop-filter:blur(3px);transition:opacity .6s}
+.hvpl{position:absolute!important;left:14px;bottom:14px;font-size:12px;font-weight:700;color:#fff;background:#0006;padding:2px 9px;border-radius:999px;backdrop-filter:blur(3px);transition:opacity .6s}
 @media(prefers-reduced-motion:reduce){.hvid video{display:none}}
 /* portada: foto de fondo con velo para que el título se lea; si no hay foto, degradado del estilo */
 .hero{background:linear-gradient(180deg,#0000 20%,#000b),url(portada.jpg) center 60%/cover,linear-gradient(135deg,var(--hero1,#0b3a53),var(--hero2,#1b7a8c));min-height:200px;align-items:flex-end}
@@ -650,7 +652,6 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <svg class="tren" viewBox="0 0 400 40" aria-hidden="true"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/><rect x="100" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="100" y="24" width="96" height="4" fill="#e8730c"/><rect x="108" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="126" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="144" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="162" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="180" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="112" cy="36" r="3.4" fill="#082a3b"/><circle cx="128" cy="36" r="3.4" fill="#082a3b"/><circle cx="168" cy="36" r="3.4" fill="#082a3b"/><circle cx="184" cy="36" r="3.4" fill="#082a3b"/><rect x="200" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="200" y="24" width="96" height="4" fill="#e8730c"/><rect x="208" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="226" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="244" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="262" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="280" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="212" cy="36" r="3.4" fill="#082a3b"/><circle cx="228" cy="36" r="3.4" fill="#082a3b"/><circle cx="268" cy="36" r="3.4" fill="#082a3b"/><circle cx="284" cy="36" r="3.4" fill="#082a3b"/><g transform="translate(396 0) scale(-1 1)"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/></g><rect x="96" y="12" width="4" height="18" fill="#cfdde3"/><rect x="196" y="12" width="4" height="18" fill="#cfdde3"/><rect x="296" y="12" width="4" height="18" fill="#cfdde3"/></svg>
  <svg class="rails" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H400M0 32H400" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M6 18v18"/><path d="M22 18v18"/><path d="M38 18v18"/><path d="M54 18v18"/><path d="M70 18v18"/><path d="M86 18v18"/><path d="M102 18v18"/><path d="M118 18v18"/><path d="M134 18v18"/><path d="M150 18v18"/><path d="M166 18v18"/><path d="M182 18v18"/><path d="M198 18v18"/><path d="M214 18v18"/><path d="M230 18v18"/><path d="M246 18v18"/><path d="M262 18v18"/><path d="M278 18v18"/><path d="M294 18v18"/><path d="M310 18v18"/><path d="M326 18v18"/><path d="M342 18v18"/><path d="M358 18v18"/><path d="M374 18v18"/><path d="M390 18v18"/></g></svg>
 </header>
-<button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
 <div class="howto" id="howto"><div><ol>
  <li><b>Elige una zona</b> en las pestañas: costa, interior, pueblos medievales o la ruta pastelera.</li>
  <li><b>Desliza las tarjetas</b> y toca un pueblo: el mapa dibuja la ruta desde Badalona con un tren animado.</li>
@@ -667,6 +668,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="tabs edge" id="tabs"></div>
 <div class="lugrow"><h2 class="lug">Lugares</h2><button type="button" class="tab clchip" id="clChip" aria-pressed="true" aria-label="Mostrar el tiempo de hoy en cada pueblo">☀️ Clima</button></div>
 <div class="car"><div class="dest" id="dest"></div><button class="arr l" id="al" aria-label="Anteriores">‹</button><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
+<button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
 <div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
@@ -2488,9 +2490,9 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 // portada con vídeos del tren (maqueta): pasa de un vídeo al siguiente con un fundido
 (()=>{const box=document.querySelector(".hvid");if(!box)return;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const L=[["img/v/tren-1.mp4","Maresme"],["img/v/tren-2.mp4","Blanes"],["img/v/tren-3.mp4","Garraf"],["img/v/tren-4.mp4","Sitges"]];
+ const L=[["img/v/tren-1.mp4","Maresme","50%"],["img/v/tren-2.mp4","Blanes","50%"],["img/v/tren-3.mp4","Garraf","50%"],["img/v/tren-4.mp4","Sitges","50%"]];
  const V=[...box.querySelectorAll("video")],pl=document.getElementById("hvpl");let i=0,a=0,busy=false;
- const load=(v,k)=>{v.src=L[k][0];v.load()};
+ const load=(v,k)=>{v.src=L[k][0];v.style.objectPosition=L[k][2]+" 50%";v.load()};
  const show=(v,k)=>{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{});v.classList.add("on");V[1-V.indexOf(v)].classList.remove("on");if(pl){pl.style.opacity=0;setTimeout(()=>{pl.textContent=L[k][1];pl.style.opacity=1},600)}};
  load(V[0],0);load(V[1],1);
  V[0].addEventListener("canplay",function f(){V[0].removeEventListener("canplay",f);show(V[0],0)});
