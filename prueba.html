@@ -478,6 +478,15 @@ body.tripon{padding-bottom:min(46vh,380px)}
 :root[data-thm=contraste]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#e6e6e6;--card:#111;--line:#666;--acc:#ffd400;--seat:#1d3b5a;--hero1:#000;--hero2:#1c1c1c}
 :root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
 :root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
+/* buscador con sugerencias (desde 2 letras) */
+.tqw{position:relative;flex:none;width:170px}.tqw .tq{width:100%}
+.tqs{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:60vh;overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 30px -12px #0006;overflow:hidden;min-width:260px}
+.tqs button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tqs button:first-child{border-top:0}.tqs button[aria-selected=true],.tqs button:hover{background:light-dark(#f1efe8,#22302c)}
+.tqs img,.tqs .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.tqs b{font-weight:700;display:block;line-height:1.2}.tqs b mark{background:none;color:var(--acc);font-weight:800}.tqs small{color:var(--mut);font-size:13px}
+.tqs .nz{padding:12px 14px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.tqw{width:100%}}
 /* portada con vídeos del tren (maqueta): 4 vídeos que se funden; sin vídeo o con «reducir movimiento», foto quieta */
 .hero.hv{background:#0b3a53;min-height:0;height:min(70vh,150vw,600px);align-items:flex-start;align-content:flex-start;margin-left:-4px;margin-right:-4px}
 .hvid{position:absolute;inset:0;z-index:0;background:#0b3a53 url(img/v/tren-1.jpg) center/cover;pointer-events:none}
@@ -669,7 +678,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="lugrow"><h2 class="lug">Lugares</h2><button type="button" class="tab clchip" id="clChip" aria-pressed="true" aria-label="Mostrar el tiempo de hoy en cada pueblo">☀️ Clima</button></div>
 <div class="car"><div class="dest" id="dest"></div><button class="arr l" id="al" aria-label="Anteriores">‹</button><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
 <button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
-<div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
+<div class="fbar"><div class="tqw"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tqs"><div class="tqs" id="tqs" role="listbox" aria-label="Pueblos que coinciden" hidden></div></div><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
  <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox">
@@ -1258,6 +1267,24 @@ svg.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){const g=e.targ
 const zoomBy=k=>{const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];setVB([c[0]-vb[2]*k/2,c[1]-vb[3]*k/2,vb[2]*k,vb[3]*k])};
 document.getElementById("zi").onclick=()=>zoomBy(.7);document.getElementById("zo").onclick=()=>zoomBy(1.4);
 document.getElementById("tq").addEventListener("input",e=>{Q=norm(e.target.value.trim());refresh()});
+// buscador con sugerencias: desde 2 letras, sin tildes; primero los que empiezan así, luego por palabra, luego los que lo contienen
+(()=>{const q=document.getElementById("tq"),box=document.getElementById("tqs");if(!q||!box)return;let L=[],k=-1;
+ const close=()=>{box.hidden=true;q.setAttribute("aria-expanded","false");k=-1};
+ const mark=(nm,t)=>{const n=norm(nm),i=n.indexOf(t);return i<0||n.length!=nm.length?esc(nm):esc(nm.slice(0,i))+"<mark>"+esc(nm.slice(i,i+t.length))+"</mark>"+esc(nm.slice(i+t.length))};
+ const draw=()=>{const t=norm(q.value.trim());if(t.length<2){close();return}
+  const r=D.map(d=>{const nm=ST[d[0]][0],n=norm(nm),o=norm(OTROSN[d[0]]||"");const sc=n.startsWith(t)?0:n.split(/[\s-]+/).some(w=>w.startsWith(t))?1:n.includes(t)?2:o.includes(t)?3:9;return [sc,nm,d]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1],"es")).slice(0,6);
+  L=r.map(x=>x[2]);k=-1;
+  box.innerHTML=r.length?r.map(([sc,nm,d],i)=>{const st=stats(d[0]);return `<button type="button" role="option" id="tqo${i}" data-id="${d[0]}" aria-selected="false">${PIMG.has(d[0])?`<img src="img/p/${d[0]}.jpg" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${mark(nm,t)}</b><small>${hm(st.mins)} desde Badalona${st.extra?" · billete aparte":""}</small></span></button>`}).join(""):'<div class="nz">Ningún pueblo con ese nombre.</div>';
+  box.hidden=false;q.setAttribute("aria-expanded","true")};
+ const go=id=>{close();Q="";q.value="";q.blur();refresh();reveal(id);pick(id);setTimeout(()=>{centerCard&&centerCard(true);const m=document.querySelector(".mapcol");if(m)m.scrollIntoView({behavior:smooth(),block:"start"})},80)};
+ const hi=()=>{[...box.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-selected",i==k));q.setAttribute("aria-activedescendant",k>=0?"tqo"+k:"")};
+ q.addEventListener("input",draw);q.addEventListener("focus",draw);
+ q.addEventListener("keydown",e=>{if(box.hidden)return;if(e.key=="ArrowDown"){k=Math.min(L.length-1,k+1);hi();e.preventDefault()}else if(e.key=="ArrowUp"){k=Math.max(0,k-1);hi();e.preventDefault()}else if(e.key=="Enter"&&L.length){go(L[Math.max(0,k)][0]);e.preventDefault()}else if(e.key=="Escape")close()});
+ box.addEventListener("mousedown",e=>e.preventDefault());
+ box.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)go(b.dataset.id)});
+ document.addEventListener("click",e=>{if(!e.target.closest(".tqw"))close()});
+})();
+
 document.getElementById("rst").onclick=()=>{zone="all";F.ab=F.t90=F.dia=F.sort=false;Q="";document.getElementById("tq").value="";sel=null;drawRoute();chips();panel();fitSel(true);drawPins();document.getElementById("dest").scrollTo({left:0,behavior:smooth()})};
 document.getElementById("zr").onclick=()=>fitSel(true);
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;zone=b.dataset.z;refresh();if(sel)drawPins()});
