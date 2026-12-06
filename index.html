@@ -2490,7 +2490,7 @@ function sceneWalk(out,T){const Gr=[70,76,88],Sk=[250,205,160],Sh=[40,140,230],P
  return Math.max(7,ledMsg(out,m?`A LA ESTACION · ${m} MIN A PIE`:"VAMOS A LA ESTACION",2,1,T,18,[255,176,60]))}
 const WCAP=[];let WSC=null;
 function walkScn(){if(!WSC){const xm=new Date().getMonth()==11;WSC=[sceneWalk];WCAP.push("Camino de la estación");
- if(xm){WSC.push(sceneSleigh,sceneTree,sceneTio);WCAP.push("¡Feliz Navidad!","Bon Nadal","¡Caga tió!")}
+ if(xm){WSC.push(sceneSleigh,sceneTree);WCAP.push("¡Feliz Navidad!","Bon Nadal")}
  WSC.push(sceneCake,sceneMes);WCAP.push("Ruta pastelera","Este mes")}return WSC}
 document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneTrain&&window.VC_AVH){VC_AVH.open();return}if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
@@ -2540,7 +2540,7 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
  // regalitos que salen volando
  for(let i=0;i<3;i++){const k=((T*0.8+i*0.33)%1),x=Math.round(20+i*6+k*6),y=Math.round(30-Math.sin(k*3.14)*12);ledSet(out,x,y,[[80,180,255],[255,120,220],[255,214,90]][i]);ledSet(out,x+1,y,[[80,180,255],[255,120,220],[255,214,90]][i])}
  snow(out,T,10,31);let x=1;for(const ch of "CAGA TIO")ledGlyph(out,ch,x,3,2,[255,214,90]),x+=8;return 7}
-{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!")}}
+{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");}}
 
 }
 </script>
