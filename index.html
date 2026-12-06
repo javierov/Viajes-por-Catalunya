@@ -643,7 +643,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <section class="trip" id="trip" hidden aria-label="Viaje en curso"><div class="tph"><button id="tpx" aria-label="Ocultar o mostrar" aria-expanded="true">▾</button><div class="tpn"><b id="tpt">Viaje</b><span class="tpph" id="tpp">Ida</span></div><button id="tpmap">Mapa</button><button id="tpend">Terminar</button></div><div id="tpb" aria-live="polite"></div></section>
 <div class="vtoast" id="vtoast" role="alert"></div>
 <div class="ths" id="thSheet" role="dialog" aria-modal="true" aria-label="Elegir estilo de la app" hidden><div class="thsb"><div class="thh"><b>Estilo de la app</b><button type="button" class="thx" id="thClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="thg"><button type="button" class="tcard" data-thm="rodalies" aria-label="Estilo Rodalies (original)" title="Rodalies (original)"><span class="tp" style="--a:#0b3a53;--b:#155e75;--c:#e8730c;--d:#fbfaf6"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="noche" aria-label="Estilo Noche elegante" title="Noche elegante"><span class="tp" style="--a:#0b0c0f;--b:#151920;--c:#b5cbf0;--d:#eef1f5"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="luminoso" aria-label="Estilo Luminoso negro" title="Luminoso negro"><span class="tp" style="--a:#f7f7f5;--b:#efefec;--c:#111214;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="cobalto" aria-label="Estilo Luminoso azul" title="Luminoso azul"><span class="tp" style="--a:#f6f7fb;--b:#e9eefa;--c:#1c3fa0;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="calido" aria-label="Estilo Cálido mediterráneo" title="Cálido mediterráneo"><span class="tp" style="--a:#f6efe3;--b:#efe3cf;--c:#c2603b;--d:#7a8b4a"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="natura" aria-label="Estilo Naturaleza y aventura" title="Naturaleza y aventura"><span class="tp" style="--a:#111d17;--b:#3e6b48;--c:#9cc3d5;--d:#8a6a45"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="sepia" aria-label="Estilo Sepia vintage" title="Sepia vintage"><span class="tp" style="--a:#f3ead8;--b:#ebdfc6;--c:#6b4423;--d:#b08a3e"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="mar" aria-label="Estilo Mar Mediterráneo" title="Mar Mediterráneo"><span class="tp" style="--a:#f4f8fb;--b:#e6f0f8;--c:#0b5ea8;--d:#0b5ea8"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="atardecer" aria-label="Estilo Atardecer" title="Atardecer"><span class="tp" style="--a:#1e1424;--b:#33223b;--c:#f7b896;--d:#f7b896"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="nordico" aria-label="Estilo Invierno nórdico" title="Invierno nórdico"><span class="tp" style="--a:#eef0f2;--b:#e2e5e9;--c:#1d2329;--d:#c8322f"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="contraste" aria-label="Estilo Alto contraste" title="Alto contraste"><span class="tp" style="--a:#000000;--b:#1c1c1c;--c:#ffffff;--d:#ffd400"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="rosa" aria-label="Estilo Rosado lady" title="Rosado lady"><span class="tp" style="--a:#fcf1f4;--b:#f6e1e8;--c:#c94f7c;--d:#c94f7c"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="morado" aria-label="Estilo Morado inclusivo" title="Morado inclusivo"><span class="tp" style="--a:#17122a;--b:#2a2148;--c:#c4b2ff;--d:#c4b2ff"><i></i><i></i><i></i></span></button></div></div></div>
-<p class="foot">Última actualización: 23 de noviembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
+<p class="foot">Última actualización: diciembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
 </div>
 <script>
 {
@@ -1903,7 +1903,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=27;
+const APPV=28;window.VC_APPV=APPV; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2267,38 +2267,48 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 })();
 </script>
 <script>
-/* Aviso de versión nueva (solo dentro de la app de Android): le pregunta a Google Play si hay una versión más reciente y ofrece actualizar.
-   Para probarlo en un navegador: definir window.__vcAU = {getAppUpdateInfo, performImmediateUpdate, openAppStore} antes de cargar la página. */
+/* Aviso de versión nueva (solo dentro de la app de Android). Dos fuentes, la que conteste primero que hay algo nuevo:
+   1) Google Play (plugin AppUpdate), que a veces tarda días en enterarse;
+   2) nuestro archivo ultima-version.json en main del repo web ({"appv":N}); si N es mayor que APPV, hay versión nueva.
+   OJO: fusionar en main SOLO después de que Google Play haya publicado la versión.
+   «Actualizar»: si Play lo permite, se actualiza dentro de la app (pantalla de Google); si no, abre la ficha de Play.
+   Para probarlo en un navegador: definir window.__vcAU = {getAppUpdateInfo, performImmediateUpdate, openAppStore} y, si se quiere, window.__vcVURL. */
 (function(){
   let AU=window.__vcAU,native=!!AU;
   if(!AU){try{const C=window.Capacitor;native=!!(C&&C.isNativePlatform&&C.isNativePlatform());if(native)AU=C.registerPlugin("AppUpdate")}catch(e){}}
-  if(!native||!AU)return;
+  if(!native)return;
   const K="vc-upd-skip",day=()=>new Date().toISOString().slice(0,10);
+  const VURL=window.__vcVURL||"https://raw.githubusercontent.com/javierov/Viajes-por-Catalunya/main/ultima-version.json";
+  const STORE="https://play.google.com/store/apps/details?id=com.lapizelectrico.viajescatalunya";
   const st=document.createElement("style");
   st.textContent="#updBox{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px #0004;display:grid;gap:4px;font:15px/1.35 Barlow,system-ui,sans-serif}#updBox b{font:700 19px/1.1 'Barlow Condensed',sans-serif}#updBox span{color:var(--mut)}#updBox div{display:flex;gap:8px;margin-top:8px}#updBox button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,system-ui,sans-serif}#updBox #updGo{background:var(--acc);border-color:var(--acc);color:#fff}";
   document.head.appendChild(st);
   let box=null,busy=false;
   const hide=()=>{if(box){box.remove();box=null}};
-  function show(info){
+  const playInfo=async()=>{if(!AU)return null;try{return await AU.getAppUpdateInfo()}catch(e){return null}};
+  const ourInfo=async()=>{try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const j=await r.json();const mine=+window.VC_APPV||0;return mine&&j&&+j.appv>mine?j:null}catch(e){return null}};
+  const openStore=()=>{try{Promise.resolve(AU.openAppStore()).catch(()=>{location.href=STORE})}catch(e){location.href=STORE}};
+  function show(key){
     if(box)return;
     box=document.createElement("div");box.id="updBox";box.setAttribute("role","alert");
     box.innerHTML='<b>Hay una versión nueva</b><span>Actualiza para tener los últimos pueblos y mejoras.</span><div><button type="button" id="updGo">Actualizar</button><button type="button" id="updNo">Ahora no</button></div>';
     document.body.appendChild(box);
-    box.querySelector("#updGo").onclick=()=>{
-      const open=()=>{try{AU.openAppStore()}catch(e){}};
-      if(info.immediateUpdateAllowed===false){open();return}
-      try{Promise.resolve(AU.performImmediateUpdate()).catch(open)}catch(e){open()}
+    box.querySelector("#updGo").onclick=async()=>{
+      const i=await playInfo();
+      if(i&&i.updateAvailability===2&&i.immediateUpdateAllowed!==false){try{await AU.performImmediateUpdate()}catch(e){openStore()}}
+      else openStore();
     };
-    box.querySelector("#updNo").onclick=()=>{try{localStorage.setItem(K,String(info.availableVersionCode)+"|"+day())}catch(e){}hide()};
+    box.querySelector("#updNo").onclick=()=>{try{localStorage.setItem(K,key+"|"+day())}catch(e){}hide()};
   }
   async function check(){
     if(busy)return;busy=true;
     try{
-      const i=await AU.getAppUpdateInfo();
-      if(i&&i.updateAvailability===2){
-        let s="";try{s=localStorage.getItem(K)||""}catch(e){}
-        if(s!==String(i.availableVersionCode)+"|"+day())show(i);
-      }else hide();
+      let key="";
+      const i=await playInfo();
+      if(i&&i.updateAvailability===2)key="p"+i.availableVersionCode;
+      else{const o=await ourInfo();if(o)key="w"+o.appv}
+      if(key){let s="";try{s=localStorage.getItem(K)||""}catch(e){}if(s!==key+"|"+day())show(key)}
+      else hide();
     }catch(e){}
     busy=false;
   }
