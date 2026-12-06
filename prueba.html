@@ -478,6 +478,16 @@ body.tripon{padding-bottom:min(46vh,380px)}
 :root[data-thm=contraste]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#e6e6e6;--card:#111;--line:#666;--acc:#ffd400;--seat:#1d3b5a;--hero1:#000;--hero2:#1c1c1c}
 :root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
 :root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
+/* portada con vídeos del tren (maqueta): 4 vídeos que se funden; sin vídeo o con «reducir movimiento», foto quieta */
+.hero.hv{background:#0b3a53;min-height:230px}
+.hvid{position:absolute;inset:0;z-index:0;background:#0b3a53 url(img/v/tren-1.jpg) center/cover;pointer-events:none}
+.hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.hvid video.on{opacity:1}
+.hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000a)}
+.hero.hv>*:not(.hvid){position:relative;z-index:1}
+.hero.hv .tren,.hero.hv .rails{display:none}
+.hvpl{position:absolute!important;left:14px;top:12px;font-size:12px;font-weight:700;color:#fff;background:#0006;padding:2px 9px;border-radius:999px;backdrop-filter:blur(3px);transition:opacity .6s}
+@media(prefers-reduced-motion:reduce){.hvid video{display:none}}
 /* portada: foto de fondo con velo para que el título se lea; si no hay foto, degradado del estilo */
 .hero{background:linear-gradient(180deg,#0000 20%,#000b),url(portada.jpg) center 60%/cover,linear-gradient(135deg,var(--hero1,#0b3a53),var(--hero2,#1b7a8c));min-height:200px;align-items:flex-end}
 .hero h1{font-weight:800;letter-spacing:-.025em;text-shadow:0 2px 12px #0008}
@@ -598,7 +608,8 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .avph{position:relative;height:104px;overflow:hidden}
 .avph>img,.avph>svg{width:100%;height:100%;object-fit:cover;display:block}
 .avn{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0005}
-.avw{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px}
+.avhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.avhd h4{margin:0!important;min-width:0}
+.avw{flex:none;white-space:nowrap;background:light-dark(#eef0ec,#24302d);color:var(--ink);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
 .avbd{padding:10px 12px 12px}
 .avbd h4{margin:0 0 4px;font-size:19px;font-weight:800}
 .avhoy{margin:0 0 6px;font-size:14px;font-weight:700;color:light-dark(#9a4a06,#ffc58f)}
@@ -627,7 +638,9 @@ body.tripon{padding-bottom:min(46vh,380px)}
 </head>
 <body>
 <div class="band">
-<header class="hero">
+<header class="hero hv">
+ <div class="hvid" aria-hidden="true"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video></div>
+ <span class="hvpl" id="hvpl" aria-hidden="true">Maresme</span>
  <div class="brand">
   <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="28" rx="7" fill="#fff"/><rect x="15" y="11" width="18" height="10" rx="2.5" fill="#0b3a53"/><circle cx="18" cy="27" r="2.4" fill="#e8730c"/><circle cx="30" cy="27" r="2.4" fill="#e8730c"/><path d="M17 34l-5 8M31 34l5 8M14 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
   <div><h1>Viajes por Catalunya <span class="dsd">desde Badalona</span></h1><span class="by">por Javier Ovalle</span></div>
@@ -2126,8 +2139,8 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   if(o.stay>=240)why.push("vas sin prisa");else if(o.stay<150)why.push("justo para una visita corta");if(!VIS.has(o.id))why.push("aún no lo has visitado");
   const algo=o.mes.length?"Este mes: "+o.mes[0]+" (mira las fechas).":TASTE[o.id]?"Prueba: "+TASTE[o.id]:FEST[o.id]?"Fiesta: "+FEST[o.id]:"";
   const tags=[o.extra?'<span class="avt x">Billete aparte</span>':'<span class="avt ok">Solo abono</span>',PLAN[o.id]=="largo"?'<span class="avt">Día largo</span>':""].join("");
-  return `<article class="avr"><div class="avph">${scene(o.id,z)}<span class="avn">${i+1}</span>${wc?`<span class="avw">${wc[0]} ${o.x.mx}° · lluvia ${o.x.p}%</span>`:""}</div>
-  <div class="avbd"><h4>${esc(nm)}</h4>${o.hoy.length?`<p class="avhoy">★ ${P.tom?"Mañana":"Hoy"}: ${esc(o.hoy.join(" · "))}</p>`:""}
+  return `<article class="avr"><div class="avph">${scene(o.id,z)}<span class="avn">${i+1}</span></div>
+  <div class="avbd"><div class="avhd"><h4>${esc(nm)}</h4>${wc?`<span class="avw">${wc[0]} ${o.x.mx}° · lluvia ${o.x.p}%</span>`:""}</div>${o.hoy.length?`<p class="avhoy">★ ${P.tom?"Mañana":"Hoy"}: ${esc(o.hoy.join(" · "))}</p>`:""}
   ${why.length?`<p class="avwhy">${esc(why.slice(0,2).join(" y ").replace(/^./,c=>c.toUpperCase()))}.</p>`:""}
   <div class="avtl"><div><small>Sales</small><b>${hm(P.dep)}</b></div><div><small>Llegas ≈</small><b>${hm(o.ar)}</b></div><div><small>Sal de allí ≈</small><b>${hm(o.lv)}</b></div></div>
   <p class="avst">Unas <b>${dur(o.stay)}</b> allí · ${dur(o.go)} de viaje cada trayecto · ${o.luz>0?`luz hasta las ${hm(o.ss)}`:"llegas de noche"}</p>
@@ -2471,5 +2484,21 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 })();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
+<script>
+// portada con vídeos del tren (maqueta): pasa de un vídeo al siguiente con un fundido
+(()=>{const box=document.querySelector(".hvid");if(!box)return;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const L=[["img/v/tren-1.mp4","Maresme"],["img/v/tren-2.mp4","Blanes"],["img/v/tren-3.mp4","Garraf"],["img/v/tren-4.mp4","Sitges"]];
+ const V=[...box.querySelectorAll("video")],pl=document.getElementById("hvpl");let i=0,a=0,busy=false;
+ const load=(v,k)=>{v.src=L[k][0];v.load()};
+ const show=(v,k)=>{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{});v.classList.add("on");V[1-V.indexOf(v)].classList.remove("on");if(pl){pl.style.opacity=0;setTimeout(()=>{pl.textContent=L[k][1];pl.style.opacity=1},600)}};
+ load(V[0],0);load(V[1],1);
+ V[0].addEventListener("canplay",function f(){V[0].removeEventListener("canplay",f);show(V[0],0)});
+ V.forEach(v=>v.addEventListener("timeupdate",()=>{if(busy||V[a]!==v||!v.duration)return;
+  if(v.duration-v.currentTime<1.5){busy=true;const n=(i+1)%L.length,w=V[1-a];show(w,n);i=n;a=1-a;
+   setTimeout(()=>{v.pause();load(v,(i+1)%L.length);busy=false},1600)}}));
+ document.addEventListener("visibilitychange",()=>{const v=V[a];if(document.hidden)v.pause();else{const p=v.play();if(p)p.catch(()=>{})}});
+})();
+</script>
 </body>
 </html>
