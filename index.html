@@ -598,7 +598,8 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .avph{position:relative;height:104px;overflow:hidden}
 .avph>img,.avph>svg{width:100%;height:100%;object-fit:cover;display:block}
 .avn{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0005}
-.avw{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px}
+.avhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.avhd h4{margin:0!important;min-width:0}
+.avw{flex:none;white-space:nowrap;background:light-dark(#eef0ec,#24302d);color:var(--ink);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
 .avbd{padding:10px 12px 12px}
 .avbd h4{margin:0 0 4px;font-size:19px;font-weight:800}
 .avhoy{margin:0 0 6px;font-size:14px;font-weight:700;color:light-dark(#9a4a06,#ffc58f)}
@@ -1977,7 +1978,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=29;window.VC_APPV=APPV; // la lee el aviso de versión nueva (otro <script>)
+const APPV=30;window.VC_APPV=APPV; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2126,8 +2127,8 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   if(o.stay>=240)why.push("vas sin prisa");else if(o.stay<150)why.push("justo para una visita corta");if(!VIS.has(o.id))why.push("aún no lo has visitado");
   const algo=o.mes.length?"Este mes: "+o.mes[0]+" (mira las fechas).":TASTE[o.id]?"Prueba: "+TASTE[o.id]:FEST[o.id]?"Fiesta: "+FEST[o.id]:"";
   const tags=[o.extra?'<span class="avt x">Billete aparte</span>':'<span class="avt ok">Solo abono</span>',PLAN[o.id]=="largo"?'<span class="avt">Día largo</span>':""].join("");
-  return `<article class="avr"><div class="avph">${scene(o.id,z)}<span class="avn">${i+1}</span>${wc?`<span class="avw">${wc[0]} ${o.x.mx}° · lluvia ${o.x.p}%</span>`:""}</div>
-  <div class="avbd"><h4>${esc(nm)}</h4>${o.hoy.length?`<p class="avhoy">★ ${P.tom?"Mañana":"Hoy"}: ${esc(o.hoy.join(" · "))}</p>`:""}
+  return `<article class="avr"><div class="avph">${scene(o.id,z)}<span class="avn">${i+1}</span></div>
+  <div class="avbd"><div class="avhd"><h4>${esc(nm)}</h4>${wc?`<span class="avw">${wc[0]} ${o.x.mx}° · lluvia ${o.x.p}%</span>`:""}</div>${o.hoy.length?`<p class="avhoy">★ ${P.tom?"Mañana":"Hoy"}: ${esc(o.hoy.join(" · "))}</p>`:""}
   ${why.length?`<p class="avwhy">${esc(why.slice(0,2).join(" y ").replace(/^./,c=>c.toUpperCase()))}.</p>`:""}
   <div class="avtl"><div><small>Sales</small><b>${hm(P.dep)}</b></div><div><small>Llegas ≈</small><b>${hm(o.ar)}</b></div><div><small>Sal de allí ≈</small><b>${hm(o.lv)}</b></div></div>
   <p class="avst">Unas <b>${dur(o.stay)}</b> allí · ${dur(o.go)} de viaje cada trayecto · ${o.luz>0?`luz hasta las ${hm(o.ss)}`:"llegas de noche"}</p>
