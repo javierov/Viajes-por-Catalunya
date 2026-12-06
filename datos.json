@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "actualizado": "2026-12-06",
+  "nota": "Datos que la app lee sin sacar versión. Al cambiar algo: subir v en 1. agenda = [pueblo, desde, hasta, nombre]; mercados = [pueblo, [días: 0 domingo … 6 sábado], texto]; temporada = [mes, día (0 = todo el mes), g dulce / t fiesta, clave, texto]; festivos = fechas de Cataluña.",
+  "agenda": [
+    ["vic", "2026-12-05", "2026-12-08", "Mercat Medieval de Vic"]
+  ],
+  "festivos": [
+    "2026-12-08", "2026-12-25", "2026-12-26",
+    "2027-01-01", "2027-01-06", "2027-03-26", "2027-03-29", "2027-05-01", "2027-06-24",
+    "2027-09-11", "2027-10-12", "2027-11-01", "2027-12-06", "2027-12-08", "2027-12-25"
+  ],
+  "mercados": [
+    ["cadaques", [1], "Mercado de Cadaqués · lunes"],
+    ["vic", [2, 6], "Mercado de Vic · martes y sábados"],
+    ["granollers", [4], "Mercado de Granollers · jueves"]
+  ],
+  "temporada": [
+    [1, 6, "g", "tortell", "Tortell de Reis · 6 de enero"],
+    [1, 0, "g", "fava", "Mostra Internacional de Pastisseria y premios Fava de Cacau · Sant Vicenç dels Horts, finales de enero"],
+    [2, 0, "t", "sitges", "Carnaval de Sitges"],
+    [2, 0, "g", "coca", "Coca de llardons · Dijous Gras"],
+    [2, 0, "g", "bunyols", "Bunyols de Cuaresma"],
+    [3, 19, "g", "crema", "Crema catalana · Sant Josep, 19 de marzo"],
+    [3, 0, "g", "bunyols", "Bunyols de Cuaresma"],
+    [3, 0, "g", "mona", "Mona de Pasqua · Pascua (marzo o abril)"],
+    [3, 0, "t", "vic", "Mercat del Ram en Vic · Domingo de Ramos"],
+    [4, 0, "g", "mona", "Mona de Pasqua · Pascua (marzo o abril)"],
+    [4, 0, "t", "montblanc", "Setmana Medieval de Montblanc · hacia el 23 de abril"],
+    [5, 0, "t", "girona", "Temps de Flors en Girona"],
+    [5, 0, "t", "tarragona", "Tarraco Viva en Tarragona"],
+    [5, 0, "t", "lleida", "Aplec del Caragol en Lleida"],
+    [6, 23, "g", "coca", "Coca de Sant Joan · 23 de junio"],
+    [6, 0, "t", "reus", "Fiesta mayor de Reus · finales de junio"],
+    [7, 0, "t", "blanes", "Fuegos artificiales de Blanes · finales de julio"],
+    [7, 0, "t", "mataro", "Les Santes en Mataró · finales de julio"],
+    [7, 0, "t", "tortosa", "Festa del Renaixement en Tortosa"],
+    [8, 0, "t", "vilafranca", "Fiesta Mayor de Vilafranca, con castells · hacia el 30 de agosto"],
+    [8, 0, "t", "puigcerda", "Fiesta del Lago en Puigcerdà"],
+    [9, 0, "t", "besalu", "Feria medieval de Besalú · principios de septiembre"],
+    [9, 0, "t", "tarragona", "Santa Tecla en Tarragona, con castells"],
+    [9, 29, "t", "rupit", "Fiesta mayor de Rupit · 29 de septiembre"],
+    [9, 0, "t", "vic", "Mercat de Música Viva de Vic"],
+    [10, 0, "t", "sitges", "Festival de Cine Fantástico de Sitges"],
+    [10, 0, "t", "sadurni", "Cavatast en Sant Sadurní"],
+    [10, 0, "t", "olot", "Fira de Sant Lluc en Olot"],
+    [10, 31, "g", "panellets", "Panellets · Castanyada, 31 de octubre"],
+    [11, 1, "g", "panellets", "Panellets · Todos los Santos, 1 de noviembre"],
+    [12, 5, "t", "vic", "Mercat Medieval de Vic · 5–8 de diciembre"],
+    [12, 0, "g", "neules", "Neules de Navidad"],
+    [12, 0, "g", "torro", "Torró de Navidad"],
+    [12, 0, "t", "rupit", "Pesebre viviente de Rupit"]
+  ]
+}
