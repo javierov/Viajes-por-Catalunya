@@ -578,6 +578,45 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .mtop .mctl .zoom #zme{color:var(--acc)}
 @media(hover:hover){.mtop .mctl .zoom button:hover{background:var(--card)}}
 
+/* ¿Adónde voy hoy? (maqueta) */
+.avh{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 26px -22px #0b3a53}
+.avh .avi{flex:none;width:44px;height:44px;border-radius:13px;background:var(--acc);display:grid;place-items:center}
+.avh b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.avh small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.3}
+.avh .ava{margin-left:auto;font-size:26px;line-height:1;color:var(--acc);font-weight:700}
+.avh:active{transform:scale(.99)}
+.avb{max-height:90vh;overflow:auto;overscroll-behavior:contain}
+.avsub{margin:-8px 0 12px;color:var(--mut);font-size:13px;text-transform:none}
+.avc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.avc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:700}
+.avc select{font:inherit;font-size:15px;font-weight:600;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.avag{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.avag span{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.avag button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:0;background:light-dark(#fff1e3,#3a2410);color:light-dark(#9a4a06,#ffc58f);cursor:pointer;min-height:36px}
+.avag .pin-i{width:13px;height:13px;fill:currentColor}
+.avr{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;background:var(--card)}
+.avph{position:relative;height:104px;overflow:hidden}
+.avph>img,.avph>svg{width:100%;height:100%;object-fit:cover;display:block}
+.avn{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0005}
+.avw{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px}
+.avbd{padding:10px 12px 12px}
+.avbd h4{margin:0 0 4px;font-size:19px;font-weight:800}
+.avhoy{margin:0 0 6px;font-size:14px;font-weight:700;color:light-dark(#9a4a06,#ffc58f)}
+.avwhy{margin:0 0 10px;font-size:14px;color:var(--mut);line-height:1.35}
+.avtl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.avtl div{padding:7px 8px;display:flex;flex-direction:column;gap:1px}
+.avtl div+div{border-left:1.5px solid var(--line)}
+.avtl small{font-size:11px;color:var(--mut);font-weight:600;line-height:1.2}
+.avtl b{font-size:18px;font-variant-numeric:tabular-nums}
+.avst{margin:8px 0 6px;font-size:13px;color:var(--mut);line-height:1.35}
+.avalgo{margin:0 0 8px;font-size:13px;line-height:1.35}
+.avtg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.avt{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:light-dark(#eef0ec,#24302d);color:var(--mut)}
+.avt.ok{background:light-dark(#e3f4e8,#14301f);color:var(--ok)}
+.avt.x{background:light-dark(#fde8ec,#3a1520);color:light-dark(#9f1239,#ff9fb4)}
+.avgo{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.avmore{width:100%;min-height:44px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-bottom:6px}
+.avnone{font-size:15px;line-height:1.45;padding:12px;border-radius:12px;background:var(--bg)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -598,6 +637,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <svg class="tren" viewBox="0 0 400 40" aria-hidden="true"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/><rect x="100" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="100" y="24" width="96" height="4" fill="#e8730c"/><rect x="108" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="126" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="144" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="162" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="180" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="112" cy="36" r="3.4" fill="#082a3b"/><circle cx="128" cy="36" r="3.4" fill="#082a3b"/><circle cx="168" cy="36" r="3.4" fill="#082a3b"/><circle cx="184" cy="36" r="3.4" fill="#082a3b"/><rect x="200" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="200" y="24" width="96" height="4" fill="#e8730c"/><rect x="208" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="226" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="244" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="262" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="280" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="212" cy="36" r="3.4" fill="#082a3b"/><circle cx="228" cy="36" r="3.4" fill="#082a3b"/><circle cx="268" cy="36" r="3.4" fill="#082a3b"/><circle cx="284" cy="36" r="3.4" fill="#082a3b"/><g transform="translate(396 0) scale(-1 1)"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/></g><rect x="96" y="12" width="4" height="18" fill="#cfdde3"/><rect x="196" y="12" width="4" height="18" fill="#cfdde3"/><rect x="296" y="12" width="4" height="18" fill="#cfdde3"/></svg>
  <svg class="rails" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H400M0 32H400" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M6 18v18"/><path d="M22 18v18"/><path d="M38 18v18"/><path d="M54 18v18"/><path d="M70 18v18"/><path d="M86 18v18"/><path d="M102 18v18"/><path d="M118 18v18"/><path d="M134 18v18"/><path d="M150 18v18"/><path d="M166 18v18"/><path d="M182 18v18"/><path d="M198 18v18"/><path d="M214 18v18"/><path d="M230 18v18"/><path d="M246 18v18"/><path d="M262 18v18"/><path d="M278 18v18"/><path d="M294 18v18"/><path d="M310 18v18"/><path d="M326 18v18"/><path d="M342 18v18"/><path d="M358 18v18"/><path d="M374 18v18"/><path d="M390 18v18"/></g></svg>
 </header>
+<button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
 <div class="howto" id="howto"><div><ol>
  <li><b>Elige una zona</b> en las pestañas: costa, interior, pueblos medievales o la ruta pastelera.</li>
  <li><b>Desliza las tarjetas</b> y toca un pueblo: el mapa dibuja la ruta desde Badalona con un tren animado.</li>
@@ -608,6 +648,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <li><b>Para no perderte</b>: elige un pueblo y toca <b>«▶ Empezar viaje»</b>. Con el GPS te dice en cada momento qué tren coger, en qué andén y con qué retraso, te avisa antes de bajar y, ya en el pueblo, te avisa cuando sea hora de volver a la estación. Con <b>«Calles y GPS»</b> ves el mapa de calles con tu punto azul (◎ te centra). Deja la app abierta durante el viaje para que los avisos lleguen.</li>
  <li><b>Marca los pueblos visitados</b> para llevar la cuenta. Se guardan en tu teléfono.</li>
  <li>Al final de la página tienes un <b>glosario pastelero</b> con buscador.</li>
+ <li><b>Créditos</b>: el tiempo es de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>). El mapa de calles es de <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>, con <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> y datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a>.</li>
  <li>Los tiempos son aproximados: <b>revisa la hora de vuelta</b> antes de salir. Abajo del mapa tienes <b>«Qué cubre mi abono»</b>.</li>
 </ol></div></div>
 <div class="tabs edge" id="tabs"></div>
@@ -642,16 +683,22 @@ body.tripon{padding-bottom:min(46vh,380px)}
 </section>
 <section class="trip" id="trip" hidden aria-label="Viaje en curso"><div class="tph"><button id="tpx" aria-label="Ocultar o mostrar" aria-expanded="true">▾</button><div class="tpn"><b id="tpt">Viaje</b><span class="tpph" id="tpp">Ida</span></div><button id="tpmap">Mapa</button><button id="tpend">Terminar</button></div><div id="tpb" aria-live="polite"></div></section>
 <div class="vtoast" id="vtoast" role="alert"></div>
+<div class="ths" id="avhSheet" role="dialog" aria-modal="true" aria-label="¿Adónde voy hoy?" hidden><div class="thsb avb"><div class="thh"><b>¿Adónde voy hoy?</b><button type="button" class="thx" id="avhClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="avsub" id="avSub"></p>
+<div class="avc"><label>Salgo<select id="avSal"></select></label><label>Quiero volver antes de<select id="avVu"></select></label></div>
+<div id="avRes"></div></div></div>
 <div class="ths" id="thSheet" role="dialog" aria-modal="true" aria-label="Elegir estilo de la app" hidden><div class="thsb"><div class="thh"><b>Estilo de la app</b><button type="button" class="thx" id="thClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="thg"><button type="button" class="tcard" data-thm="rodalies" aria-label="Estilo Rodalies (original)" title="Rodalies (original)"><span class="tp" style="--a:#0b3a53;--b:#155e75;--c:#e8730c;--d:#fbfaf6"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="noche" aria-label="Estilo Noche elegante" title="Noche elegante"><span class="tp" style="--a:#0b0c0f;--b:#151920;--c:#b5cbf0;--d:#eef1f5"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="luminoso" aria-label="Estilo Luminoso negro" title="Luminoso negro"><span class="tp" style="--a:#f7f7f5;--b:#efefec;--c:#111214;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="cobalto" aria-label="Estilo Luminoso azul" title="Luminoso azul"><span class="tp" style="--a:#f6f7fb;--b:#e9eefa;--c:#1c3fa0;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="calido" aria-label="Estilo Cálido mediterráneo" title="Cálido mediterráneo"><span class="tp" style="--a:#f6efe3;--b:#efe3cf;--c:#c2603b;--d:#7a8b4a"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="natura" aria-label="Estilo Naturaleza y aventura" title="Naturaleza y aventura"><span class="tp" style="--a:#111d17;--b:#3e6b48;--c:#9cc3d5;--d:#8a6a45"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="sepia" aria-label="Estilo Sepia vintage" title="Sepia vintage"><span class="tp" style="--a:#f3ead8;--b:#ebdfc6;--c:#6b4423;--d:#b08a3e"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="mar" aria-label="Estilo Mar Mediterráneo" title="Mar Mediterráneo"><span class="tp" style="--a:#f4f8fb;--b:#e6f0f8;--c:#0b5ea8;--d:#0b5ea8"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="atardecer" aria-label="Estilo Atardecer" title="Atardecer"><span class="tp" style="--a:#1e1424;--b:#33223b;--c:#f7b896;--d:#f7b896"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="nordico" aria-label="Estilo Invierno nórdico" title="Invierno nórdico"><span class="tp" style="--a:#eef0f2;--b:#e2e5e9;--c:#1d2329;--d:#c8322f"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="contraste" aria-label="Estilo Alto contraste" title="Alto contraste"><span class="tp" style="--a:#000000;--b:#1c1c1c;--c:#ffffff;--d:#ffd400"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="rosa" aria-label="Estilo Rosado lady" title="Rosado lady"><span class="tp" style="--a:#fcf1f4;--b:#f6e1e8;--c:#c94f7c;--d:#c94f7c"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="morado" aria-label="Estilo Morado inclusivo" title="Morado inclusivo"><span class="tp" style="--a:#17122a;--b:#2a2148;--c:#c4b2ff;--d:#c4b2ff"><i></i><i></i><i></i></span></button></div></div></div>
-<p class="foot">Última actualización: 23 de noviembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
+<p class="foot">Última actualización: diciembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
 </div>
 <script>
 {
 // ---------- data ----------
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\bsan\b/g,"sant").replace(/[·'’]/g,"");
+/* nombres en castellano o mal escritos, para el buscador */
+const OTROSN={terrassa:"terrasa terraza",girona:"gerona",lleida:"lerida",figueres:"figueras",vilanova:"villanueva y la geltru villanueva",sadurni:"san sadurni de noya",vilafranca:"villafranca del panades villafranca",vendrell:"vendrell",arboc:"arbos",hostalric:"hostalrich",montblanc:"montblanch",banyoles:"banolas",castellfollit:"castellfullit",santjoan:"san juan de las abadesas",llavaneres:"san andres de llavaneras llavaneras",caldes:"caldas de estrach caldas",vic:"vich",masnou:"masnou",molins:"molins de rey",castell:"casteldefels",cerdanyola:"cerdanola",santpol:"san pol",tarragona:"tarraco",arenys:"arenys"};
 const ST={badalona:["Badalona",41.4497,2.2473],clot:["Clot-Aragó",41.4085,2.1878],arc:["Arc de Triomf",41.391,2.181],pcat:["Plaça de Catalunya",41.3869,2.170],sants:["Sants",41.3791,2.140],
 fip:["Fabra i Puig",41.4299,2.1835],svc:["Sant Vicenç de Calders",41.1866,1.5552],macanet:["Maçanet-Massanes",41.766,2.674],martorell:["Martorell",41.4766,1.9305],
-monistrol:["Monistrol de Montserrat",41.6113,1.8429],castell:["Castelldefels",41.28,1.977],
+monistrol:["Monistrol de Montserrat",41.6113,1.8429],castell:["Castelldefels",41.27873,1.9793],montgat:["Montgat",41.46277,2.27189],masnou:["El Masnou",41.47684,2.31],premia:["Premià de Mar",41.48747,2.35435],vilassar:["Vilassar de Mar",41.50053,2.38986],gava:["Gavà",41.30304,2.01028],mollet:["Mollet del Vallès",41.53295,2.21737],montmelo:["Montmeló",41.55115,2.25004],sabadell:["Sabadell",41.54711,2.11574],cerdanyola:["Cerdanyola del Vallès",41.49199,2.1485],molins:["Molins de Rei",41.40979,2.02114],santfeliu:["Sant Feliu de Llobregat",41.38304,2.04808],
 mataro:["Mataró",41.536,2.444],caldes:["Caldes d'Estrac",41.569,2.527],arenys:["Arenys de Mar",41.578,2.551],canet:["Canet de Mar",41.588,2.583],santpol:["Sant Pol de Mar",41.600,2.624],calella:["Calella",41.613,2.661],pineda:["Pineda de Mar",41.6275,2.6895],igualada:["Igualada",41.5795,1.6177],blanes:["Blanes",41.686,2.775],
 garraf:["Garraf",41.249,1.901],sitges:["Sitges",41.2399,1.8065],vilanova:["Vilanova i la Geltrú",41.2215,1.7255],calafell:["Calafell",41.196,1.575],vendrell:["El Vendrell",41.219,1.535],
 sadurni:["Sant Sadurní d'Anoia",41.425,1.786],vilafranca:["Vilafranca del Penedès",41.345,1.6985],terrassa:["Terrassa",41.5605,2.009],manresa:["Manresa",41.728,1.827],
@@ -659,10 +706,10 @@ granollers:["Granollers",41.5986,2.2903],hostalric:["Hostalric",41.744,2.630],ga
 montserrat:["Montserrat",41.5933,1.8375],girona:["Girona",41.9793,2.817],lloret:["Lloret de Mar",41.699,2.845],tossa:["Tossa de Mar",41.720,2.932],figueres:["Figueres",42.2655,2.961],cadaques:["Cadaqués",42.2886,3.2775],besalu:["Besalú",42.199,2.699],montblanc:["Montblanc",41.376,1.163],miravet:["Miravet",41.039,0.596],rupit:["Rupit",42.025,2.465],moralanova:["Móra la Nova",41.105,0.652],salou:["Salou – PortAventura",41.084,1.135],tarragona:["Tarragona",41.118,1.250],reus:["Reus",41.155,1.107],altafulla:["Altafulla",41.142,1.375],espluga:["L'Espluga de Francolí",41.398,1.101],poblet:["Monasterio de Poblet",41.381,1.083],lleida:["Lleida",41.621,0.632],tortosa:["Tortosa",40.8125,0.5216],ribes:["Ribes de Freser",42.3046,2.1682],nuria:["Vall de Núria",42.397,2.153],castellfollit:["Castellfollit de la Roca",42.220,2.551],olot:["Olot",42.181,2.490],banyoles:["Banyoles",42.117,2.766],cardona:["Cardona",41.914,1.679],santjoan:["Sant Joan de les Abadesses",42.234,2.285],llavaneres:["Sant Andreu de Llavaneres",41.556,2.487],arboc:["L'Arboç",41.2636,1.6015],centelles:["Centelles",41.7975,2.219],pals:["Pals y Peratallada",41.971,3.148],camprodon:["Camprodon",42.312,2.365],solsona:["Solsona",41.994,1.517],llivia:["Llívia",42.464,1.981],nord:["Estació del Nord (bus)",41.394,2.181],gv:["Gran Via, 658 (bus)",41.3905,2.1715]};
 const w=(a,b)=>[null,a,b];
 const LN={
- R1:{c:"#5aa9e0",d:0,n:"R1",ks:["sants","pcat","arc","clot",w(41.43,2.215),"badalona",w(41.47,2.28),w(41.49,2.33),w(41.515,2.39),"mataro","llavaneres","caldes","arenys","canet","santpol","calella","pineda",w(41.645,2.73),"blanes",w(41.703,2.719),"macanet"]},
- R2S:{c:"#3a9a3a",d:0,n:"R2 Sud",ks:["sants",w(41.36,2.11),w(41.32,2.04),"castell","garraf","sitges","vilanova","calafell","svc"]},
- R2N:{c:"#3a9a3a",d:0,n:"R2 Nord",ks:["clot",w(41.44,2.20),w(41.52,2.22),"granollers",w(41.66,2.40),w(41.70,2.50),"hostalric","macanet"]},
- R4:{c:"#f2b300",d:1,n:"R4",ks:["svc","vendrell","arboc","vilafranca","sadurni",w(41.45,1.86),"martorell",w(41.41,2.02),w(41.38,2.06),w(41.36,2.10),"sants","pcat","arc",w(41.42,2.192),w(41.45,2.19),w(41.48,2.17),w(41.50,2.14),w(41.546,2.108),"terrassa",w(41.585,1.95),w(41.637,1.86),w(41.69,1.845),"manresa"]},
+ R1:{c:"#5aa9e0",d:0,n:"R1",ks:["sants","pcat","arc","clot",w(41.43,2.215),"badalona","montgat","masnou","premia","vilassar",w(41.515,2.42),"mataro","llavaneres","caldes","arenys","canet","santpol","calella","pineda",w(41.645,2.73),"blanes",w(41.703,2.719),"macanet"]},
+ R2S:{c:"#3a9a3a",d:0,n:"R2 Sud",ks:["sants",w(41.36,2.11),"gava","castell","garraf","sitges","vilanova","calafell","svc"]},
+ R2N:{c:"#3a9a3a",d:0,n:"R2 Nord",ks:["clot",w(41.44,2.20),"mollet","montmelo","granollers",w(41.66,2.40),w(41.70,2.50),"hostalric","macanet"]},
+ R4:{c:"#f2b300",d:1,n:"R4",ks:["svc","vendrell","arboc","vilafranca","sadurni",w(41.45,1.86),"martorell",w(41.43,1.99),"molins","santfeliu",w(41.36,2.10),"sants","pcat","arc",w(41.42,2.192),w(41.45,2.19),w(41.48,2.17),"cerdanyola",w(41.52,2.11),"sabadell","terrassa",w(41.585,1.95),w(41.637,1.86),w(41.69,1.845),"manresa"]},
  R3:{c:"#d9302b",d:0,n:"R3",ks:["garriga","centelles",w(41.86,2.255),"vic",w(42.0,2.27),w(42.09,2.235),"ripoll","ribes",w(42.32,2.09),w(42.38,2.00),"puigcerda"]},
  BUS3:{c:"#d9302b",d:0,n:"Bus R3",bus:1,ks:["fip",w(41.47,2.20),w(41.54,2.23),w(41.62,2.27),"garriga"]},
  BUSV:{c:"#d9302b",d:0,n:"Bus directo R3",bus:1,ks:["fip",w(41.47,2.20),w(41.54,2.23),w(41.62,2.27),w(41.70,2.29),w(41.80,2.25),"vic"]},
@@ -685,8 +732,8 @@ const LN={
  IGF:{c:"var(--reg)",d:0,n:"FGC R6",ks:["martorell",w(41.50,1.86),w(41.53,1.76),w(41.56,1.68),"igualada"]},
  BUSF:{c:"var(--reg)",d:0,n:"Bus Sarfa",bus:1,ks:["figueres",w(42.27,3.08),w(42.30,3.17),w(42.29,3.24),"cadaques"]},
  BUSC:{c:"var(--reg)",d:0,n:"Bus Pujol",bus:1,ks:["blanes","lloret","tossa"]},
- R17:{c:"var(--reg)",d:0,n:"R17",ks:["sants",w(41.36,2.11),w(41.32,2.04),"castell","garraf","sitges","vilanova","calafell","svc",w(41.15,1.42),"altafulla","tarragona","salou"]},
- R11:{c:"var(--reg)",d:0,n:"R11",ks:["clot",w(41.44,2.20),w(41.52,2.22),"granollers",w(41.66,2.40),w(41.70,2.50),"hostalric","macanet",w(41.82,2.73),w(41.88,2.77),"girona",w(42.08,2.85),w(42.18,2.92),"figueres"]},
+ R17:{c:"var(--reg)",d:0,n:"R17",ks:["sants",w(41.36,2.11),"gava","castell","garraf","sitges","vilanova","calafell","svc",w(41.15,1.42),"altafulla","tarragona","salou"]},
+ R11:{c:"var(--reg)",d:0,n:"R11",ks:["clot",w(41.44,2.20),"mollet","montmelo","granollers",w(41.66,2.40),w(41.70,2.50),"hostalric","macanet",w(41.82,2.73),w(41.88,2.77),"girona",w(42.08,2.85),w(42.18,2.92),"figueres"]},
  BUSB:{c:"var(--reg)",d:0,n:"Bus TEISA",bus:1,ks:["gv",w(41.60,2.36),w(41.85,2.62),w(42.05,2.74),"besalu"]},
  BUSCAM:{c:"var(--reg)",d:0,n:"Bus TEISA",bus:1,ks:["gv",w(41.62,2.27),w(41.93,2.27),w(42.20,2.20),w(42.25,2.30),"camprodon"]},
  BUSP:{c:"var(--reg)",d:0,n:"Bus Sarfa",bus:1,ks:["nord",w(41.55,2.45),w(41.70,2.72),w(41.86,2.95),"pals"]},
@@ -695,10 +742,10 @@ const LN={
  WK1:{c:"#15803d",d:0,n:"A pie",bus:1,ks:["pcat","gv"]},
  WK2:{c:"#15803d",d:0,n:"A pie",bus:1,ks:["arc","nord"]}
 };
-const TH={mataro:"city",caldes:"beach",arenys:"beach",canet:"castle",santpol:"beach",calella:"light",igualada:"city",pineda:"beach",blanes:"beach",garraf:"beach",sitges:"church",vilanova:"train",calafell:"castle",vendrell:"music",sadurni:"wine",vilafranca:"wine",martorell:"bridge",terrassa:"city",manresa:"church",granollers:"market",hostalric:"castle",garriga:"city",vic:"market",ripoll:"church",puigcerda:"mount",montserrat:"mount",girona:"river",lloret:"beach",tossa:"castle",figueres:"city",cadaques:"church",salou:"beach",tarragona:"city",reus:"city",altafulla:"castle",poblet:"church",lleida:"church",tortosa:"castle",nuria:"mount",olot:"mount",castellfollit:"castle",banyoles:"beach",cardona:"castle",santjoan:"church",besalu:"bridge",montblanc:"castle",miravet:"castle",rupit:"bridge",llavaneres:"beach",arboc:"church",centelles:"castle",pals:"castle",camprodon:"bridge",solsona:"church",llivia:"mount"};
+const TH={montgat:"beach",masnou:"beach",premia:"beach",vilassar:"beach",castell:"castle",gava:"city",mollet:"city",montmelo:"city",sabadell:"city",cerdanyola:"castle",molins:"market",santfeliu:"city",mataro:"city",caldes:"beach",arenys:"beach",canet:"castle",santpol:"beach",calella:"light",igualada:"city",pineda:"beach",blanes:"beach",garraf:"beach",sitges:"church",vilanova:"train",calafell:"castle",vendrell:"music",sadurni:"wine",vilafranca:"wine",martorell:"bridge",terrassa:"city",manresa:"church",granollers:"market",hostalric:"castle",garriga:"city",vic:"market",ripoll:"church",puigcerda:"mount",montserrat:"mount",girona:"river",lloret:"beach",tossa:"castle",figueres:"city",cadaques:"church",salou:"beach",tarragona:"city",reus:"city",altafulla:"castle",poblet:"church",lleida:"church",tortosa:"castle",nuria:"mount",olot:"mount",castellfollit:"castle",banyoles:"beach",cardona:"castle",santjoan:"church",besalu:"bridge",montblanc:"castle",miravet:"castle",rupit:"bridge",llavaneres:"beach",arboc:"church",centelles:"castle",pals:"castle",camprodon:"bridge",solsona:"church",llivia:"mount"};
 const MED=new Set(["tarragona","altafulla","poblet","tortosa","cardona","santjoan","castellfollit","girona","besalu","cadaques","tossa","montblanc","miravet","rupit","hostalric","vic","ripoll","santpol","pals","camprodon","solsona","llivia"]);
 const CMB={igualada:"Martorell y su Pont del Diable, donde haces el cambio de tren.",pineda:"Calella, a una parada (o andando por la playa), o Sant Pol de Mar.",tarragona:"Altafulla o Salou, en la misma línea.",altafulla:"Tarragona, a 10 minutos en tren.",reus:"Tarragona, en la misma línea.",poblet:"Montblanc, en la misma línea (o a pie por la Ruta del Císter, ≈14 km).",olot:"Castellfollit de la Roca y Besalú, en el mismo bus.",castellfollit:"Besalú y Olot, en el mismo bus.",banyoles:"Girona, a 25 minutos en bus.",cardona:"Manresa, donde haces el transbordo.",santjoan:"Ripoll, a 15 minutos.",nuria:"Ripoll, en la misma línea R3.",salou:"Si vas al parque: Renfe vende un billete combinado con el tren de ida y vuelta desde cualquier estación de Cataluña y la entrada, al mismo precio que la entrada de un día. El parque cierra parte del invierno: mira su calendario.",girona:"Besalú: el bus TEISA sale de la estación de autobuses de Girona.",besalu:"Castellfollit de la Roca y Olot, siguiendo en el mismo bus TEISA.",llavaneres:"Mataró, una parada antes, o Caldes d'Estrac, la siguiente.",arboc:"Vilafranca del Penedès, a dos paradas en la R4.",centelles:"Vic, a dos paradas en la misma R3.",pals:"Peratallada está a unos 7 km: solo hay bus los laborables (o transporte a demanda que se reserva antes); si no, taxi.",camprodon:"Sant Joan de les Abadesses y Ripoll, en el bus TEISA de Ripoll.",llivia:"Puigcerdà y su lago, a unos 15 minutos en bus.",cadaques:"Figueres y el Museo Dalí; mejor con una noche.",tossa:"Lloret, a pie por el camino de ronda.",montblanc:"El monasterio de Poblet (Patrimonio de la Humanidad), a unos 8 km en taxi o bus.",miravet:"Pide al taxi que te deje en el «pas de barca»; mejor dormir allí, hay muy pocos trenes.",rupit:"Vic y su mercado; con tan pocos buses, mejor dormir una noche.",vic:"Rupit, en bus desde Vic.",hostalric:"Girona o Maçanet, en la misma línea.",ripoll:"Vic, en la misma línea R3.",santpol:"Calella, a 5 minutos en tren."};
-const Z={med:["Medievales y con encanto","#b45309"],pas:["Ruta pastelera","#7c4a2d"],n:["Costa norte","#0e7490"],s:["Costa sur","#2563eb"],i:["Interior","#4d7c0f"],x:["Billete extra","#9f1239"]};
+const Z={c:["Cerca de Barcelona","#6d28d9"],med:["Medievales y con encanto","#b45309"],pas:["Ruta pastelera","#7c4a2d"],n:["Costa norte","#0e7490"],s:["Costa sur","#2563eb"],i:["Interior","#4d7c0f"],x:["Billete extra","#9f1239"]};
 const PLAN={poblet:"largo",lleida:"noche",tortosa:"largo",nuria:"largo",olot:"largo",castellfollit:"largo",cardona:"largo",santjoan:"largo",cadaques:"noche",miravet:"noche",rupit:"noche",puigcerda:"noche",besalu:"largo",montblanc:"largo",ripoll:"largo",pals:"largo",camprodon:"largo",solsona:"largo",llivia:"noche"};
 const PL={dia:["En el día","var(--pl-dia)"],largo:["Día largo","var(--pl-largo)"],noche:["Mejor con noche","var(--pl-noche)"]};
 const SLEEP={llivia:{t:"Hay hoteles y casas rurales en Llívia, pero Puigcerdà tiene más oferta y está junto al tren: puedes dormir allí y hacer Llívia en bus.",l:[["Albergues Xanascat (red oficial, económicos)","https://xanascat.gencat.cat/"]]},lleida:{t:"Si vas en regional, mejor dormir allí. Hay albergue Xanascat en Lleida y oferta de hoteles en el centro.",l:[["Albergues Xanascat (red oficial, económicos)","https://xanascat.gencat.cat/"]]},
@@ -713,7 +760,19 @@ besalu:{t:"Se puede hacer en el día saliendo temprano. Si prefieres quedarte, l
 montblanc:{t:"Se puede hacer en el día si cuadras bien los pocos trenes. Si te quedas, el albergue Xanascat de L'Espluga de Francolí está al lado del monasterio de Poblet.",l:[["Albergues Xanascat (red oficial, económicos)","https://xanascat.gencat.cat/"]]},
 ripoll:{t:"Se puede hacer en el día. Si te quedas, Vic tiene albergue Xanascat y está en la misma línea.",l:[["Albergues Xanascat (red oficial, económicos)","https://xanascat.gencat.cat/"]]}};
 
-const WALK={igualada:"Estación de FGC → Rambla y centro → basílica de Santa Maria → barrio del Rec y Museo de la Piel (≈3 km).",pineda:"Estación → paseo marítimo y playa → subida a la iglesia de Santa Maria en el centro (≈2 km). Si te apetece seguir, por la playa llegas andando a Calella (≈2 km).",tarragona:"Estación → Balcó del Mediterrani → anfiteatro → Part Alta y catedral → paseo de la muralla (≈4 km, con subida).",
+const WALK={montgat:"Estación → playa → subida al mirador del Turó de Montgat → paseo marítimo hacia El Masnou (≈3 km).",
+masnou:"Estación → paseo marítimo y puerto → Museu Municipal de Nàutica → calles del centro con casas de capitanes (≈2 km).",
+premia:"Estación → playa → Museu de l'Estampació → plaza de la iglesia (≈2 km).",
+vilassar:"Estación → paseo marítimo → Museu de la Marina → centro y casas de indianos (≈2,5 km).",
+castell:"Estación → subida al castillo y la iglesia de Santa Maria (≈1,5 km) → bajada a la playa y paseo marítimo (≈5 km en total). Para volver, la estación Platja de Castelldefels está junto al mar.",
+gava:"Estación → Rambla → Museu de Gavà y Parc Arqueològic Mines de Gavà (≈2 km). El parque abre sobre todo los fines de semana: mira el horario antes.",
+mollet:"Estación Mollet-Sant Fost → centro → Museu Abelló → parque de Can Mulà (≈3 km).",
+montmelo:"Estación → casco antiguo → camino hasta el Circuit de Barcelona-Catalunya (≈2 km). Los días de carrera hay muchísima gente.",
+sabadell:"Estación Sabadell Centre → Rambla → Museu d'Art → Torre de l'Aigua → Parc Catalunya (≈4 km).",
+cerdanyola:"Estación → centro → subida al poblado ibérico de Ca n'Oliver (≈3 km, con cuesta). El poblado y su museo abren sobre todo los fines de semana.",
+molins:"Estación → calle Major y casco antiguo → iglesia de Sant Miquel → paseo junto al Llobregat (≈3 km).",
+santfeliu:"Estación → casco antiguo y catedral de Sant Llorenç → Parc de Torreblanca (≈2,5 km).",
+igualada:"Estación de FGC → Rambla y centro → basílica de Santa Maria → barrio del Rec y Museo de la Piel (≈3 km).",pineda:"Estación → paseo marítimo y playa → subida a la iglesia de Santa Maria en el centro (≈2 km). Si te apetece seguir, por la playa llegas andando a Calella (≈2 km).",tarragona:"Estación → Balcó del Mediterrani → anfiteatro → Part Alta y catedral → paseo de la muralla (≈4 km, con subida).",
 altafulla:"Estación → Vila Closa y castillo (≈1 km) → playa y casas de pescadores → castillo de Tamarit por la costa (≈5 km en total).",
 reus:"Estación → Ruta del Modernismo por el centro → Casa Navàs y plaza del Mercadal → Gaudí Centre (≈3 km).",
 poblet:"Estación de L'Espluga → camino señalizado hasta el monasterio (≈4 km, una hora). Se puede seguir la Ruta del Císter hasta Montblanc.",
@@ -768,7 +827,7 @@ montserrat:"Mató amb mel (requesón con miel) en los puestos de la entrada al m
 vic:"Fuet y llonganissa de Vic, en cualquier charcutería del centro.",
 tossa:"Cim i tomba, un guiso marinero de pescado y patata típico del pueblo.",
 figueres:"Bunyols de l'Empordà en Semana Santa.",cadaques:"Bunyols de l'Empordà en Semana Santa."};
-const FEST={igualada:"European Balloon Festival, con globos aerostáticos, en julio. Rec.0, un festival de moda y tiendas en las fábricas del barrio del Rec, varias veces al año.",tarragona:"Tarraco Viva (mayo) y Santa Tecla (septiembre), con castells.",reus:"Fiesta mayor de Sant Pere, a finales de junio.",lleida:"Aplec del Caragol, en mayo.",tortosa:"Festa del Renaixement, en julio.",olot:"Fira de Sant Lluc, en octubre.",vic:"Mercado los sábados y martes en la Plaça Major. Mercat Medieval (5–8 de diciembre de 2026), Mercat del Ram (Domingo de Ramos) y Mercat de Música Viva (septiembre).",solsona:"Carnaval de Solsona, uno de los más populares de Cataluña.",
+const FEST={molins:"Fira de la Candelera, a principios de febrero: una de las ferias más antiguas de Cataluña.",santfeliu:"Exposición de Rosas, cada primavera.",igualada:"European Balloon Festival, con globos aerostáticos, en julio. Rec.0, un festival de moda y tiendas en las fábricas del barrio del Rec, varias veces al año.",tarragona:"Tarraco Viva (mayo) y Santa Tecla (septiembre), con castells.",reus:"Fiesta mayor de Sant Pere, a finales de junio.",lleida:"Aplec del Caragol, en mayo.",tortosa:"Festa del Renaixement, en julio.",olot:"Fira de Sant Lluc, en octubre.",vic:"Mercado los sábados y martes en la Plaça Major. Mercat Medieval (5–8 de diciembre de 2026), Mercat del Ram (Domingo de Ramos) y Mercat de Música Viva (septiembre).",solsona:"Carnaval de Solsona, uno de los más populares de Cataluña.",
 granollers:"Mercado semanal los jueves, de los más grandes de Cataluña.",
 montblanc:"Setmana Medieval alrededor del 23 de abril (Sant Jordi).",
 cadaques:"Mercado los lunes.",
@@ -891,7 +950,23 @@ const toGV=["walk","WK1","pcat","gv",8,1,"Unos 600 m a pie hasta la parada de la
 const bus3=[toC,["metro","L1","clot","fip",6,0,"Metro L1 dirección Fondo, tres paradas. Lo cubre tu T-usual."],["bus","BUS3","fip","garriga",46,1,"Bus de sustitución de Renfe, sale cada hora en punto. Confirma en la parada que vale el abono."]];
 const busV=[toC,["metro","L1","clot","fip",6,0,"Metro L1 dirección Fondo, tres paradas. Lo cubre tu T-usual."],["bus","BUSV","fip","vic",65,1,"Bus directo de Renfe que sustituye a la R3: pasa cada 20 minutos más o menos. Lo cubre el abono; confírmalo al subir."]];
 // [id,zone,legs,see,fact]
+const r2s=(to,m)=>[toS,["train","R2S","sants",to,m,1,"Dirección Castelldefels, Sitges o Sant Vicenç de Calders."]];
+const r2n=(to,m,n)=>[toC,["train","R2N","clot",to,m,1,"Dirección Granollers Centre o Maçanet-Massanes."+(n?" "+n:"")]];
+const r4n=(to,m,n)=>[toP,["train","R4","pcat",to,m,1,"Dirección Terrassa o Manresa."+(n?" "+n:"")]];
+const r4s=(to,m)=>[toP,["train","R4","pcat",to,m,1,"Dirección Martorell o Sant Vicenç de Calders."]];
 const D=[
+["montgat","c",[r1("montgat",4,"Dirección Mataró, Maçanet-Massanes o Blanes. Es la parada siguiente.")],"El Turó de Montgat, con su mirador sobre el mar, y playas tranquilas al lado de la estación.","Para que pasara el primer tren de la península, en 1848, se excavó aquí un túnel bajo el Turó: fue el primer túnel de ferrocarril de España."],
+["masnou","c",[r1("masnou",9,"Dirección Mataró, Maçanet-Massanes o Blanes.")],"El Museu Municipal de Nàutica, el puerto deportivo y el centro con casas de capitanes.","Fue un pueblo de marinos: en el siglo XIX salieron de aquí muchísimos capitanes de barcos que hacían la ruta de América."],
+["premia","c",[r1("premia",13,"Dirección Mataró, Maçanet-Massanes o Blanes.")],"El Museu de l'Estampació, sobre los tejidos estampados, la playa y el paseo marítimo.","Premià de Mar y Premià de Dalt fueron un solo pueblo hasta 1836, cuando la parte de la costa se separó."],
+["vilassar","c",[r1("vilassar",17,"Dirección Mataró, Maçanet-Massanes o Blanes.")],"El Museu de la Marina, el paseo marítimo y las casas de indianos del centro.","Es tierra de flores: aquí está el Mercat de Flor i Planta Ornamental de Catalunya."],
+["castell","c",r2s("castell",19),"El castillo y la iglesia de Santa Maria sobre la colina, y una playa de casi 5 km.","Es una de las playas largas más cercanas a Barcelona: la estación Platja de Castelldefels te deja casi en la arena."],
+["gava","c",r2s("gava",15),"El Parc Arqueològic Mines de Gavà y el Museu de Gavà.","Sus minas de variscita, de hace unos 6.000 años, están entre las más antiguas de Europa: con esa piedra verde se hacían collares."],
+["mollet","c",r2n("mollet",17,"La estación es Mollet-Sant Fost."),"El Museu Abelló y el parque de Can Mulà.","El pintor Joan Abelló legó a la ciudad su casa-taller y su colección de arte, que hoy forman el museo."],
+["montmelo","c",r2n("montmelo",21),"El Circuit de Barcelona-Catalunya, a unos 2 km a pie de la estación, y el pequeño casco antiguo.","Desde 1991 el circuito acoge carreras de Fórmula 1 y de MotoGP."],
+["sabadell","c",r4n("sabadell",33,"Bájate en Sabadell Centre: hay tres estaciones."),"La Rambla, el Museu d'Art, la Torre de l'Aigua y el Parc Catalunya.","La Torre de l'Aigua, un antiguo depósito de agua modernista, es el símbolo de la ciudad."],
+["cerdanyola","c",r4n("cerdanyola",22),"El poblado ibérico de Ca n'Oliver y su museo, y el castillo de Sant Marçal.","Muy cerca está el Sincrotrón ALBA, un acelerador de partículas que se puede visitar con cita previa."],
+["molins","c",r4s("molins",22),"El casco antiguo, la iglesia de Sant Miquel y el paseo junto al río Llobregat.","Su Fira de la Candelera, cada febrero, es una de las ferias más antiguas de Cataluña."],
+["santfeliu","c",r4s("santfeliu",18),"El Parc de Torreblanca y el casco antiguo con la catedral de Sant Llorenç.","La llaman «la ciudad de las rosas»: fue un gran centro de cultivo de rosas, y cada primavera hace una exposición."],
 ["mataro","n",[r1("mataro",25)],"La Nau Gaudí (la primera obra que Gaudí llegó a construir), la basílica de Santa Maria y el puerto.","En 1848 se inauguró aquí el primer tren de la península ibérica, entre Barcelona y Mataró: la misma vía que usas tú."],
 ["caldes","n",[r1("caldes",35)],"Las aguas termales que se usan desde la época romana, el paseo marítimo y la Fundació Palau, con obra de Picasso.","Es un pueblo muy pequeño, pero fue un balneario de moda de la burguesía barcelonesa."],
 ["arenys","n",[r1("arenys",40)],"La Riera, el mercado, el cementerio con vistas al mar y el museo del encaje de bolillos.","Salvador Espriu lo llamó «Sinera»: es Arenys escrito al revés."],
@@ -1067,7 +1142,7 @@ const F={ab:false,t90:false,dia:false,sort:false};
 const FL=[["ab","Solo con el abono"],["t90","Menos de 1 h 30"],["dia","En el día"],["sort","Ordenar por tiempo"]];
 const pass=d=>{const s=stats(d[0]);return (!F.ab||!s.extra)&&(!F.t90||s.mins<=90)&&(!F.dia||!PLAN[d[0]])};
 let Q="";
-const show=d=>Q?norm(ST[d[0]][0]).includes(Q):inZ(d)&&pass(d);
+const show=d=>Q?norm(ST[d[0]][0]+" "+(OTROSN[d[0]]||"")).includes(Q):inZ(d)&&pass(d);
 const LIST=()=>{const l=D.filter(show);return F.sort?[...l].sort((a,b)=>stats(a[0]).mins-stats(b[0]).mins):l};
 const reveal=id=>{const d=D.find(x=>x[0]==id);if(!show(d)){zone="all";F.ab=F.t90=F.dia=false;Q="";document.getElementById("tq").value=""}};
 const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
@@ -1123,7 +1198,7 @@ function panel(){
  document.getElementById("nx").onclick=()=>pick(list[(j+1)%list.length][0]);
 }
 function chips(){
- document.getElementById("tabs").innerHTML='<span class="rl rz">Zona</span>'+[["all","Todos","var(--acc)"],...["pas","n","s","i","med","x"].map(k=>[k,k=="med"?"★ "+Z[k][0]:Z[k][0],Z[k][1]])].map(([k,t,c])=>`<button class="tab" data-z="${k}" aria-pressed="${zone==k}">${k=="pas"?CAKEICON:`<i style="background:${c}"></i>`}${t}</button>`).join("");
+ document.getElementById("tabs").innerHTML='<span class="rl rz">Zona</span>'+[["all","Todos","var(--acc)"],...["pas","c","n","s","i","med","x"].map(k=>[k,k=="med"?"★ "+Z[k][0]:Z[k][0],Z[k][1]])].map(([k,t,c])=>`<button class="tab" data-z="${k}" aria-pressed="${zone==k}">${k=="pas"?CAKEICON:`<i style="background:${c}"></i>`}${t}</button>`).join("");
  const dl=document.getElementById("dest");
  const L=LIST();
  document.getElementById("filt").innerHTML='<span class="rl">Filtrar</span>'+FL.map(([k,n])=>`<button class="fb${k=="sort"?" srt":""}" data-f="${k}" aria-pressed="${F[k]}">${n}</button>`).join("")+`<span class="fc">${L.length} destino${L.length==1?"":"s"}</span>`;
@@ -1208,7 +1283,7 @@ const placeOf=a=>{const w=(WHERE[a]||{}).towns||[];return w.length==0?"Toda Cata
 const glosOf=id=>GLOS.map((g,i)=>[g,i]).filter(([g])=>(WHERE[g[5]]?.towns||[]).includes(id));
 let gsel=0;
 const glosList=()=>{const q=norm(document.getElementById("gq").value.trim());return GLOS.map((g,i)=>[g,i]).filter(([g])=>{const w=WHERE[g[5]]||{};return !q||norm(g.slice(0,5).join(" ")+" "+Object.values(g[6]).join(" ")+" "+(w.t||"")+" "+(w.towns||[]).map(x=>ST[x][0]).join(" ")).includes(q)})};
-const GIMG=new Set(["braz", "bunyols", "carquinyolis", "catanies", "coca", "crema", "fava", "flaona", "forn", "margaritas", "massini", "melimato", "merlets", "mona", "montblanquins", "neules", "obrador", "panellets", "pessic", "sara", "tapons", "torro", "tortell", "xuixo"]),PIMG=new Set(["altafulla", "arboc", "arenys", "banyoles", "besalu", "blanes", "cadaques", "calafell", "caldes", "calella", "camprodon", "canet", "cardona", "castellfollit", "centelles", "figueres", "garraf", "garriga", "girona", "granollers", "hostalric", "igualada", "llavaneres", "lleida", "llivia", "lloret", "manresa", "martorell", "mataro", "miravet", "montblanc", "montserrat", "nuria", "olot", "pals", "pineda", "poblet", "puigcerda", "reus", "ripoll", "rupit", "sadurni", "salou", "santjoan", "santpol", "sitges", "solsona", "tarragona", "terrassa", "tortosa", "tossa", "vendrell", "vic", "vilafranca", "vilanova"]);
+const GIMG=new Set(["braz", "bunyols", "carquinyolis", "catanies", "coca", "crema", "fava", "flaona", "forn", "margaritas", "massini", "melimato", "merlets", "mona", "montblanquins", "neules", "obrador", "panellets", "pessic", "sara", "tapons", "torro", "tortell", "xuixo"]),PIMG=new Set(["altafulla", "arboc", "arenys", "banyoles", "besalu", "blanes", "cadaques", "calafell", "caldes", "calella", "camprodon", "canet", "cardona", "castell", "castellfollit", "centelles", "cerdanyola", "figueres", "garraf", "garriga", "gava", "girona", "granollers", "hostalric", "igualada", "llavaneres", "lleida", "llivia", "lloret", "manresa", "martorell", "masnou", "mataro", "miravet", "molins", "mollet", "montblanc", "montgat", "montmelo", "montserrat", "nuria", "olot", "pals", "pineda", "poblet", "premia", "puigcerda", "reus", "ripoll", "rupit", "sabadell", "sadurni", "salou", "santfeliu", "santjoan", "santpol", "sitges", "solsona", "tarragona", "terrassa", "tortosa", "tossa", "vendrell", "vic", "vilafranca", "vilanova", "vilassar"]);
 const artSvg=a=>GIMG.has(a)?`<img class="gimg" src="img/g/${a}.jpg" alt="" loading="lazy" decoding="async">`:artSvg0(a);
 const artSvg0=a=>`<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="44" r="38" fill="light-dark(#fbeee0,#3a2a1e)"/>${ART[a]||""}</svg>`;
 function glosDetail(){const L=glosList(),gd=document.getElementById("gd");
@@ -1256,11 +1331,35 @@ const CAL=[[1,6,"g","tortell","Tortell de Reis · 6 de enero"],[1,0,"g","fava","
 [11,1,"g","panellets","Panellets · Todos los Santos, 1 de noviembre"],
 [12,5,"t","vic","Mercat Medieval de Vic · 5–8 de diciembre"],[12,0,"g","neules","Neules de Navidad"],[12,0,"g","torro","Torró de Navidad"],[12,0,"t","rupit","Pesebre viviente de Rupit"]];
 const MK=[["cadaques",[1],"Mercado de Cadaqués · lunes"],["vic",[2,6],"Mercado de Vic · martes y sábados"],["granollers",[4],"Mercado de Granollers · jueves"]];
+// ---------- Datos que se actualizan sin sacar versión (desde la 1.0.8) ----------
+// 1) Los de aquí arriba (CAL, MK) y AGENDA/FESTIVOS de aquí abajo: copia mínima por si todo falla.
+// 2) datos.json dentro de la app (va en el AAB): sirve sin señal.
+// 3) datos.json de main en el repo web: se descarga al abrir la app y se guarda para usarlo sin señal.
+// Gana el que tenga el número "v" más alto. Para cambiar fiestas, mercados o festivos basta con editar datos.json en main y subir "v".
+let AGENDA=[["vic","2026-12-05","2026-12-08","Mercat Medieval de Vic"]],FESTIVOS=new Set(["2026-12-08","2026-12-25","2026-12-26","2027-01-01","2027-01-06"]),DATV=0;
+const DAT_URL=window.__vcDURL||"https://raw.githubusercontent.com/javierov/Viajes-por-Catalunya/main/datos.json",DAT_K="vc-datos";
+const escD=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function datApply(j){
+ const F=/^\d{4}-\d\d-\d\d$/,txt=s=>typeof s=="string"&&s.length<200;
+ if(!j||typeof j!="object"||!Number.isInteger(j.v)||j.v<=DATV)return false;
+ if(Array.isArray(j.agenda))AGENDA=j.agenda.filter(a=>Array.isArray(a)&&ST[a[0]]&&F.test(a[1])&&F.test(a[2])&&txt(a[3])).slice(0,400);
+ if(Array.isArray(j.festivos))FESTIVOS=new Set(j.festivos.filter(f=>F.test(f)));
+ if(Array.isArray(j.mercados)){const m=j.mercados.filter(x=>Array.isArray(x)&&ST[x[0]]&&Array.isArray(x[1])&&x[1].every(d=>Number.isInteger(d)&&d>=0&&d<=6)&&txt(x[2]));MK.splice(0,MK.length,...m)}
+ if(Array.isArray(j.temporada)){const c=j.temporada.filter(x=>Array.isArray(x)&&x.length==5&&x[0]>=1&&x[0]<=12&&Number.isInteger(x[1])&&(x[2]=="g"||x[2]=="t")&&typeof x[3]=="string"&&txt(x[4])&&(x[2]=="g"||ST[x[3]]));CAL.splice(0,CAL.length,...c)}
+ DATV=j.v;return true}
+try{datApply(JSON.parse(localStorage.getItem(DAT_K)||"null"))}catch(e){}
+function datRedraw(){try{drawNow()}catch(e){}try{window.VC_AVH&&VC_AVH.redraw()}catch(e){}}
+(async()=>{
+ try{const r=await fetch("datos.json",{cache:"no-cache"});if(r.ok&&datApply(await r.json()))datRedraw()}catch(e){}
+ if(navigator.onLine===false)return;
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);const r=await fetch(DAT_URL+"?t="+Date.now(),{cache:"no-store",signal:c.signal});clearTimeout(t);
+  if(!r.ok)return;const j=await r.json();if(datApply(j)){try{localStorage.setItem(DAT_K,JSON.stringify(j))}catch(e){}datRedraw()}}catch(e){}})();
+window.VC_DAT={v:()=>DATV,cal:()=>CAL,mk:()=>MK,agenda:()=>AGENDA,festivos:()=>[...FESTIVOS]}; // para revisar y probar
 function drawNow(){const dt=new Date(),m=dt.getMonth()+1,day=dt.getDate(),wd=dt.getDay(),nx=m%12+1;
- const chip=([mm,dd,k,key,lb],past)=>`<button class="nw${past?" past":""}" ${k=="g"?`data-glk="${key}"`:`data-go="${key}"`}>${k=="g"?artSvg(key):PIN}<span>${lb}${past?" (ya pasó)":""}</span></button>`;
+ const chip=([mm,dd,k,key,lb],past)=>`<button class="nw${past?" past":""}" ${k=="g"?`data-glk="${key}"`:`data-go="${key}"`}>${k=="g"?artSvg(key):PIN}<span>${escD(lb)}${past?" (ya pasó)":""}</span></button>`;
  const isPast=c=>c[0]==m&&c[1]&&c[1]<day;
  const grp=mm=>CAL.filter(c=>c[0]==mm).sort((a,b)=>isPast(a)-isPast(b)).map(c=>chip(c,isPast(c))).join("");
- const mk=today=>MK.filter(x=>(x[1].includes(wd)&&!PLAN[x[0]])==today).map(([id,ds,lb])=>`<button class="nw${today?" hoy":""}" data-go="${id}">${PIN}<span>${today?"Hoy: ":""}${lb}</span></button>`).join("");
+ const mk=today=>MK.filter(x=>(x[1].includes(wd)&&!PLAN[x[0]])==today).map(([id,ds,lb])=>`<button class="nw${today?" hoy":""}" data-go="${id}">${PIN}<span>${today?"Hoy: ":""}${escD(lb)}</span></button>`).join("");
  document.getElementById("now").innerHTML=`<span class="nl">Este mes · ${MN[m-1]}</span>${mk(true)}${grp(m)}<span class="nl nx">Próximo · ${MN[nx-1]}</span>${grp(nx)}<span class="nl nx">Mercados</span>${mk(false)}`;
 }
 document.getElementById("now").addEventListener("click",e=>{const g=e.target.closest("[data-glk]"),b=e.target.closest("[data-go]");
@@ -1292,9 +1391,10 @@ requestAnimationFrame(()=>{drawRoute();panel();chips();fitSel(false)});
 
 // ---------- GPS, mapa de calles y modo viaje ----------
 // URL de la aplicación web de Apps Script «Rodalies en vivo» (vacía = sin horarios en vivo)
-const RP="https://script.google.com/macros/s/AKfycby6PgE4agcR4xAgP_cZOG1HsBXYG4AXf5JfncxQB3JROkrdr6mC759MkPGpJIubOP1g7w/exec";
+// horarios en vivo: primero el Worker de Cloudflare «rodalies-en-vivo»; si falla, el Apps Script de siempre
+const RP="https://rodalies-en-vivo.viajesdisenadosamano.workers.dev/",RP2="https://script.google.com/macros/s/AKfycby6PgE4agcR4xAgP_cZOG1HsBXYG4AXf5JfncxQB3JROkrdr6mC759MkPGpJIubOP1g7w/exec";
 const RSD="72400|Aeroport|41.30405|2.07272|R2N;78505|Aguilar de Segarra|41.73871|1.62373|RL4;73101|Alcover|41.26153|1.17428|R14;71502|Altafulla-Tamarit|41.13661|1.37362|R14 R15 R16 R17 RT2;78407|Anglesola|41.64632|1.07901|RL3 RL4;79600|Arenys de Mar|41.57738|2.54932|R1 RG1;71211|Ascó|41.18241|0.56926|R15;79404|Badalona|41.44557|2.24884|R1 RG1;77106|Balenyà-Els Hostalets|41.81482|2.23339|R3;77107|Balenyà-Tona-Seva|41.84212|2.24749|R3;78705|Barberà del Vallès|41.51351|2.11839|R4;78804|Barcelona-Arc de Triomf|41.39168|2.18026|R1 R3 R4 RG1;79009|Barcelona-El Clot|41.41042|2.1892|R1 R2 R2N R11 RG1;79400|Barcelona-Estació de França|41.38401|2.18634|R2S R13 R14 R15 R16 R17;78802|Barcelona-Fabra i Puig|41.431|2.1831|R3 R4 R7;78806|Barcelona-La Sagrera-Meridiana|41.42188|2.18688|R3 R4;71802|Barcelona-Passeig de Gràcia|41.39352|2.16632|R2 R2N R2S R11 R13 R14 R15 R16 R17;78805|Barcelona-Plaça de Catalunya|41.38749|2.1696|R1 R3 R4 RG1;79004|Barcelona-Sant Andreu|41.43563|2.19371|R2 R2N R11;71801|Barcelona-Sants|41.37908|2.14028|R1 R2 R2N R2S R3 R4 R11 R13 R14 R15 R16 R17 RG1;78801|Barcelona-Torre Baró / Vallbona|41.46133|2.18076|R3 R4 R7;78402|Bell-lloc d'Urgell|41.63181|0.78159|RL3 RL4;78406|Bellpuig|41.63272|1.01298|RL3 RL4;71708|Bellvitge / Gornal|41.35383|2.11537|R2 R2N R2S;79606|Blanes|41.67353|2.76905|R1 RG1;79302|Bordils-Juià|42.03699|2.91525|R11 RG1;77112|Borgonyà|42.06472|2.24197|R3;79412|Cabrera de Mar-Vilassar de Mar|41.50689|2.40179|R1 RG1;78503|Calaf|41.73016|1.51525|RL4;71601|Calafell|41.18949|1.57508|R2S;79502|Caldes d'Estrac|41.56859|2.52607|R1 RG1;79203|Caldes de Malavella|41.84121|2.8006|R11 RG1;79603|Calella|41.61463|2.66605|R1 RG1;79305|Camallera|42.12223|2.9656|R11 RG1;65403|Camarles-Deltebre|40.77515|0.67116|R16;65422|Cambrils|41.08118|1.04626|R16;65401|Camp-redó|40.75903|0.55646|R16;77301|Campdevànol|42.22163|2.16563|R3;79601|Canet de Mar|41.5863|2.5805|R1 RG1;71302|Capçanes|41.10213|0.78038|R15;79101|Cardedeu|41.63653|2.35604|R2N;78605|Castellbell i el Vilar-Monistrol de Mont|41.62864|1.86907|R4;72210|Castellbisbal|41.47313|1.96779|R4 R8;71705|Castelldefels|41.27873|1.9793|R2 R2S;78405|Castellnou de Seana|41.63729|0.96775|RL3 RL4;79301|Celrà|42.02737|2.87492|R11 RG1;77105|Centelles|41.79944|2.22281|R3;79316|Cerbère|42.44169|3.16325|R11;78706|Cerdanyola del Vallès|41.49199|2.1485|R4 R7;72503|Cerdanyola-Universitat|41.49689|2.11485|R7 R8;78500|Cervera|41.67377|1.27473|RL3 RL4;79314|Colera|42.40688|3.15444|R11 RG1;72303|Cornellà|41.35757|2.07068|R1 R4;71604|Cubelles|41.2041|1.67572|R2S;71603|Cunit|41.19482|1.63187|R2S;71305|Duesaigües-L'Argentera|41.14371|0.92078|R15;79407|El Masnou|41.47684|2.31|R1 RG1;72211|El Papiol|41.43532|2.00247|R4;71707|El Prat de Llobregat|41.3312|2.09103|R2 R2N R2S;72201|El Vendrell|41.22097|1.5381|R4 RT2;71301|Els Guiamets|41.09609|0.74785|R15;72203|Els Monjos|41.31459|1.6602|R4;77103|Figaró|41.72119|2.27158|R3;79309|Figueres|42.26507|2.96897|R11 RG1;79303|Flaçà|42.0476|2.95729|R11 RG1;71210|Flix|41.22959|0.54015|R15;79205|Fornells de la Selva|41.93505|2.80957|R11 RG1;71703|Garraf|41.25422|1.90236|R2S;71706|Gavà|41.30304|2.01028|R2 R2S R13 R14;72208|Gelida|41.44864|1.86538|R4;79300|Girona|41.97772|2.81606|R11 RG1;78404|Golmés|41.636|0.93083|RL3 RL4;79100|Granollers Centre|41.59951|2.29159|R2 R2N R8 R11;77006|Granollers-Canovelles|41.61135|2.27667|R3;79105|Gualba|41.71806|2.53904|R2N R11;79107|Hostalric|41.74789|2.63141|R2N R11;73002|Juneda|41.54388|0.82538|R13 R14;65402|L'Aldea-Amposta|40.75374|0.61421|R16;65405|L'Ametlla de Mar|40.88635|0.80086|R16;65404|L'Ampolla-Perelló-Deltebre|40.81211|0.70863|R16;72202|L'Arboç|41.27391|1.60077|R4 RT2;73007|L'Espluga de Francolí|41.40051|1.10326|R13 R14;72305|L'Hospitalet de Llobregat|41.36416|2.10109|R1 R3 R4 RG1;65420|L'Hospitalet de l'Infant|40.99941|0.91283|R16;77114|La Farga de Bebié|42.13041|2.20386|R3;73004|La Floresta|41.50412|0.92434|R13 R14;77102|La Garriga|41.68448|2.28864|R3;72205|La Granada|41.3705|1.72497|R4;79011|La Llagosta|41.51051|2.19992|R2 R2N;77306|La Molina|42.34446|1.95593|R3;73100|La Plana-Picamoixons|41.30658|1.19429|R13 R14;73010|La Riba|41.3184|1.18146|R13 R14;73102|La Selva del Camp|41.21123|1.14404|R14;77310|La Tor de Querol-Enveig|42.45922|1.90414|R3;72206|Lavern-Subirats|41.39566|1.76774|R4;73003|Les Borges Blanques|41.52154|0.87804|R13 R14;71307|Les Borges del Camp|41.1663|1.02227|R15;77100|Les Franqueses del Vallès|41.62971|2.29497|R3;79109|Les Franqueses-Granollers Nord|41.61766|2.2945|R2N;79312|Llançà|42.36672|3.14882|R11 RG1;78400|Lleida-Pirineus|41.62066|0.63341|R13 R14 RL3 RL4;79102|Llinars del Vallès|41.63802|2.40478|R2N;79605|Malgrat de Mar|41.6416|2.74138|R1 RG1;77110|Manlleu|41.99986|2.26911|R3;78600|Manresa|41.72039|1.8265|R4 RL4;72209|Martorell Central|41.47925|1.92693|R4 R8;71303|Marçà-Falset|41.13111|0.81043|R15;79500|Mataró|41.53298|2.44525|R1 RG1;79200|Maçanet-Massanes|41.7725|2.67336|R1 R2N R11 RG1;72300|Molins de Rei|41.40979|2.02114|R1 R4;78403|Mollerussa|41.63196|0.89691|RL3 RL4;79006|Mollet-Sant Fost|41.53295|2.21737|R2 R2N R8;77004|Mollet-Santa Rosa|41.53563|2.20584|R3;73008|Montblanc|41.37649|1.16592|R13 R14;78800|Montcada Bifurcació|41.47086|2.18006|R3 R4 R7;77002|Montcada Ripollet|41.49602|2.18182|R3;79005|Montcada i Reixac|41.48408|2.18827|R2 R2N;78708|Montcada i Reixac-Manresa|41.48419|2.1853|R4 R7;78707|Montcada i Reixac-Santa Maria|41.48129|2.16718|R4 R7;79405|Montgat|41.46277|2.27189|R1 RG1;79406|Montgat Nord|41.46878|2.28689|R1 RG1;79007|Montmeló|41.55115|2.25004|R2 R2N R8;71300|Móra la Nova|41.10664|0.65349|R15;76003|Nulles-Bràfim|41.25027|1.29744|R13;79408|Ocata|41.47889|2.3191|R1 RG1;79103|Palautordera|41.67178|2.45417|R2N;77005|Parets del Vallès|41.55565|2.22508|R3;79604|Pineda de Mar|41.62248|2.69406|R1 RG1;77304|Planoles|42.31406|2.10046|R3;71704|Platja de Castelldefels|41.26705|1.95684|R2S;79315|Portbou|42.42479|3.15809|R11 RG1;71304|Pradell|41.13316|0.85863|R15;79409|Premià de Mar|41.48747|2.35435|R1 RG1;77309|Puigcerdà|42.42885|1.92443|R3;73001|Puigverd de Lleida-Artesa de Lleida|41.55385|0.73345|R13 R14;78506|Rajadell|41.73232|1.69855|RL4;71400|Reus|41.1606|1.09981|R14 R15 RT1;71209|Riba-roja d'Ebre|41.24866|0.48096|R15;77303|Ribes de Freser|42.29876|2.16527|R3;79106|Riells i Viabrea-Breda|41.72637|2.56816|R2N R11;77200|Ripoll|42.1948|2.19679|R3;71306|Riudecanyes-Botarell|41.14022|0.9757|R15;79204|Riudellots|41.89653|2.8118|R11 RG1;72100|Roda de Barà|41.18386|1.44016|R13;72101|Roda de Mar|41.1864|1.45522|R13;72501|Rubí Can Vallhonrat|41.47534|2.03738|R8;78704|Sabadell Centre|41.54711|2.11574|R4;78709|Sabadell Nord|41.56184|2.09658|R4;78703|Sabadell Sud|41.52826|2.10538|R4;76001|Salomó|41.22346|1.37649|R13;65411|Salou - Port Aventura|41.08721|1.14353|R17 RT2;79403|Sant Adrià de Besòs|41.42412|2.23033|R1 RG1;79501|Sant Andreu de Llavaneres|41.55535|2.49822|R1 RG1;79104|Sant Celoni|41.68602|2.49124|R2N R11;72502|Sant Cugat Coll Favà|41.48118|2.07972|R8;72301|Sant Feliu de Llobregat|41.38304|2.04808|R1 R4;78501|Sant Guim de Freixenet|41.65582|1.42072|RL4;72302|Sant Joan Despí|41.3686|2.06036|R1 R4;79304|Sant Jordi Desvalls|42.06824|2.96477|R11 RG1;78502|Sant Martí Sesgueioles|41.70137|1.48623|RL4;77104|Sant Martí de Centelles|41.76055|2.24914|R3;79306|Sant Miquel de Fluvià|42.17216|2.98936|R11 RG1;78610|Sant Miquel de Gonteres-Viladecavalls|41.5639|1.95717|R4;79602|Sant Pol de Mar|41.60148|2.62409|R1 RG1;77113|Sant Quirze de Besora|42.10527|2.21727|R3;72207|Sant Sadurní d'Anoia|41.42016|1.7939|R4;71600|Sant Vicenç de Calders|41.1861|1.52612|R2S R4 R13 R14 R15 R16 R17 RT2;78604|Sant Vicenç de Castellet|41.66879|1.86248|R4 RL4;77003|Santa Perpètua de Mogoda La Florida|41.52175|2.19426|R3;72508|Santa Perpètua de Mogoda Riera de Caldes|41.52635|2.18641|R8;79608|Santa Susanna|41.63021|2.71665|R1 RG1;78504|Seguers-Sant Pere Sallavinera|41.74795|1.57414|RL4;71602|Segur de Calafell|41.19243|1.6064|R2S;79202|Sils|41.80752|2.74506|R11 RG1;71701|Sitges|41.23936|1.80888|R2S;71500|Tarragona|41.11134|1.25349|R14 R15 R16 R17 RT1 RT2;78710|Terrassa Est|41.56742|2.04034|R4;78700|Terrassa Estació del Nord|41.56981|2.0143|R4 RL4;79607|Tordera|41.70703|2.71944|R1 RG1;77111|Torelló|42.05214|2.26012|R3;71503|Torredembarra|41.14273|1.40564|R14 R15 R16 R17 RT2;65400|Tortosa|40.80718|0.52279|R16;77305|Toses|42.32073|2.01527|R3;78408|Tàrrega|41.65017|1.13854|RL3 RL4;65314|Ulldecona-Alcanar-La Sénia|40.59586|0.44951|R16;77307|Urtx-Alp|42.37635|1.89683|R3;78606|Vacarisses|41.60236|1.89354|R4;78607|Vacarisses-Torreblanca|41.58696|1.91692|R4;76004|Valls|41.28968|1.25902|R13;77109|Vic|41.93108|2.249|R3;71401|Vila-seca|41.11282|1.15087|R14 R15 RT1;76002|Vilabella|41.23948|1.31743|R13;71709|Viladecans|41.30933|2.02745|R2 R2S;78609|Viladecavalls|41.5639|1.95717|R4;72204|Vilafranca del Penedès|41.34478|1.70356|R4;79311|Vilajuïga|42.32515|3.08626|R11 RG1;79308|Vilamalla|42.21631|2.97806|R11 RG1;71700|Vilanova i la Geltrú|41.22012|1.73235|R2S R15 R16 R17;79410|Vilassar de Mar|41.50053|2.38986|R1 RG1;73009|Vilaverd|41.33765|1.17639|R13 R14;73006|Vimbodí|41.40286|1.04606|R13 R14;73005|Vinaixa|41.42517|0.97021|R13 R14";
-const RK={"badalona":"79404","clot":"79009","arc":"78804","pcat":"78805","sants":"71801","fip":"78802","svc":"71600","macanet":"79200","martorell":"72209","castell":"71705","mataro":"79500","caldes":"79502","arenys":"79600","canet":"79601","santpol":"79602","calella":"79603","pineda":"79604","blanes":"79606","garraf":"71703","sitges":"71701","vilanova":"71700","calafell":"71601","vendrell":"72201","sadurni":"72207","vilafranca":"72204","terrassa":"78700","manresa":"78600","granollers":"79100","hostalric":"79107","garriga":"77102","vic":"77109","ripoll":"77200","puigcerda":"77309","girona":"79300","figueres":"79309","montblanc":"73008","moralanova":"71300","salou":"65411","tarragona":"71500","reus":"71400","altafulla":"71502","espluga":"73007","lleida":"78400","tortosa":"65400","ribes":"77303","llavaneres":"79501","arboc":"72202","centelles":"77105"};
+const RK={"montgat":"79405","masnou":"79407","premia":"79409","vilassar":"79410","gava":"71706","mollet":"79006","montmelo":"79007","sabadell":"78704","cerdanyola":"78706","molins":"72300","santfeliu":"72301","badalona":"79404","clot":"79009","arc":"78804","pcat":"78805","sants":"71801","fip":"78802","svc":"71600","macanet":"79200","martorell":"72209","castell":"71705","mataro":"79500","caldes":"79502","arenys":"79600","canet":"79601","santpol":"79602","calella":"79603","pineda":"79604","blanes":"79606","garraf":"71703","sitges":"71701","vilanova":"71700","calafell":"71601","vendrell":"72201","sadurni":"72207","vilafranca":"72204","terrassa":"78700","manresa":"78600","granollers":"79100","hostalric":"79107","garriga":"77102","vic":"77109","ripoll":"77200","puigcerda":"77309","girona":"79300","figueres":"79309","montblanc":"73008","moralanova":"71300","salou":"65411","tarragona":"71500","reus":"71400","altafulla":"71502","espluga":"73007","lleida":"78400","tortosa":"65400","ribes":"77303","llavaneres":"79501","arboc":"72202","centelles":"77105"};
 
 const RS={};RSD.split(";").forEach(r=>{const [i,n,a,o,ls]=r.split("|");RS[i]=[n,+a,+o,(ls||"").split(" ").filter(Boolean)]});
 const LIVE_NO=new Set(["FGC","IGF","CRE","CRN"]);
@@ -1361,9 +1461,11 @@ function onPath(pts,p){
 // ---------- horarios en vivo ----------
 const LV={};
 async function live(a,q,ttl){
- if(!RP)return null;const u=RP+"?a="+a+"&"+new URLSearchParams(q);const c=LV[u];
+ if(!RP)return null;const qs="?a="+a+"&"+new URLSearchParams(q),u=RP+qs;const c=LV[u];
  if(c&&Date.now()-c.t<ttl)return c.j;
- try{const r=await fetch(u);const j=await r.json();if(j.error)throw 0;LV[u]={t:Date.now(),j};return j}catch(e){return c?c.j:null}}
+ for(const b of [RP,RP2]){try{const sg=window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(9e3):undefined;
+  const r=await fetch(b+qs,{signal:sg});const j=await r.json();if(j.error)throw 0;LV[u]={t:Date.now(),j};return j}catch(e){}}
+ return c?c.j:null}
 async function nextTrains(l){
  if(isBusR(l)){const j=await live("tt",{o:RK[l[2]],d:RK[l[3]],f:today(),h:new Date().getHours()},3e5);if(!j)return null;const nm=nowMin();
   return j.viajes.filter(v=>toMin(v.s)>=nm).slice(0,4).map(v=>({h:v.s,r:0,a:"",dst:ST[l[3]][0],l:LN[l[1]].n,arr:v.l,m:toMin(v.s)}))}
@@ -1497,7 +1599,7 @@ async function lmInit(){
  LM=new maplibregl.Map({container:el,style:await mlStyle(),center:[2.2488,41.4456],zoom:13,attributionControl:false,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,
   locale:{"CooperativeGesturesHandler.WindowsHelpText":"Usa Ctrl + rueda para el zoom","CooperativeGesturesHandler.MacHelpText":"Usa ⌘ + rueda para el zoom","CooperativeGesturesHandler.MobileHelpText":"Usa dos dedos para mover el mapa"}});
  LM.touchZoomRotate.disableRotation();
- LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:"© OpenStreetMap · OpenFreeMap"}),"bottom-right");
+ LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'}),"bottom-right");
  LM.on("load",()=>{LMREADY=true;addLayers();lmFit();const at=el.querySelector(".maplibregl-ctrl-attrib");at&&at.classList.remove("maplibregl-compact-show")});
  LM.on("error",e=>{if(!navigator.onLine)document.getElementById("lmoff").hidden=false;else console.warn("mapa",e&&e.error&&e.error.message)});
  LM.on("dragstart",()=>{FOLLOW=false});
@@ -1596,7 +1698,12 @@ function opPaint(){let el=document.getElementById("opb");if(!el){const h=documen
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-op]");if(!b)return;
  if(b.dataset.op=="later"){e.preventDefault();lsSet("vc-op-later",today());opPaint();document.querySelectorAll(".opb.intrip").forEach(x=>x.remove())}});
 addEventListener("visibilitychange",()=>{if(!document.hidden)opPaint()});
-function tripEnd(){if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();simStop();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
+// ---- Pedir reseña en Google Play (solo en la app de Android): al terminar un viaje completo, desde el 2.º;
+// como mucho 3 veces y con 4 meses entre una y otra. Google decide si de verdad enseña la ventana.
+function askReview(){try{const C=window.Capacitor,AR=window.__vcAR||(C&&C.isNativePlatform&&C.isNativePlatform()?C.registerPlugin("AppReview"):null);if(!AR)return;
+ const r=lsGet("vc-resena",{k:0,n:0,t:0});r.k++;const ok=r.k>=2&&r.n<3&&Date.now()-r.t>120*864e5;if(ok){r.n++;r.t=Date.now()}lsSet("vc-resena",r);
+ if(ok)setTimeout(()=>{Promise.resolve(AR.requestReview()).catch(()=>{})},1200)}catch(e){}}
+function tripEnd(){if(TR&&TR.ph=="fin")askReview();if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();simStop();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
 function stage(){
  if(!TR)return null;if(TR.ph=="dest")return {k:"dest"};if(TR.ph=="fin")return {k:"fin"};
  const legs=tripLegs(TR.id,TR.ph);if(TR.li>=legs.length)return {k:TR.ph=="ida"?"dest":"fin"};
@@ -1870,7 +1977,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=20;
+const APPV=29;window.VC_APPV=APPV; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -1950,7 +2057,8 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   <div class="clw">${chipsOf(x).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
   <details class="clm"><summary>¿Dónde hace mejor tiempo ese día?</summary><div class="clbest">${rkh}</div></details>
   ${ERR?`<p class="clnote"><b>${esc(ERR)}</b></p><button type="button" class="clrt" id="clRetry">Reintentar</button>`:""}
-  <p class="clnote">Datos de Open-Meteo, actualizados ${agetxt}. Es una previsión, no una promesa: mira de nuevo antes de salir.</p>`}
+  <p class="clnote">Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), actualizados ${agetxt}. Es una previsión, no una promesa: mira de nuevo antes de salir.</p>`}
+ window.VC_WX={data:()=>DATA,one,score,WC,IDX,load:()=>load()||Promise.resolve()}; // para «¿Adónde voy hoy?»
  function drawPanel(){const el=document.getElementById("clp");if(el&&sel)el.innerHTML=body(sel)}
  // insignia de hoy en cada tarjeta, si la caluga está encendida
  function cards(){const dl=document.getElementById("dest");if(!dl)return;dl.querySelectorAll(".cw").forEach(x=>x.remove());
@@ -1969,6 +2077,85 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
    pick(id);toMap();return}
   if(e.target.closest("#clRetry"))load(true).then(()=>{drawPanel();cards()})});
  load().then(()=>{cards();if(sel)drawPanel()});
+})();
+
+// ---------- ¿Adónde voy hoy? (desde la 1.0.8): un pueblo al que dé tiempo hoy, con buen tiempo y algo especial ese día ----------
+(function(){
+ const op=document.getElementById("avhOpen"),sh=document.getElementById("avhSheet");if(!op||!sh)return;
+ const KS="vc-avh",res=document.getElementById("avRes"),sSal=document.getElementById("avSal"),sVu=document.getElementById("avVu"),sub=document.getElementById("avSub");
+ const pad=n=>String(n).padStart(2,"0"),hm=m=>pad(Math.floor(m/60)%24)+":"+pad(Math.round(m)%60);
+ const dur=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+pad(m%60):"");
+ const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+ // puesta de sol (aprox. NOAA, ±3 min), en minutos desde medianoche, hora local del teléfono
+ function sunset(lat,lon,d){const r=Math.PI/180,doy=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(doy-0.5);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+  return 720-4*(lon-ha)-eq-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset()}
+ const minStay=id=>PLAN[id]=="largo"?300:D.find(x=>x[0]==id)[1]=="c"?90:150;
+ function hoyEn(id,d){const wd=d.getDay(),o=[];
+  const k=keyOf(d),dm=s=>{const[,mm,dd2]=s.split("-");return +dd2+(" de "+MN[mm-1])};
+  AGENDA.forEach(([t,a,b,lb])=>{if(t==id&&k>=a&&k<=b)o.push(lb+(a!=b?` (${a.slice(5,7)==b.slice(5,7)?+a.slice(8):dm(a)}–${dm(b)})`:""))});
+  MK.forEach(([t,ds,lb])=>{if(t==id&&ds.includes(wd))o.push(lb.split(" · ")[0])});return o}
+ function estaMes(id,d){const m=d.getMonth()+1;return CAL.filter(c=>c[2]=="t"&&c[3]==id&&c[0]==m&&!c[1]).map(c=>c[4])}
+ function opts(){const now=new Date(),nm=now.getHours()*60+now.getMinutes(),late=nm>=19*60;
+  const so=[["0","Ahora"],["30","En 30 min"],["60","En 1 hora"],["120","En 2 horas"],["m9","Mañana, 9:00"],["m10","Mañana, 10:00"]];
+  const vo=[18,19,20,21,22,23].map(h=>[String(h*60),"Las "+h+":00"]);
+  const c=lsGet(KS,{});
+  sSal.innerHTML=so.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");sVu.innerHTML=vo.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  sSal.value=late?"m9":(c.s&&!/^m/.test(c.s)?c.s:"0");sVu.value=c.v||"1260"}
+ function plan(){const now=new Date(),s=sSal.value,tom=/^m/.test(s);
+  const day=new Date(now);if(tom)day.setDate(day.getDate()+1);
+  let dep=tom?+s.slice(1)*60:now.getHours()*60+now.getMinutes()+(+s);dep=Math.ceil(dep/5)*5;
+  const back=+sVu.value,wx=window.VC_WX,W=wx&&wx.data(),dk=keyOf(day),wd=day.getDay();
+  const ji=W?[0,1,2,3,4,5,6].findIndex(j=>wx.one(0,j).t==dk):-1,seed=day.getDate()*31+day.getMonth()*7;
+  const out=[];
+  D.forEach((d,n)=>{const id=d[0];if(PLAN[id]=="noche")return;const st=stats(id),go=st.mins,ar=Math.ceil((dep+go)/5)*5,lv=Math.floor((back-go)/5)*5,stay=lv-ar;
+   if(stay<minStay(id))return;
+   const ss=Math.round(sunset(ST[id][1],ST[id][2],day)),luz=ss-ar,x=ji>=0?wx.one(wx.IDX[id],ji):null,ws=x?wx.score(x):55;
+   const hoy=hoyEn(id,day),mes=estaMes(id,day),ratio=go*2/(back-dep);
+   let sc=ws+(hoy.length?30:0)+(mes.length?6:0)+(VIS.has(id)?0:5)+(ratio>=.15&&ratio<=.5?12:ratio<.08?-8:0)+(luz>=120?8:luz<45?-25:0)+((seed+n*13)%7)*.6;
+   out.push({id,go,ar,lv,stay,ss,luz,x,ws,hoy,mes,sc,extra:st.extra,z:d[1]})});
+  out.sort((a,b)=>b.sc-a.sc);
+  // variedad: que las tres primeras no sean de la misma zona si se puede
+  const pick3=[],rest=[];out.forEach(o=>(pick3.length<3&&!pick3.some(p=>p.z==o.z)?pick3:rest).push(o));
+  return {list:[...pick3,...rest],dep,back,day,tom,wd,W,dk}}
+ let PL=null,OFF=0;
+ function card(o,i,P){const nm=ST[o.id][0],wc=o.x?window.VC_WX.WC(o.x.c):null,z=o.z;
+  const why=[];if(o.x&&o.ws>=70)why.push(`${P.tom?"mañana":"hoy"} hace buen tiempo allí`);
+  if(o.stay>=240)why.push("vas sin prisa");else if(o.stay<150)why.push("justo para una visita corta");if(!VIS.has(o.id))why.push("aún no lo has visitado");
+  const algo=o.mes.length?"Este mes: "+o.mes[0]+" (mira las fechas).":TASTE[o.id]?"Prueba: "+TASTE[o.id]:FEST[o.id]?"Fiesta: "+FEST[o.id]:"";
+  const tags=[o.extra?'<span class="avt x">Billete aparte</span>':'<span class="avt ok">Solo abono</span>',PLAN[o.id]=="largo"?'<span class="avt">Día largo</span>':""].join("");
+  return `<article class="avr"><div class="avph">${scene(o.id,z)}<span class="avn">${i+1}</span>${wc?`<span class="avw">${wc[0]} ${o.x.mx}° · lluvia ${o.x.p}%</span>`:""}</div>
+  <div class="avbd"><h4>${esc(nm)}</h4>${o.hoy.length?`<p class="avhoy">★ ${P.tom?"Mañana":"Hoy"}: ${esc(o.hoy.join(" · "))}</p>`:""}
+  ${why.length?`<p class="avwhy">${esc(why.slice(0,2).join(" y ").replace(/^./,c=>c.toUpperCase()))}.</p>`:""}
+  <div class="avtl"><div><small>Sales</small><b>${hm(P.dep)}</b></div><div><small>Llegas ≈</small><b>${hm(o.ar)}</b></div><div><small>Sal de allí ≈</small><b>${hm(o.lv)}</b></div></div>
+  <p class="avst">Unas <b>${dur(o.stay)}</b> allí · ${dur(o.go)} de viaje cada trayecto · ${o.luz>0?`luz hasta las ${hm(o.ss)}`:"llegas de noche"}</p>
+  ${algo?`<p class="avalgo">${esc(algo)}</p>`:""}<div class="avtg">${tags}</div>
+  <button type="button" class="avgo" data-avgo="${o.id}">Ver la ruta</button></div></article>`}
+ function draw(){if(!PL)PL=plan();const P=PL,d=P.day;
+  sh.querySelector(".thh b").textContent=P.tom?"¿Adónde voy mañana?":"¿Adónde voy hoy?";sub.textContent=`Desde Badalona · ${P.tom?"mañana, ":""}${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}`;
+  const fest=P.wd==0||FESTIVOS.has(P.dk);
+  if(!P.list.length){res.innerHTML=`<p class="avnone">No hay ningún pueblo al que te dé tiempo a ir y volver antes de las ${hm(P.back)} saliendo a las ${hm(P.dep)}. Prueba a volver más tarde o mira <b>mañana</b>.</p>`;return}
+  const L=P.list,show=[0,1,2].map(k=>L[(OFF+k)%L.length]).filter((o,k,a)=>a.indexOf(o)==k);
+  const agenda=[];D.forEach(x=>{if(!L.some(o=>o.id==x[0]))return;const h=hoyEn(x[0],d);h.forEach(t=>agenda.push([x[0],t]))});
+  res.innerHTML=(agenda.length?`<div class="avag"><span>${P.tom?"Mañana":"Hoy"} pasa:</span>${agenda.map(([id,t])=>`<button type="button" data-avgo="${id}">${PIN}${esc(t)}</button>`).join("")}</div>`:"")
+   +show.map((o,i)=>card(o,(OFF+i)%L.length,P)).join("")
+   +(L.length>3?`<button type="button" class="avmore" id="avMore">Otras ideas (${L.length} pueblos te caben ${P.tom?"mañana":"hoy"})</button>`:"")
+   +(fest?`<p class="clnote">${P.wd==0?"Es domingo":"Es festivo"}: hay menos trenes. Mira la hora de vuelta en «Horarios» antes de salir.</p>`:"")
+   +`<p class="clnote">Cuenta la ida y la vuelta desde Badalona con tiempos aproximados, el tiempo previsto ${P.W?"(Open-Meteo)":"(sin datos ahora: no lo he tenido en cuenta)"} y las horas de luz. No mira el último tren: confírmalo en «Horarios».</p>`}
+ function refresh(){PL=null;OFF=0;draw()}
+ function open(){opts();sh.hidden=false;refresh();document.getElementById("avhClose").focus();
+  const wx=window.VC_WX;if(wx&&!wx.data())wx.load().then(()=>{if(!sh.hidden)refresh()})}
+ function close(){sh.hidden=true;op.focus()}
+ op.addEventListener("click",open);
+ document.getElementById("avhClose").addEventListener("click",close);
+ sh.addEventListener("click",e=>{if(e.target===sh){close();return}
+  const g=e.target.closest("[data-avgo]");if(g){const id=g.dataset.avgo;sh.hidden=true;reveal(id);pick(id);chips();document.getElementById("mapbox").scrollIntoView({behavior:smooth(),block:"center"});return}
+  if(e.target.closest("#avMore")){OFF=(OFF+3)%PL.list.length;draw();res.scrollTop=0;sh.querySelector(".avb").scrollTop=0}});
+ [sSal,sVu].forEach(s=>s.addEventListener("change",()=>{lsSet(KS,{s:sSal.value,v:sVu.value});refresh()}));
+ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!sh.hidden)close()});
+ window.VC_AVH={plan,sunset,open,redraw:()=>{if(!sh.hidden)refresh()}};
 })();
 
 // ---------- dónde viene tu tren (estimado con los horarios de Rodalies) ----------
@@ -2105,7 +2292,7 @@ function sceneSug(out,T){const Y=[255,214,90],Bl=[40,140,230];const r=4+Math.rou
  if([10,11,0,1,2].includes(new Date().getMonth())){const cx=Math.round(12+Math.sin(T*0.7)*3),CL=[205,212,225],CS=[150,158,175];for(const [ox,oy,rr] of [[0,0,3],[4,-1,4],[8,0,3],[3,2,3]])for(let d=-rr;d<=rr;d++)for(let e=-rr;e<=rr;e++)if(d*d+e*e<=rr*rr)ledSet(out,cx+ox+d,11+oy+e,e>1?CS:CL)}
  let x=24;for(const ch of "HOY:")ledGlyph(out,ch,x,4,1,[110,200,255]),x+=4;const s=IDLE.sug;
  return Math.max(5,ledMsg(out,s?plain(s.n)+(s.t?" ~"+plain(s.t):"")+"  TOCA AQUI":"ELIGE UN PUEBLO",23,2,T,22,[255,176,60]))}
-const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿A dónde vamos hoy?","Ruta pastelera","Este mes",""];
+const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿Adónde voy hoy? (toca la pantallita)","Ruta pastelera","Este mes",""];
 function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
  if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(SCN[s.i]===sceneSug||SCN[s.i]===sceneMes)idleData()}
  const len=SCN[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
@@ -2114,7 +2301,7 @@ function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc=
  const idle=!TR&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(idle&&LED.mode!=="idle"){idleData();box.hidden=false;LED.mode="idle";LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}}}
 {const _lt=ledTick;ledTick=function(ts){if(LED.on&&LED.mode==="idle"){if(TR){LED.on=false;LED.mode="";ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}return _lt(ts)}}
-document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
+document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneTrain&&window.VC_AVH){VC_AVH.open();return}if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
 // ---------- Navidad en la pantallita (solo en diciembre): trineo con renos, árbol, tió ----------
 function snow(out,T,n=22,h=40){for(let i=0;i<n;i++){const x=Math.round((i*17+Math.sin(T*1.3+i)*2+64)%64),y=Math.floor((T*(5+i%4*2)+i*7)%h);ledSet(out,x,y,[230,238,255])}}
@@ -2165,6 +2352,123 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 {const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!")}}
 
 }
+</script>
+<script>
+/* Estadísticas anónimas (GoatCounter): sin cookies, sin cuentas ni nombres; solo país o región aproximados.
+   Solo cuentan dentro de la app de Android. Se apagan con «Estadísticas anónimas» en Instrucciones.
+   Para probarlas en un navegador: abrir la página con ?gctest (guarda los eventos en window.vcStatsLog y no envía nada). */
+(function(){
+  const GC="https://javierov.goatcounter.com/count",APP="Viajes por Catalunya",Q="vc-gcq",OFF="vc-nostats";
+  const test=/[?&]gctest\b/.test(location.search);
+  let native=false;
+  try{const C=window.Capacitor;native=!!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))}catch(e){}
+  if(!native&&!test)return;
+  const LOG=window.vcStatsLog=[];
+  const off=()=>{try{return localStorage.getItem(OFF)==="1"}catch(e){return false}};
+  /* interruptor en «Instrucciones» */
+  try{const hw=document.querySelector("#howto > div");if(hw&&!document.getElementById("gcToggle")){
+    hw.insertAdjacentHTML("beforeend",'<div class="gcs" style="margin-top:14px"><label class="sw"><input type="checkbox" role="switch" id="gcToggle"><span class="tr"></span><span>Estadísticas anónimas: <span id="gcState"></span></span></label><p style="margin:4px 0 0;color:var(--mut)">Cuentan qué pantallas y botones se usan para mejorar la app. Sin nombre, sin cuenta y sin tu ubicación exacta (solo el país o la región aproximados). Apágalas si no quieres que se cuente nada.</p></div>');
+    const cb=document.getElementById("gcToggle"),st=document.getElementById("gcState");
+    const show=()=>{st.textContent=cb.checked?"activadas":"desactivadas"};cb.checked=!off();show();
+    cb.addEventListener("change",()=>{try{if(cb.checked)localStorage.removeItem(OFF);else localStorage.setItem(OFF,"1")}catch(e){}show()})}}catch(e){}
+  function url(p,ev,t){const u=new URLSearchParams({p:p,t:t||p,s:screen.width,rnd:Math.random().toString(36).slice(2)});if(ev)u.set("e","true");return GC+"?"+u}
+  function load(){try{return JSON.parse(localStorage.getItem(Q)||"[]")}catch(e){return[]}}
+  function save(a){try{localStorage.setItem(Q,JSON.stringify(a.slice(-80)))}catch(e){}}
+  function send(u){if(off())return;if(test){LOG.push(decodeURIComponent(u));return}
+    if(!navigator.onLine){save(load().concat(u));return}
+    const i=new Image();i.onerror=()=>save(load().concat(u));i.src=u}
+  function flush(){if(off()||test||!navigator.onLine)return;const a=load();if(!a.length)return;save([]);a.forEach(send)}
+  const lastEv={};const ev=n=>{try{const now=Date.now();if(lastEv[n]&&now-lastEv[n]<800)return;lastEv[n]=now;send(url(APP+" · "+n,true))}catch(e){}};
+  const once={};const ev1=n=>{if(once[n])return;once[n]=1;ev(n)};
+  window.addEventListener("online",flush);flush();
+  /* instalación nueva: «primera apertura» UNA sola vez por teléfono. Si ya había datos de una versión
+     anterior (actualización), solo se pone la marca. En una instalación limpia, aquí solo existe «vc-appv». */
+  try{const INS="vc-instalada";if(!localStorage.getItem(INS)){
+    const prev=Object.keys(localStorage).some(k=>k!=="vc-appv"&&k!==INS&&(k.indexOf("vc-")===0||k==="rod_vis"||k.indexOf("tvdm-opinion:")===0));
+    localStorage.setItem(INS,"1");if(!prev)ev("primera apertura")}}catch(e){}
+  /* rato seguido con la app en pantalla: «usó N min» al llegar a 1, 5, 15, 30 y 60 min (vuelve a empezar al salir de la app) */
+  let shownAt=document.hidden?0:Date.now(),reached={};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){shownAt=0;reached={}}else shownAt=Date.now()});
+  setInterval(()=>{if(!shownAt||document.hidden)return;const m=(Date.now()-shownAt)/60000;[1,5,15,30,60].forEach(n=>{if(m>=n&&!reached[n]){reached[n]=1;ev("usó "+n+" min")}})},15000);
+  /* visita (cuenta aperturas de la app) */
+  send(url(test?"/gctest":"/app",false,APP));
+  /* viajes (se detectan por la pantalla, no por el código interno) */
+  const cardName=c=>{try{return c.querySelector(".cb b").textContent.trim()}catch(e){return c.dataset.id}};
+  const selTown=()=>{const c=document.querySelector('.card[aria-pressed="true"]');return c?cardName(c):"un pueblo"};
+  let arrived={},lastTheme=null;
+  try{const tp=document.getElementById("trip");if(tp)new MutationObserver(()=>{const h=tp.querySelector("h3");const m=h&&/^Llegaste a (.+)/.exec(h.textContent.trim());if(m&&!arrived[m[1]]){arrived[m[1]]=1;ev("llegó a su destino: "+m[1])}}).observe(tp,{childList:true,subtree:true,characterData:true})}catch(e){}
+  const A={on:"subió al tren",off:"se bajó del tren",pick:"se bajó en otra parada",chg:"usó «Cambio de tren aquí»",home:"usó «Vuelvo a casa desde aquí»",menu:"abrió «Algo cambió…»",vtest:"probó la voz",stops:"abrió la lista de paradas",vis:"marcó el pueblo como visitado",end:"cerró el aviso del viaje"};
+  const ZN={pas:"Ruta pastelera"};
+  /* toques */
+  document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+    const c=t.closest(".card[data-id]");if(c){ev("pueblo: "+cardName(c));return}
+    const gb=t.closest("#gob");if(gb){if(/Empezar viaje/.test(gb.textContent)){arrived={};ev("empezó un viaje a "+selTown())}return}
+    const a=t.closest("[data-a]");if(a){const n=A[a.dataset.a];if(n)ev(n);return}
+    if(t.closest("[data-tw]")){ev("usó «Avísame para este tren»");return}
+    if(t.closest("#clChip")){ev("tocó «Clima»");return}
+    if(t.closest("#thOpen")){ev1("abrió «Estilo»");return}
+    const th=t.closest("[data-thm]");if(th){if(lastTheme!==th.dataset.thm){lastTheme=th.dataset.thm;ev("estilo: "+th.dataset.thm)}return}
+    if(t.closest("#help")){ev1("abrió «Instrucciones»");return}
+    const v=t.closest("[data-v]");if(v){ev("mapa: "+(v.dataset.v=="gps"?"Calles y GPS":"Mapa dibujado"));return}
+    const z=t.closest("[data-zone]");if(z){ev("zona: "+(ZN[z.dataset.zone]||z.dataset.zone));return}
+    const tb=t.closest("#tabs .tab");if(tb){ev("pestaña: "+tb.textContent.trim().slice(0,30));return}
+    const fl=t.closest("#filt button");if(fl){ev("filtro: "+fl.textContent.trim().slice(0,30));return}
+    if(t.closest("[data-g]")){ev1("miró el glosario pastelero");return}
+    if(t.closest("[data-op=go]")){ev("abrió la encuesta");return}
+    if(t.closest("#zme,#mechip")){ev1("usó «◎ Dónde estoy»");return}
+    if(t.closest("#led")){ev1("tocó la pantallita");return}
+  },true);
+})();
+</script>
+<script>
+/* Aviso de versión nueva (solo dentro de la app de Android). Dos fuentes, la que conteste primero que hay algo nuevo:
+   1) Google Play (plugin AppUpdate), que a veces tarda días en enterarse;
+   2) nuestro archivo ultima-version.json en main del repo web ({"appv":N}); si N es mayor que APPV, hay versión nueva.
+   OJO: fusionar en main SOLO después de que Google Play haya publicado la versión.
+   «Actualizar»: si Play lo permite, se actualiza dentro de la app (pantalla de Google); si no, abre la ficha de Play.
+   Para probarlo en un navegador: definir window.__vcAU = {getAppUpdateInfo, performImmediateUpdate, openAppStore} y, si se quiere, window.__vcVURL. */
+(function(){
+  let AU=window.__vcAU,native=!!AU;
+  if(!AU){try{const C=window.Capacitor;native=!!(C&&C.isNativePlatform&&C.isNativePlatform());if(native)AU=C.registerPlugin("AppUpdate")}catch(e){}}
+  if(!native)return;
+  const K="vc-upd-skip",day=()=>new Date().toISOString().slice(0,10);
+  const VURL=window.__vcVURL||"https://raw.githubusercontent.com/javierov/Viajes-por-Catalunya/main/ultima-version.json";
+  const STORE="https://play.google.com/store/apps/details?id=com.lapizelectrico.viajescatalunya";
+  const st=document.createElement("style");
+  st.textContent="#updBox{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px #0004;display:grid;gap:4px;font:15px/1.35 Barlow,system-ui,sans-serif}#updBox b{font:700 19px/1.1 'Barlow Condensed',sans-serif}#updBox span{color:var(--mut)}#updBox div{display:flex;gap:8px;margin-top:8px}#updBox button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Barlow,system-ui,sans-serif}#updBox #updGo{background:var(--acc);border-color:var(--acc);color:#fff}";
+  document.head.appendChild(st);
+  let box=null,busy=false;
+  const hide=()=>{if(box){box.remove();box=null}};
+  const playInfo=async()=>{if(!AU)return null;try{return await AU.getAppUpdateInfo()}catch(e){return null}};
+  const ourInfo=async()=>{try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const j=await r.json();const mine=+window.VC_APPV||0;return mine&&j&&+j.appv>mine?j:null}catch(e){return null}};
+  const openStore=()=>{try{Promise.resolve(AU.openAppStore()).catch(()=>{location.href=STORE})}catch(e){location.href=STORE}};
+  function show(key){
+    if(box)return;
+    box=document.createElement("div");box.id="updBox";box.setAttribute("role","alert");
+    box.innerHTML='<b>Hay una versión nueva</b><span>Actualiza para tener los últimos pueblos y mejoras.</span><div><button type="button" id="updGo">Actualizar</button><button type="button" id="updNo">Ahora no</button></div>';
+    document.body.appendChild(box);
+    box.querySelector("#updGo").onclick=async()=>{
+      const i=await playInfo();
+      if(i&&i.updateAvailability===2&&i.immediateUpdateAllowed!==false){try{await AU.performImmediateUpdate()}catch(e){openStore()}}
+      else openStore();
+    };
+    box.querySelector("#updNo").onclick=()=>{try{localStorage.setItem(K,key+"|"+day())}catch(e){}hide()};
+  }
+  async function check(){
+    if(busy)return;busy=true;
+    try{
+      let key="";
+      const i=await playInfo();
+      if(i&&i.updateAvailability===2)key="p"+i.availableVersionCode;
+      else{const o=await ourInfo();if(o)key="w"+o.appv}
+      if(key){let s="";try{s=localStorage.getItem(K)||""}catch(e){}if(s!==key+"|"+day())show(key)}
+      else hide();
+    }catch(e){}
+    busy=false;
+  }
+  setTimeout(check,2500);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+})();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
 </body>
