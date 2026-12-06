@@ -1523,7 +1523,7 @@ function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto 
  const cur=String(lsGet("vc-voz",""));
  box.innerHTML=`<label class="tpw tpvs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Voz de los avisos:</b> <select id="cfgvoz"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label>`+
   (NCA?`<label class="sw" style="margin-top:8px"><input type="checkbox" role="switch" id="cfgca"${lsGet("vc-vozca",1)?" checked":""}><span class="tr"></span><span>Nombres de estaciones en catalán</span></label>`:"")+
-  `<p style="margin:6px 0 0"><button type="button" class="tab" id="cfgprueba">▶ Probar voz</button></p><p style="margin:4px 0 0;color:var(--mut)">Las voces son las de tu teléfono. Si no ves voces en español de España o en catalán, instálalas en Ajustes › Idioma › Texto a voz (Google).</p>`;
+  `<p style="margin:6px 0 0"><button type="button" class="tab" id="cfgprueba">▶ Probar voz</button></p><p style="margin:4px 0 0;color:var(--mut)">Las voces son las de tu teléfono. Si no ves voces en español de España o en catalán, instálalas en Ajustes › Idioma › Texto a voz (Google).</p>`+(nPl("BackgroundGeolocation")?`<p id="bgdiag" style="margin:4px 0 0;color:var(--mut);font-size:12px">GPS en segundo plano: ${lsGet("vc-bgst","sin usar todavía")}</p>`:"");
  }catch(e){}}
 document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
 document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
@@ -1598,13 +1598,22 @@ function cardAv(){if(!AV)return;document.querySelectorAll(".card[data-id]").forE
 let ME=null,WID=null,GERR=null,prevPos=null;
 // GPS en segundo plano (desde la 1.0.11): en la app de Android, durante un viaje, sigue con la pantalla bloqueada y deja un aviso fijo
 let BGW=null;
+let BGFIX=0,BGTRY=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
 function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)return true;BGW="…";
  Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:"Te avisaré antes de bajar. Toca para volver al viaje.",requestPermissions:true,stale:false,distanceFilter:15},(l,e)=>{
-  if(e){if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
-  if(l)onPos([l.latitude,l.longitude],l.accuracy,l.speed)})).then(id=>{BGW=id}).catch(()=>{BGW=null;gpsWeb()});return true}
-function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
+  if(e){bgSt("error "+(e.code||e.message||e));if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
+  if(!l)return;
+  /* la primera vez que llega una posición, el permiso ya está dado: se vuelve a crear el vigilante para que Android muestre el aviso fijo «Viaje en curso» */
+  if(!BGFIX){BGFIX=1;bgSt("activo");const id=BGW;if(id&&id!=="…"){BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}}
+  onPos([l.latitude,l.longitude],l.accuracy,l.speed)})).then(id=>{BGW=id;BGTRY=0}).catch(err=>{BGW=null;const m=String(err&&err.message||err);bgSt("no arrancó ("+m+")");
+  /* el servicio nativo tarda un momento en estar listo al abrir la app: reintentar unas veces */
+  if(/not running/i.test(m)&&BGTRY<8){BGTRY++;setTimeout(()=>{if(TR&&!BGW)bgOn()},1000);return}
+  gpsWeb()});return true}
+function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
+let NOTIFP=null;
 function gpsOn(){
  if(SIMU&&simT)return;
+ if(NOTIFP)return; /* espera a que responda el permiso de avisos */
  if(TR&&bgOn()){lsSet("vc-gps",1);return}
  gpsWeb()}
 function gpsWeb(){
@@ -1777,7 +1786,7 @@ function tripStart(id){
  TR={id,ph:"ida",li:0,on:null,seen:null,t0:Date.now(),al:{},back:null,wl:true};
  // si ya está en una estación de la ruta, empezar desde ahí
  if(ME){const legs=tripLegs(id,"ida");for(let j=legs.length-1;j>=0;j--){if(hav(ME.ll,kLL(legs[j][2]))<600){TR.li=j;break}}}
- save2();askNotif();gpsOn();wakeOn();showTrip();
+ save2();/* primero el permiso de avisos y, cuando responda, el de ubicación (si se piden a la vez, Android descarta uno) */NOTIFP=askNotif().then(()=>{NOTIFP=null;if(TR)gpsOn()});wakeOn();showTrip();
  if(sel!=id)pick(id);else panel();lmRoute();if(VIEW!="gps")setView("gps");else lmFit();tripTick();tripRender(true)}
 // ---- Precio aproximado de los tramos con billete aparte (ida, por persona; buscado en noviembre de 2026) ----
 const PRICE={
@@ -1889,7 +1898,7 @@ async function backCheck(){
 setInterval(()=>{if(TR){backCheck();if(!document.hidden)tripRender()}},20000);
 
 // ---------- avisos ----------
-function askNotif(){const L=nPl("LocalNotifications");if(L){Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});return}try{if(window.Notification&&Notification.permission=="default")Notification.requestPermission()}catch(e){}}
+function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
 let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.2);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.22)})}catch(e){}}
 function toast(t,b){const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
 async function nfy(t,b,tag){missLog(t,b);toast(t,b);say(t);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}beep();
@@ -1897,7 +1906,7 @@ async function nfy(t,b,tag){missLog(t,b);toast(t,b);say(t);try{navigator.vibrate
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b||"",tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(t,{body:b||"",tag})}}catch(e){}}
 let WLK=null;async function wakeOn(){if(!TR||!TR.wl)return;try{WLK=await navigator.wakeLock.request("screen")}catch(e){}}
 function wakeOff(){try{WLK&&WLK.release()}catch(e){}WLK=null}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TR){wakeOn();tripRender(true)}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TR){wakeOn();if(!BGW)gpsOn();tripRender(true)}});
 
 // ---------- hoja del viaje ----------
 let LIVEC={},renderT=0;
@@ -2118,7 +2127,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=32;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=33;window.VC_APPV=APPV;window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
