@@ -1797,7 +1797,7 @@ function priceNote(){const ol=document.querySelector("#p ol.steps");if(!ol||docu
 const OP_APP="Viajes por Catalunya";
 const OP_URL="https://viajes-disenados-a-mano.pages.dev/opinion/?a="+encodeURIComponent(OP_APP)+"&s="+encodeURIComponent("mapa,donde,trayectos,Modo viaje,Próxima parada,Horarios en vivo,Avisos de Rodalies,Ruta pastelera");
 // desde la 1.0.11: encuesta propia de Viajes por Catalunya, dentro de la app; las respuestas van a la hoja «Opiniones – Viajes por Catalunya»
-const OP_EP="";/* dirección del Apps Script de la hoja (se rellena al publicarlo) */
+const OP_EP="https://script.google.com/macros/s/AKfycbzvV35cQGi8INsnYfr-EBuHMy4eFBRdP9Or6JOoedq29l5x2Sqmb4gtbMj4OGWB8SwU/exec";
 const opDone=()=>Date.now()-(+lsGet("vc-op2-sent",0)||0)<60*864e5;
 const opShow=()=>lsGet("vc-op-ready",0)&&!opDone()&&lsGet("vc-op-later","")!=today();
 function opReady(){try{if(TR&&ST[TR.id])lsSet("vc-op-pueblo",ST[TR.id][0])}catch(e){}if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
