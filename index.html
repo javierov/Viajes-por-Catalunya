@@ -1636,8 +1636,11 @@ function gpsWeb(){
   if(e.code==1){navigator.geolocation.clearWatch(WID);WID=null}paintMe();tripRender()},{enableHighAccuracy:true,maximumAge:4000,timeout:30000});
  lsSet("vc-gps",1)}
 function onPos(ll,acc,spd){
- const t=Date.now();if(spd==null&&prevPos){const dt=(t-prevPos.t)/1000;if(dt>0)spd=hav(prevPos.ll,ll)/dt}
- prevPos={ll,t};ME={ll,acc:acc||30,spd:spd||0,t};GERR=null;paintMe();if(TR)tripTick();}
+ const t=Date.now();
+ // si el GPS no da velocidad, se calcula entre dos fixes separados por >= 4 s (en segundo plano Android entrega fixes juntos y el cálculo daba velocidades de miles de km/h); más de 70 m/s = salto de GPS
+ if(spd==null||spd<0){spd=0;if(prevPos){const dt=(t-prevPos.t)/1000;if(dt>=4){spd=hav(prevPos.ll,ll)/dt;prevPos={ll,t}}}else prevPos={ll,t}}else prevPos={ll,t};
+ if(spd>70)spd=0;
+ ME={ll,acc:acc||30,spd:spd||0,t};GERR=null;paintMe();if(TR)tripTick();}
 // punto en el mapa dibujado
 const meG=document.createElementNS("http://www.w3.org/2000/svg","g");meG.setAttribute("id","meg");meG.style.display="none";
 meG.innerHTML='<circle class="mea"/><circle class="med"/>';
@@ -1790,7 +1793,7 @@ function homeHere(){if(!TR)return;if(!ME){toast("Necesito tu posición","Activa 
  let cv;if(best.start){const l=legs[best.j-1];cv={j:best.j-1,k:l[3],id:RK[l[3]]||"",n:ST[l[3]][0],ll:kLL(l[3]),f:1}}
  else{const o=best.o,k=RS[o.id]&&Object.keys(RK).find(x=>RK[x]==o.id&&ST[x])||("s"+o.id);cv={j:best.j,k,id:o.id,n:o.n,ll:o.ll,f:best.f}}
  if(cv.k==legs[cv.j][3]&&cv.j==legs.length-1)delete cv.f;
- const sm=!!simT;simStop();TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=null;TR.seen=null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};SHOWST=false;save2();
+ const sm=!!simT;simStop();TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=null;TR.onAt=null;TR.seen=null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};SHOWST=false;save2();
  toast(`Vuelta a Badalona desde ${cv.n}`,"Te guío con los próximos trenes y te aviso antes de bajar.");say(`Vuelta a Badalona desde ${cv.n}`);
  if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true);if(sm)simGo()}
 function tripStart(id){
@@ -1883,11 +1886,14 @@ function tripTick(){
  // ¿está en la salida de un tramo posterior?
  for(let j=legs.length-1;j>TR.li;j--){if(hav(ME.ll,kLL(legs[j][2]))<=radius(legs[j])){TR.li=j;TR.on=null;TR.seen=j;save2();tripRender(true);return}}
  const l=legs[TR.li],dF=hav(ME.ll,kLL(l[2]));
+ if(TR.on===TR.li&&l[0]=="train"&&TR.onAt&&dF<=radius(l)&&ME.spd<2&&Date.now()-TR.onAt>60000){TR.on=null;TR.onAt=null;save2();tripRender(true);return}
  if(dF<=radius(l)){if(TR.seen!==TR.li){TR.seen=TR.li;save2();tripRender(true);return}}
  else if(TR.on!==TR.li){const pi=onPath(legLL(l),ME.ll),a=kLL(l[2]),b=kLL(l[3]),dT=hav(ME.ll,b),ab=hav(a,b);
   // ya va camino del destino: se alejó de la salida y está más cerca del final que la salida
   const prog=dF>Math.max(1500,radius(l)*3)&&dT<ab-300&&dF+dT<ab*1.6+1500;
-  if(prog||(TR.seen===TR.li&&pi.d<900&&dF>radius(l)*1.5)||(pi.d<600&&ME.spd>6&&dF>radius(l))){TR.on=TR.li;save2();tripRender(true);return}}
+  // en tren se exige además velocidad real y un fix decente: andar por el andén o un salto de GPS no es «ir en el tren»
+  const tr=l[0]=="train",okFix=ME.acc<=300;
+  if(okFix&&(prog||(TR.seen===TR.li&&pi.d<900&&dF>radius(l)*1.5&&(!tr||ME.spd>5))||(pi.d<600&&ME.spd>(tr?8:6)&&dF>(tr?Math.max(radius(l)*2,800):radius(l))))){TR.on=TR.li;TR.onAt=Date.now();save2();tripRender(true);return}}
  if(TR.on===TR.li&&l[0]=="train"){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
    if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${ns.st.length-1-ns.i} paradas después`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=l[0]=="train"?Math.max(1800,(ME.spd||12)*150):l[0]=="walk"?150:700;
