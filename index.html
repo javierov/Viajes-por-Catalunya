@@ -478,6 +478,45 @@ body.tripon{padding-bottom:min(46vh,380px)}
 :root[data-thm=contraste]{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#e6e6e6;--card:#111;--line:#666;--acc:#ffd400;--seat:#1d3b5a;--hero1:#000;--hero2:#1c1c1c}
 :root[data-thm=rosa]{color-scheme:light;--bg:#fcf1f4;--ink:#3d1e2b;--mut:#7a5363;--card:#fff;--line:#f0d9e1;--acc:#c94f7c;--seat:#b9d3e6}
 :root[data-thm=morado]{color-scheme:dark;--bg:#17122a;--ink:#f1edff;--mut:#b9b0d9;--card:#211a3b;--line:#352b5a;--acc:#c4b2ff;--seat:#2d2f6b;--hero1:#211a3b;--hero2:#3b2f6b}
+/* mapa a pantalla completa (desde la 1.0.11): botón en la esquina; en pantalla completa se mueve con un dedo */
+.mfs{position:absolute;top:10px;right:10px;z-index:6;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0003}
+.map.full{position:fixed!important;inset:0!important;top:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:none!important;border-radius:0!important;border:0!important;z-index:1500;touch-action:none}
+.map.full .mfs{top:calc(10px + env(safe-area-inset-top));width:48px;height:48px}
+body.mfon{overflow:hidden}
+/* encuesta propia (desde la 1.0.11) */
+.opgo{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:0}
+.opsb{max-height:88vh;overflow:auto}
+.opf fieldset{border:0;margin:0 0 14px;padding:0}.opf legend{font-weight:700;margin-bottom:8px;line-height:1.3}.opf small{color:var(--mut);font-weight:500}
+.opn{margin:-4px 0 12px;color:var(--mut);font-size:14px}
+.opc{display:flex;flex-wrap:wrap;gap:8px}.opc label{position:relative}.opc input{position:absolute;opacity:0;inset:0}
+.opc span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.opc input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}.opc input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.ops span{color:#e8a400;letter-spacing:1px}.ops span.opno{color:var(--ink);letter-spacing:0}.ops input:checked+span{color:#fff}
+.opt{display:block;font-weight:700;margin:0 0 14px;line-height:1.3}.opt textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical}
+.operr{color:#d33;margin:0 0 10px;font-weight:600}
+.opsend{width:100%;min-height:48px;border-radius:24px;border:0;background:var(--acc);color:#fff;font:700 16px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.opthx{font-size:17px;margin:4px 0 16px}
+/* buscador con sugerencias (desde 2 letras) */
+.tqw{position:relative;flex:none;width:170px}.tqw .tq{width:100%}
+.tqs{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;max-height:60vh;overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 14px 30px -12px #0006;overflow:hidden;min-width:260px}
+.tqs button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tqs button:first-child{border-top:0}.tqs button[aria-selected=true],.tqs button:hover{background:light-dark(#f1efe8,#22302c)}
+.tqs img,.tqs .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.tqs b{font-weight:700;display:block;line-height:1.2}.tqs b mark{background:none;color:var(--acc);font-weight:800}.tqs small{color:var(--mut);font-size:13px}
+.tqs .nz{padding:12px 14px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.tqw{width:100%}}
+/* portada con vídeos del tren (maqueta): 4 vídeos que se funden; sin vídeo o con «reducir movimiento», foto quieta */
+.hero.hv{background:#0b3a53;min-height:0;height:min(55vh,473px);align-items:flex-start;align-content:flex-start;margin-left:-4px;margin-right:-4px}
+.hvid{position:absolute;inset:0;z-index:0;background:#0b3a53 url(img/v/tren-1.jpg) center/cover;pointer-events:none}
+.hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.hvid video.on{opacity:1}
+.hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0008 0%,#0000 34%)}
+.hero.hv h1{font-size:clamp(31px,9vw,46px)!important;text-shadow:0 2px 14px #000a,0 1px 3px #0008}
+.hero.hv .dsd,.hero.hv .by{text-shadow:0 1px 8px #000c,0 1px 2px #0009}
+.hero.hv>*:not(.hvid){position:relative;z-index:1}
+.hero.hv .tren,.hero.hv .rails{display:none}
+.hvpl{position:absolute!important;left:14px;bottom:14px;font-size:12px;font-weight:700;color:#fff;background:#0006;padding:2px 9px;border-radius:999px;backdrop-filter:blur(3px);transition:opacity .6s}
+@media(prefers-reduced-motion:reduce){.hvid video{display:none}}
 /* portada: foto de fondo con velo para que el título se lea; si no hay foto, degradado del estilo */
 .hero{background:linear-gradient(180deg,#0000 20%,#000b),url(portada.jpg) center 60%/cover,linear-gradient(135deg,var(--hero1,#0b3a53),var(--hero2,#1b7a8c));min-height:200px;align-items:flex-end}
 .hero h1{font-weight:800;letter-spacing:-.025em;text-shadow:0 2px 12px #0008}
@@ -547,7 +586,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .twh small{display:block;margin-top:3px;font-size:12px;color:var(--mut)}
 /* pantallita LED del tren que llega */
 .led{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px}
-.led[hidden]{display:none}
+.led[hidden]{display:none!important}
 .led canvas{width:144px;height:90px;border-radius:8px;background:#07080a;border:3px solid #2b2f36;box-shadow:inset 0 0 0 1px #000,0 2px 6px #0006}
 .ledt{font-size:12px;font-weight:600;color:var(--mut)}
 @media(max-width:400px){.led canvas{width:128px;height:80px}}
@@ -618,6 +657,11 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .avgo{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .avmore{width:100%;min-height:44px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-bottom:6px}
 .avnone{font-size:15px;line-height:1.45;padding:12px;border-radius:12px;background:var(--bg)}
+/* 1.0.11 (7 dic): portada más baja para que las tarjetas del carrusel quepan enteras; franja de otro tono en la cabecera del viaje */
+.hero.hv{height:min(40vh,340px)}
+.tph{margin:0 -16px;padding:10px 16px;background:color-mix(in srgb,var(--ink) 10%,var(--card));border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
+.tph button{background:var(--card)}
+#tpb{padding-top:4px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e8730c">
@@ -628,7 +672,9 @@ body.tripon{padding-bottom:min(46vh,380px)}
 </head>
 <body>
 <div class="band">
-<header class="hero">
+<header class="hero hv">
+ <div class="hvid" aria-hidden="true"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video></div>
+ <span class="hvpl" id="hvpl" aria-hidden="true">Maresme</span>
  <div class="brand">
   <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="28" rx="7" fill="#fff"/><rect x="15" y="11" width="18" height="10" rx="2.5" fill="#0b3a53"/><circle cx="18" cy="27" r="2.4" fill="#e8730c"/><circle cx="30" cy="27" r="2.4" fill="#e8730c"/><path d="M17 34l-5 8M31 34l5 8M14 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
   <div><h1>Viajes por Catalunya <span class="dsd">desde Badalona</span></h1><span class="by">por Javier Ovalle</span></div>
@@ -638,7 +684,6 @@ body.tripon{padding-bottom:min(46vh,380px)}
  <svg class="tren" viewBox="0 0 400 40" aria-hidden="true"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/><rect x="100" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="100" y="24" width="96" height="4" fill="#e8730c"/><rect x="108" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="126" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="144" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="162" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="180" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="112" cy="36" r="3.4" fill="#082a3b"/><circle cx="128" cy="36" r="3.4" fill="#082a3b"/><circle cx="168" cy="36" r="3.4" fill="#082a3b"/><circle cx="184" cy="36" r="3.4" fill="#082a3b"/><rect x="200" y="4" width="96" height="30" rx="3" fill="#fff"/><rect x="200" y="24" width="96" height="4" fill="#e8730c"/><rect x="208" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="226" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="244" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="262" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="280" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><circle cx="212" cy="36" r="3.4" fill="#082a3b"/><circle cx="228" cy="36" r="3.4" fill="#082a3b"/><circle cx="268" cy="36" r="3.4" fill="#082a3b"/><circle cx="284" cy="36" r="3.4" fill="#082a3b"/><g transform="translate(396 0) scale(-1 1)"><path d="M16 34H5Q0 34 2 27L9 11Q12 4 22 4H96V34Z" fill="#fff"/><path d="M11.5 12Q13.5 8 19 8H26V19H8.5Z" fill="#0b3a53"/><path d="M3.5 24H96V28H2.6Z" fill="#e8730c"/><rect x="34" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="52" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="70" y="10" width="12" height="9" rx="2" fill="#0b3a53"/><rect x="88" y="10" width="8" height="9" rx="2" fill="#0b3a53"/><circle cx="6" cy="30.5" r="1.8" fill="#ffd166"/><circle cx="22" cy="36" r="3.4" fill="#082a3b"/><circle cx="40" cy="36" r="3.4" fill="#082a3b"/><circle cx="74" cy="36" r="3.4" fill="#082a3b"/><circle cx="90" cy="36" r="3.4" fill="#082a3b"/></g><rect x="96" y="12" width="4" height="18" fill="#cfdde3"/><rect x="196" y="12" width="4" height="18" fill="#cfdde3"/><rect x="296" y="12" width="4" height="18" fill="#cfdde3"/></svg>
  <svg class="rails" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H400M0 32H400" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M6 18v18"/><path d="M22 18v18"/><path d="M38 18v18"/><path d="M54 18v18"/><path d="M70 18v18"/><path d="M86 18v18"/><path d="M102 18v18"/><path d="M118 18v18"/><path d="M134 18v18"/><path d="M150 18v18"/><path d="M166 18v18"/><path d="M182 18v18"/><path d="M198 18v18"/><path d="M214 18v18"/><path d="M230 18v18"/><path d="M246 18v18"/><path d="M262 18v18"/><path d="M278 18v18"/><path d="M294 18v18"/><path d="M310 18v18"/><path d="M326 18v18"/><path d="M342 18v18"/><path d="M358 18v18"/><path d="M374 18v18"/><path d="M390 18v18"/></g></svg>
 </header>
-<button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
 <div class="howto" id="howto"><div><ol>
  <li><b>Elige una zona</b> en las pestañas: costa, interior, pueblos medievales o la ruta pastelera.</li>
  <li><b>Desliza las tarjetas</b> y toca un pueblo: el mapa dibuja la ruta desde Badalona con un tren animado.</li>
@@ -655,10 +700,11 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="tabs edge" id="tabs"></div>
 <div class="lugrow"><h2 class="lug">Lugares</h2><button type="button" class="tab clchip" id="clChip" aria-pressed="true" aria-label="Mostrar el tiempo de hoy en cada pueblo">☀️ Clima</button></div>
 <div class="car"><div class="dest" id="dest"></div><button class="arr l" id="al" aria-label="Anteriores">‹</button><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
-<div class="fbar"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre"><div class="filt edge" id="filt"></div></div>
+<button type="button" class="avh" id="avhOpen" aria-haspopup="dialog" aria-controls="avhSheet"><span class="avi" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg></span><span><b>¿Adónde voy hoy?</b><small>Un pueblo al que te dé tiempo hoy, con buen tiempo y algo especial</small></span><span class="ava" aria-hidden="true">›</span></button>
+<div class="fbar"><div class="tqw"><input type="search" class="tq" id="tq" placeholder="Buscar pueblo…" aria-label="Buscar un pueblo por su nombre" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tqs"><div class="tqs" id="tqs" role="listbox" aria-label="Pueblos que coinciden" hidden></div></div><div class="filt edge" id="filt"></div></div>
 <div class="nowc"><button class="na" id="nal" aria-label="Anteriores">‹</button><div class="now edge" id="now" aria-label="Este mes"></div><button class="na" id="nar" aria-label="Siguientes">›</button></div>
 <div class="wrap">
- <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox">
+ <div class="mapcol"><div class="mtop"><div class="mctl"><div class="mv" id="mv" role="group" aria-label="Tipo de mapa"><button data-v="dib" aria-pressed="true">Mapa</button><button data-v="gps" aria-pressed="false">Calles y GPS</button></div><div class="zoom"><button id="zi" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M11 8v6M8 11h6"/></svg></button><button id="zo" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16M8 11h6"/></svg></button><button id="zr" aria-label="Centrar el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zme" aria-label="Dónde estoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button></div></div><div class="led" id="led" hidden aria-live="polite"><canvas id="ledc" width="192" height="120" aria-hidden="true"></canvas><span class="ledt" id="ledt"></span></div></div><div class="map" id="mapbox"><button type="button" class="mfs" id="mfs" aria-label="Ver el mapa a pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div class="lm" id="lm" aria-label="Mapa de calles con tu posición"></div>
   
   
@@ -689,7 +735,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 <div class="avc"><label>Salgo<select id="avSal"></select></label><label>Quiero volver antes de<select id="avVu"></select></label></div>
 <div id="avRes"></div></div></div>
 <div class="ths" id="thSheet" role="dialog" aria-modal="true" aria-label="Elegir estilo de la app" hidden><div class="thsb"><div class="thh"><b>Estilo de la app</b><button type="button" class="thx" id="thClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="thg"><button type="button" class="tcard" data-thm="rodalies" aria-label="Estilo Rodalies (original)" title="Rodalies (original)"><span class="tp" style="--a:#0b3a53;--b:#155e75;--c:#e8730c;--d:#fbfaf6"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="noche" aria-label="Estilo Noche elegante" title="Noche elegante"><span class="tp" style="--a:#0b0c0f;--b:#151920;--c:#b5cbf0;--d:#eef1f5"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="luminoso" aria-label="Estilo Luminoso negro" title="Luminoso negro"><span class="tp" style="--a:#f7f7f5;--b:#efefec;--c:#111214;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="cobalto" aria-label="Estilo Luminoso azul" title="Luminoso azul"><span class="tp" style="--a:#f6f7fb;--b:#e9eefa;--c:#1c3fa0;--d:#e5402b"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="calido" aria-label="Estilo Cálido mediterráneo" title="Cálido mediterráneo"><span class="tp" style="--a:#f6efe3;--b:#efe3cf;--c:#c2603b;--d:#7a8b4a"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="natura" aria-label="Estilo Naturaleza y aventura" title="Naturaleza y aventura"><span class="tp" style="--a:#111d17;--b:#3e6b48;--c:#9cc3d5;--d:#8a6a45"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="sepia" aria-label="Estilo Sepia vintage" title="Sepia vintage"><span class="tp" style="--a:#f3ead8;--b:#ebdfc6;--c:#6b4423;--d:#b08a3e"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="mar" aria-label="Estilo Mar Mediterráneo" title="Mar Mediterráneo"><span class="tp" style="--a:#f4f8fb;--b:#e6f0f8;--c:#0b5ea8;--d:#0b5ea8"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="atardecer" aria-label="Estilo Atardecer" title="Atardecer"><span class="tp" style="--a:#1e1424;--b:#33223b;--c:#f7b896;--d:#f7b896"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="nordico" aria-label="Estilo Invierno nórdico" title="Invierno nórdico"><span class="tp" style="--a:#eef0f2;--b:#e2e5e9;--c:#1d2329;--d:#c8322f"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="contraste" aria-label="Estilo Alto contraste" title="Alto contraste"><span class="tp" style="--a:#000000;--b:#1c1c1c;--c:#ffffff;--d:#ffd400"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="rosa" aria-label="Estilo Rosado lady" title="Rosado lady"><span class="tp" style="--a:#fcf1f4;--b:#f6e1e8;--c:#c94f7c;--d:#c94f7c"><i></i><i></i><i></i></span></button><button type="button" class="tcard" data-thm="morado" aria-label="Estilo Morado inclusivo" title="Morado inclusivo"><span class="tp" style="--a:#17122a;--b:#2a2148;--c:#c4b2ff;--d:#c4b2ff"><i></i><i></i><i></i></span></button></div></div></div>
-<p class="foot">Última actualización: diciembre de 2026. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
+<p class="foot">Última actualización: diciembre de 2026 · <span id="vcver"></span>. Horarios y precios marcados como «comprobado» se revisaron en noviembre de 2026; el resto son orientativos.</p>
 </div>
 <script>
 {
@@ -1218,14 +1264,15 @@ const toWorld=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb[0]+(cx-r.
 const mh=document.getElementById("mhint");let mhT;const hint=t=>{mh.textContent=t;mh.classList.add("on");clearTimeout(mhT);mhT=setTimeout(()=>mh.classList.remove("on"),1400)};
 const pickAt=(cx,cy)=>{const [wx,wy]=toWorld(cx,cy),s=sc();let best=null,bd=(svg.clientWidth<600?26:16)*s;
  D.forEach(d=>{const [x,y]=xy(d[0]),dd=Math.hypot(x-wx,y-wy)*(show(d)||d[0]==sel?1:1.6);if(dd<bd){bd=dd;best=d[0]}});if(best)pick(best)};
-let tap=null,multi=false,tz=null;
+let tap=null,multi=false,tz=null,one=null;const FULL=()=>mapbox&&mapbox.classList.contains("full");
 const startPinch=e=>{const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)}};
 const mapbox=document.getElementById("mapbox");
 ["gesturestart","gesturechange"].forEach(t=>mapbox.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 mapbox.addEventListener("touchmove",e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false});
-svg.addEventListener("touchstart",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)};mh.classList.remove("on")}else{multi=false;tz=null;tap=[e.touches[0].clientX,e.touches[0].clientY]}},{passive:false});
+svg.addEventListener("touchstart",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;const [a,b]=e.touches,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;tz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb],m:toWorld(mx,my)};mh.classList.remove("on")}else{multi=false;tz=null;tap=[e.touches[0].clientX,e.touches[0].clientY];one=FULL()?{x:tap[0],y:tap[1],vb:[...vb]}:null}},{passive:false});
 svg.addEventListener("touchmove",e=>{if(e.touches.length>=2){e.preventDefault();multi=true;if(!tz)startPinch(e);const [a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),k=tz.d/Math.max(d,1),r=svg.getBoundingClientRect(),mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2,nw=tz.vb[2]*k,nh=tz.vb[3]*k;
   setVB([tz.m[0]-(mx-r.left)/r.width*nw,tz.m[1]-(my-r.top)/r.height*nh,nw,nh])}
+ else if(e.touches.length==1&&one&&!multi&&FULL()){e.preventDefault();const t=e.touches[0],r=svg.getBoundingClientRect();setVB([one.vb[0]-(t.clientX-one.x)/r.width*one.vb[2],one.vb[1]-(t.clientY-one.y)/r.height*one.vb[3],one.vb[2],one.vb[3]])}
  else if(e.touches.length==1&&tap&&!multi){const t=e.touches[0],dx=Math.abs(t.clientX-tap[0]),dy=Math.abs(t.clientY-tap[1]);if(dx>14&&dx>dy)hint("Usa dos dedos para mover el mapa")}},{passive:false});
 svg.addEventListener("touchend",e=>{if(e.touches.length<2)tz=null},{passive:true});
 svg.addEventListener("pointerdown",e=>{if(e.pointerType=="touch")return;svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");
@@ -1244,6 +1291,34 @@ svg.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){const g=e.targ
 const zoomBy=k=>{const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];setVB([c[0]-vb[2]*k/2,c[1]-vb[3]*k/2,vb[2]*k,vb[3]*k])};
 document.getElementById("zi").onclick=()=>zoomBy(.7);document.getElementById("zo").onclick=()=>zoomBy(1.4);
 document.getElementById("tq").addEventListener("input",e=>{Q=norm(e.target.value.trim());refresh()});
+// mapa a pantalla completa: el mismo botón lo abre y lo cierra; también se cierra con «Atrás» o Escape
+(()=>{const b=document.getElementById("mfs"),m=document.getElementById("mapbox");if(!b||!m)return;
+ const IC_OPEN=b.innerHTML,IC_CLOSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+ const after=on=>setTimeout(()=>{try{if(typeof LM!=="undefined"&&LM){LM.resize();on?LM.cooperativeGestures.disable():LM.cooperativeGestures.enable()}}catch(e){}window.dispatchEvent(new Event("resize"));try{setVB([...vb]);fitSel(true)}catch(e){}},80);
+ const set=on=>{m.classList.toggle("full",on);document.body.classList.toggle("mfon",on);b.innerHTML=on?IC_CLOSE:IC_OPEN;b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Volver al tamaño normal":"Ver el mapa a pantalla completa");after(on)};
+ b.addEventListener("click",e=>{e.stopPropagation();const on=!m.classList.contains("full");set(on);try{if(on)history.pushState({mf:1},"");else if(history.state&&history.state.mf)history.back()}catch(x){}});
+ addEventListener("popstate",()=>{if(m.classList.contains("full"))set(false)});
+ addEventListener("keydown",e=>{if(e.key=="Escape"&&m.classList.contains("full")){set(false);try{if(history.state&&history.state.mf)history.back()}catch(x){}}});
+})();
+
+// buscador con sugerencias: desde 2 letras, sin tildes; primero los que empiezan así, luego por palabra, luego los que lo contienen
+(()=>{const q=document.getElementById("tq"),box=document.getElementById("tqs");if(!q||!box)return;let L=[],k=-1;
+ const close=()=>{box.hidden=true;q.setAttribute("aria-expanded","false");k=-1};
+ const mark=(nm,t)=>{const n=norm(nm),i=n.indexOf(t);return i<0||n.length!=nm.length?esc(nm):esc(nm.slice(0,i))+"<mark>"+esc(nm.slice(i,i+t.length))+"</mark>"+esc(nm.slice(i+t.length))};
+ const draw=()=>{const t=norm(q.value.trim());if(t.length<2){close();return}
+  const r=D.map(d=>{const nm=ST[d[0]][0],n=norm(nm),o=norm(OTROSN[d[0]]||"");const sc=n.startsWith(t)?0:n.split(/[\s-]+/).some(w=>w.startsWith(t))?1:n.includes(t)?2:o.includes(t)?3:9;return [sc,nm,d]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1],"es")).slice(0,6);
+  L=r.map(x=>x[2]);k=-1;
+  box.innerHTML=r.length?r.map(([sc,nm,d],i)=>{const st=stats(d[0]);return `<button type="button" role="option" id="tqo${i}" data-id="${d[0]}" aria-selected="false">${PIMG.has(d[0])?`<img src="img/p/${d[0]}.jpg" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${mark(nm,t)}</b><small>${hm(st.mins)} desde Badalona${st.extra?" · billete aparte":""}</small></span></button>`}).join(""):'<div class="nz">Ningún pueblo con ese nombre.</div>';
+  box.hidden=false;q.setAttribute("aria-expanded","true")};
+ const go=id=>{close();Q="";q.value="";q.blur();refresh();reveal(id);pick(id);setTimeout(()=>{centerCard&&centerCard(true);const m=document.querySelector(".mapcol");if(m)m.scrollIntoView({behavior:smooth(),block:"start"})},80)};
+ const hi=()=>{[...box.querySelectorAll("button")].forEach((b,i)=>b.setAttribute("aria-selected",i==k));q.setAttribute("aria-activedescendant",k>=0?"tqo"+k:"")};
+ q.addEventListener("input",draw);q.addEventListener("focus",draw);
+ q.addEventListener("keydown",e=>{if(box.hidden)return;if(e.key=="ArrowDown"){k=Math.min(L.length-1,k+1);hi();e.preventDefault()}else if(e.key=="ArrowUp"){k=Math.max(0,k-1);hi();e.preventDefault()}else if(e.key=="Enter"&&L.length){go(L[Math.max(0,k)][0]);e.preventDefault()}else if(e.key=="Escape")close()});
+ box.addEventListener("mousedown",e=>e.preventDefault());
+ box.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)go(b.dataset.id)});
+ document.addEventListener("click",e=>{if(!e.target.closest(".tqw"))close()});
+})();
+
 document.getElementById("rst").onclick=()=>{zone="all";F.ab=F.t90=F.dia=F.sort=false;Q="";document.getElementById("tq").value="";sel=null;drawRoute();chips();panel();fitSel(true);drawPins();document.getElementById("dest").scrollTo({left:0,behavior:smooth()})};
 document.getElementById("zr").onclick=()=>fitSel(true);
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;zone=b.dataset.z;refresh();if(sel)drawPins()});
@@ -1252,7 +1327,7 @@ document.getElementById("dest").addEventListener("click",e=>{const b=e.target.cl
 const edges=()=>document.querySelectorAll(".edge").forEach(el=>el.classList.toggle("more",el.scrollLeft+el.clientWidth<el.scrollWidth-4));
 document.querySelectorAll(".edge").forEach(el=>el.addEventListener("scroll",edges,{passive:true}));
 const scr=k=>{const dl=document.getElementById("dest");dl.scrollBy({left:k*dl.clientWidth*.8,behavior:"smooth"})};
-const hb=document.getElementById("help"),hw=document.getElementById("howto");hb.onclick=()=>{const o=hb.getAttribute("aria-expanded")!="true";hb.setAttribute("aria-expanded",o);hw.classList.toggle("open",o)};
+const hb=document.getElementById("help"),hw=document.getElementById("howto");hb.onclick=()=>{const o=hb.getAttribute("aria-expanded")!="true";hb.setAttribute("aria-expanded",o);hw.classList.toggle("open",o);if(o){/* con un viaje en marcha, el panel del viaje tapaba las instrucciones: se pliega y se va a ellas */const tp=document.getElementById("trip");if(tp&&!tp.hidden&&!tp.classList.contains("min")){tp.classList.add("min");const x=document.getElementById("tpx");if(x)x.setAttribute("aria-expanded","false")}setTimeout(()=>hw.scrollIntoView({behavior:"smooth",block:"start"}),60)}};
 
 const WHERE={
 xuixo:{t:"En casi cualquier pastelería de Girona. La de referencia es Tornés, ganadora del Concurso Mundial del Xuixo de 2026.",towns:["girona"]},
@@ -1433,9 +1508,42 @@ let VOZ=null;
 const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
 function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
-function say(t,force){if(!force&&(!TR||TR.voz===false)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
+// voz nativa en la app de Android (desde la 1.0.10): el navegador interno de Android no trae la voz del navegador
+/* La app de Android trae el puente nativo de Capacitor pero no su librería web, que es la que define registerPlugin.
+   Sin esto, ningún módulo nativo (voz, GPS en segundo plano, avisos) respondía. Esto hace lo mismo que esa librería. */
+(()=>{try{const C=window.Capacitor;if(!C||C.registerPlugin||typeof C.nativePromise!="function")return;
+ C.registerPlugin=name=>{const lis=(ev,cb)=>{const id=C.nativeCallback(name,"addListener",{eventName:ev},cb);const h={remove:()=>Promise.resolve(C.nativePromise(name,"removeListener",{eventName:ev,callbackId:id})).catch(()=>{})};const pr=Promise.resolve(h);pr.remove=h.remove;return pr};
+  return new Proxy({},{get:(_,m)=>{if(m==="then"||typeof m!=="string")return undefined;if(m==="addListener")return lis;
+   return (o,cb)=>typeof cb=="function"?new Promise(r=>r(C.nativeCallback(name,m,o||{},cb))):C.nativePromise(name,m,o||{})}})}}catch(e){}})();
+const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
+const nTTS=()=>nPl("TextToSpeech");
+// voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
+let NV=[],NCA=null;try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NV=all.filter(v=>/^es/i.test(v.l));setTimeout(vozCfg,0);NV=NV.sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+function say(t,force){if(!force&&(!TR||TR.voz===false))return;
+ const N=nTTS();if(N){const o={text:t,lang:"es-ES",rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
+  // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
+  const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
+  Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t)}catch(e){}});return}
+ sayWeb(t)}
+let CAN=null;function caSplit(t){if(!CAN){const set=new Set();try{Object.values(ST).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}try{Object.values(RS).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}
+  CAN=[...set].filter(n=>n.length>2&&n!=="Badalona").sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));CAN=CAN.length?new RegExp("("+CAN.join("|")+")","g"):/$^/}
+ const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>p[0].trim())}
+// elegir la voz en «Instrucciones» (app de Android, desde la 1.0.11)
+function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto > div");if(!hw)return;let box=document.getElementById("vozCfg");
+ if(!box){hw.insertAdjacentHTML("beforeend",'<div class="gcs" id="vozCfg" style="margin-top:14px"></div>');box=document.getElementById("vozCfg")}
+ const cur=String(lsGet("vc-voz",""));
+ box.innerHTML=`<label class="tpw tpvs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Voz de los avisos:</b> <select id="cfgvoz"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label>`+
+  (NCA?`<label class="sw" style="margin-top:8px"><input type="checkbox" role="switch" id="cfgca"${lsGet("vc-vozca",1)?" checked":""}><span class="tr"></span><span>Nombres de estaciones en catalán</span></label>`:"")+
+  `<p style="margin:6px 0 0"><button type="button" class="tab" id="cfgprueba">▶ Probar voz</button></p><p style="margin:4px 0 0;color:var(--mut)">Las voces son las de tu teléfono. Si no ves voces en español de España o en catalán, instálalas en Ajustes › Idioma › Texto a voz (Google).</p>`+(nPl("BackgroundGeolocation")?`<p id="bgdiag" style="margin:4px 0 0;color:var(--mut);font-size:12px">GPS en segundo plano: ${lsGet("vc-bgst","sin usar todavía")}</p>`:"");
+ }catch(e){}}
+document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
+document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
+setTimeout(vozCfg,800);
+function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
-function voiceSel(){const vs=esVoices();if(vs.length<1)return "";const cur=(pickVoice()||{}).name;
+function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet("vc-voz",""));
+  return `<label class="tpw tpvs">Voz: <select id="tpvs"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
+ if(vs.length<1)return "";const cur=(pickVoice()||{}).name;
  return `<label class="tpw tpvs">Voz: <select id="tpvs">${vs.map(v=>`<option value="${esc(v.name)}"${v.name==cur?" selected":""}>${esc(v.name.replace(/^(Microsoft|Google|Samsung)\s*/i,"").replace(/\s*\(.*?\)\s*/g," ").trim()||v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
 const isLive=l=>l[0]=="train"&&!LIVE_NO.has(l[1])&&RK[l[2]]&&RK[l[3]];
 const isBusR=l=>l[0]=="bus"&&/^BUS[3V]$/.test(l[1])&&RK[l[2]]&&RK[l[3]];
@@ -1499,8 +1607,27 @@ function cardAv(){if(!AV)return;document.querySelectorAll(".card[data-id]").forE
 
 // ---------- posición ----------
 let ME=null,WID=null,GERR=null,prevPos=null;
+// GPS en segundo plano (desde la 1.0.11): en la app de Android, durante un viaje, sigue con la pantalla bloqueada y deja un aviso fijo
+let BGW=null;
+let BGFIX=0,BGTRY=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
+function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)return true;BGW="…";
+ Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:"Te avisaré antes de bajar. Toca para volver al viaje.",requestPermissions:true,stale:false,distanceFilter:15},(l,e)=>{
+  if(e){bgSt("error "+(e.code||e.message||e));if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
+  if(!l)return;
+  /* la primera vez que llega una posición, el permiso ya está dado: se vuelve a crear el vigilante para que Android muestre el aviso fijo «Viaje en curso» */
+  if(!BGFIX){BGFIX=1;bgSt("activo");const id=BGW;if(id&&id!=="…"){BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}}
+  onPos([l.latitude,l.longitude],l.accuracy,l.speed)})).then(id=>{BGW=id;BGTRY=0}).catch(err=>{BGW=null;const m=String(err&&err.message||err);bgSt("no arrancó ("+m+")");
+  /* el servicio nativo tarda un momento en estar listo al abrir la app: reintentar unas veces */
+  if(/not running/i.test(m)&&BGTRY<8){BGTRY++;setTimeout(()=>{if(TR&&!BGW)bgOn()},1000);return}
+  gpsWeb()});return true}
+function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
+let NOTIFP=null;
 function gpsOn(){
  if(SIMU&&simT)return;
+ if(NOTIFP)return; /* espera a que responda el permiso de avisos */
+ if(TR&&bgOn()){lsSet("vc-gps",1);return}
+ gpsWeb()}
+function gpsWeb(){
  if(WID!=null)return;
  if(!navigator.geolocation){GERR="Este navegador no da la ubicación.";paintMe();return}
  WID=navigator.geolocation.watchPosition(p=>onPos([p.coords.latitude,p.coords.longitude],p.coords.accuracy,p.coords.speed),e=>{
@@ -1670,7 +1797,7 @@ function tripStart(id){
  TR={id,ph:"ida",li:0,on:null,seen:null,t0:Date.now(),al:{},back:null,wl:true};
  // si ya está en una estación de la ruta, empezar desde ahí
  if(ME){const legs=tripLegs(id,"ida");for(let j=legs.length-1;j>=0;j--){if(hav(ME.ll,kLL(legs[j][2]))<600){TR.li=j;break}}}
- save2();askNotif();gpsOn();wakeOn();showTrip();
+ save2();/* primero el permiso de avisos y, cuando responda, el de ubicación (si se piden a la vez, Android descarta uno) */NOTIFP=askNotif().then(()=>{NOTIFP=null;if(TR)gpsOn()});wakeOn();showTrip();
  if(sel!=id)pick(id);else panel();lmRoute();if(VIEW!="gps")setView("gps");else lmFit();tripTick();tripRender(true)}
 // ---- Precio aproximado de los tramos con billete aparte (ida, por persona; buscado en noviembre de 2026) ----
 const PRICE={
@@ -1689,22 +1816,54 @@ function priceNote(){const ol=document.querySelector("#p ol.steps");if(!ol||docu
 // ---- Encuesta común («opinion/» del cuestionario): botón «¿Qué tal tu viaje?» ----
 const OP_APP="Viajes por Catalunya";
 const OP_URL="https://viajes-disenados-a-mano.pages.dev/opinion/?a="+encodeURIComponent(OP_APP)+"&s="+encodeURIComponent("mapa,donde,trayectos,Modo viaje,Próxima parada,Horarios en vivo,Avisos de Rodalies,Ruta pastelera");
-const opDone=()=>{try{return localStorage.getItem("tvdm-opinion:"+OP_APP)!=null}catch(e){return false}};
+// desde la 1.0.11: encuesta propia de Viajes por Catalunya, dentro de la app; las respuestas van a la hoja «Opiniones – Viajes por Catalunya»
+const OP_EP="https://script.google.com/macros/s/AKfycbzvV35cQGi8INsnYfr-EBuHMy4eFBRdP9Or6JOoedq29l5x2Sqmb4gtbMj4OGWB8SwU/exec";
+const opDone=()=>Date.now()-(+lsGet("vc-op2-sent",0)||0)<60*864e5;
 const opShow=()=>lsGet("vc-op-ready",0)&&!opDone()&&lsGet("vc-op-later","")!=today();
-function opReady(){if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
+function opReady(){try{if(TR&&ST[TR.id])lsSet("vc-op-pueblo",ST[TR.id][0])}catch(e){}if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
 function opCheck(){if(!TR)return;if(TR.ph=="vuelta"||TR.ph=="fin"||TR.ph=="dest"&&TR.back&&nowMin()>=toMin(TR.back)-120)opReady()}
-const opHtml=cls=>`<div class="opb ${cls||""}"><a href="${OP_URL}" target="_blank" rel="noopener" data-op="go">¿Qué tal tu viaje? Cuéntamelo en un minuto →</a><button type="button" data-op="later">Ahora no</button></div>`;
+const opHtml=cls=>`<div class="opb ${cls||""}"><button type="button" class="opgo" data-op="go">¿Qué tal tu viaje? Cuéntamelo en un minuto →</button><button type="button" data-op="later">Ahora no</button></div>`;
 function opPaint(){let el=document.getElementById("opb");if(!el){const h=document.querySelector("header.hero");if(!h)return;h.insertAdjacentHTML("afterend",'<div id="opb"></div>');el=document.getElementById("opb")}
  el.innerHTML=opShow()?opHtml():""}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-op]");if(!b)return;
+ if(b.dataset.op=="go"){e.preventDefault();opOpen();return}
  if(b.dataset.op=="later"){e.preventDefault();lsSet("vc-op-later",today());opPaint();document.querySelectorAll(".opb.intrip").forEach(x=>x.remove())}});
 addEventListener("visibilitychange",()=>{if(!document.hidden)opPaint()});
+const OPU=[["ruta","Ruta y horarios"],["mapa","Mapa"],["avh","¿Adónde voy hoy?"],["clima","El tiempo"],["pastel","Ruta pastelera"],["avisos","Avisos del viaje"]];
+function opOpen(){let sh=document.getElementById("opSheet");
+ if(!sh){document.body.insertAdjacentHTML("beforeend",'<div class="ths" id="opSheet" role="dialog" aria-modal="true" aria-label="¿Qué tal tu viaje?" hidden><div class="thsb opsb"><div class="thh"><b>¿Qué tal tu viaje?</b><button type="button" class="thx" id="opClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="opBody"></div></div></div>');sh=document.getElementById("opSheet");
+  sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("#opClose"))opClose()})}
+ const pb=lsGet("vc-op-pueblo","");
+ document.getElementById("opBody").innerHTML=`<form id="opForm" class="opf" novalidate>
+  <p class="opn">Sin nombre ni datos personales. ${pb?`Sobre tu viaje a <b>${esc(pb)}</b>.`:""}</p>
+  <fieldset><legend>1. ¿Te sirvió la app para hacer la excursión?</legend><div class="opc">${["Sí","Más o menos","No"].map(v=>`<label><input type="radio" name="sirvio" value="${v}"><span>${v}</span></label>`).join("")}</div></fieldset>
+  <fieldset><legend>2. ¿Qué tal los avisos durante el viaje (próxima parada, hora de volver)?</legend><div class="opc ops">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="avisos" value="${v}"><span aria-label="${v} de 5">${"★".repeat(v)}</span></label>`).join("")}<label><input type="radio" name="avisos" value="No los usé"><span class="opno">No los usé</span></label></div></fieldset>
+  <fieldset><legend>3. ¿Qué usaste más? <small>(puedes marcar varias)</small></legend><div class="opc">${OPU.map(([k,v])=>`<label><input type="checkbox" name="uso" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div></fieldset>
+  <label class="opt">4. ¿Algo falló o te confundió? <small>(opcional)</small><textarea name="fallo" rows="2" maxlength="600"></textarea></label>
+  <label class="opt">5. ¿Qué pueblo o qué función te gustaría que añadiéramos? <small>(opcional)</small><textarea name="idea" rows="2" maxlength="600"></textarea></label>
+  <p class="operr" id="opErr" hidden>Marca al menos la pregunta 1.</p>
+  <button type="submit" class="opsend">Enviar</button></form>`;
+ sh.hidden=false;try{ev("abrió la encuesta")}catch(e){}}
+function opClose(){const sh=document.getElementById("opSheet");if(sh)sh.hidden=true}
+function opSend(d){const q=lsGet("vc-op-q",[]);q.push(d);lsSet("vc-op-q",q.slice(-10));opFlush()}
+async function opFlush(){if(!OP_EP)return;const q=lsGet("vc-op-q",[]);if(!q.length)return;const left=[];
+ for(const d of q){try{const r=await fetch(OP_EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});const j=await r.json();if(!j||!j.ok)left.push(d)}catch(e){left.push(d)}}
+ lsSet("vc-op-q",left)}
+document.addEventListener("change",e=>{if(e.target.name=="sirvio"){const x=document.getElementById("opErr");if(x)x.hidden=true}});
+document.addEventListener("submit",e=>{if(e.target.id!="opForm")return;e.preventDefault();const f=e.target,fd=new FormData(f);
+ if(!fd.get("sirvio")){document.getElementById("opErr").hidden=false;return}
+ opSend({sirvio:fd.get("sirvio"),avisos:fd.get("avisos")||"",uso:fd.getAll("uso"),fallo:(fd.get("fallo")||"").trim(),idea:(fd.get("idea")||"").trim(),pueblo:lsGet("vc-op-pueblo",""),version:(window.VC_VER||"")+" (APPV "+(window.VC_APPV||"")+")",t:new Date().toISOString()});
+ lsSet("vc-op2-sent",Date.now());lsSet("vc-op-ready",0);opPaint();document.querySelectorAll(".opb.intrip").forEach(x=>x.remove());
+ document.getElementById("opBody").innerHTML='<p class="opthx"><b>¡Gracias!</b> Con tus respuestas vamos mejorando la app.</p><button type="button" class="opsend" id="opOk">Cerrar</button>';
+ document.getElementById("opOk").onclick=opClose});
+addEventListener("online",opFlush);setTimeout(opFlush,4000);
+
 // ---- Pedir reseña en Google Play (solo en la app de Android): al terminar un viaje completo, desde el 2.º;
 // como mucho 3 veces y con 4 meses entre una y otra. Google decide si de verdad enseña la ventana.
 function askReview(){try{const C=window.Capacitor,AR=window.__vcAR||(C&&C.isNativePlatform&&C.isNativePlatform()?C.registerPlugin("AppReview"):null);if(!AR)return;
  const r=lsGet("vc-resena",{k:0,n:0,t:0});r.k++;const ok=r.k>=2&&r.n<3&&Date.now()-r.t>120*864e5;if(ok){r.n++;r.t=Date.now()}lsSet("vc-resena",r);
  if(ok)setTimeout(()=>{Promise.resolve(AR.requestReview()).catch(()=>{})},1200)}catch(e){}}
-function tripEnd(){if(TR&&TR.ph=="fin")askReview();if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();simStop();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
+function tripEnd(){bgOff();if(TR&&TR.ph=="fin")askReview();if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();simStop();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
 function stage(){
  if(!TR)return null;if(TR.ph=="dest")return {k:"dest"};if(TR.ph=="fin")return {k:"fin"};
  const legs=tripLegs(TR.id,TR.ph);if(TR.li>=legs.length)return {k:TR.ph=="ida"?"dest":"fin"};
@@ -1750,14 +1909,15 @@ async function backCheck(){
 setInterval(()=>{if(TR){backCheck();if(!document.hidden)tripRender()}},20000);
 
 // ---------- avisos ----------
-function askNotif(){try{if(window.Notification&&Notification.permission=="default")Notification.requestPermission()}catch(e){}}
+function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
 let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.2);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.22)})}catch(e){}}
 function toast(t,b){const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
 async function nfy(t,b,tag){missLog(t,b);toast(t,b);say(t);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}beep();
+ const L=nPl("LocalNotifications");if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:t,body:b||"",group:"viaje"}]});return}catch(e){}}
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b||"",tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(t,{body:b||"",tag})}}catch(e){}}
 let WLK=null;async function wakeOn(){if(!TR||!TR.wl)return;try{WLK=await navigator.wakeLock.request("screen")}catch(e){}}
 function wakeOff(){try{WLK&&WLK.release()}catch(e){}WLK=null}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TR){wakeOn();tripRender(true)}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TR){wakeOn();if(!BGW)gpsOn();tripRender(true)}});
 
 // ---------- hoja del viaje ----------
 let LIVEC={},renderT=0;
@@ -1978,7 +2138,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=30;window.VC_APPV=APPV; // la lee el aviso de versión nueva (otro <script>)
+const APPV=38;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2184,30 +2344,43 @@ async function precacheRoute(id){if(!navigator.onLine||!id)return;try{
  await Promise.all([work(),work(),work(),work()]);lsSet("vc-mapcache",{id,n:L.length,t:Date.now()})}catch(e){}}
 // ---------- pantallita LED: el tren que llega (pixel art hecho con pixelfx) ----------
 var LEDI=null,LEDR=null,LEDDEST="";const LED={img:null,px:null,f:0,t0:0,raf:0,on:false};
+/* motor de la animación: un solo fotograma pendiente a la vez. En Android el WebView a veces deja de dar fotogramas
+   (requestAnimationFrame) tras pedir permisos o volver de segundo plano y el tablero se quedaba quieto;
+   el vigilante pinta con un temporizador si pasan 250 ms sin fotograma */
+LED.pend=0;LED.last=0;
+function ledReq(){if(LED.pend)return;LED.pend=requestAnimationFrame(ts=>{LED.pend=0;LED.last=performance.now();ledTick(ts)})}
+function ledCancel(){if(LED.pend){cancelAnimationFrame(LED.pend);LED.pend=0}}
+setInterval(()=>{if(!LED.on||document.hidden)return;const n=performance.now();if(n-LED.last>250){LED.last=n;if(LED.pend){cancelAnimationFrame(LED.pend);LED.pend=0}ledTick(n)}},70);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LED.on){LED.last=0;ledReq()}});
 const F35={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",":":"000010000010000","·":"000000010000000","!":"010010010000010","¡":"010000010010010"," ":"000000000000000","A":"010101111101101","B":"110101110101110","C":"011100100100011","D":"110101101101110","E":"111100110100111","G":"011100101101011","I":"111010010010111","L":"100100100100111","M":"101111111101101","N":"110101101101101","O":"010101101101010","P":"110101110100100","R":"110101110101101","S":"011100010001110","T":"111010010010010","U":"101101101101111","Y":"101101010010010","Z":"111001010100111","F":"111100110100100","H":"101101111101101","J":"001001001101010","K":"101101110101101","Q":"010101101110011","V":"101101101101010","W":"101101111111101","X":"101101010101101","-":"000000111000000","'":"010010000000000",".":"000000000000010"};
-function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
+function ledLoad(cb){if(LED.px)return cb();const im=new Image();im.onerror=()=>{};im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);try{LED.px=x.getImageData(0,0,im.width,im.height)}catch(e){return}cb()};im.src="img/led-tren.png"}
 function ledFrame(n){const W=64,H=40,col=n%7,row=Math.floor(n/7),D=LED.px,out=new Uint8ClampedArray(W*H*3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((row*H+y)*D.width+col*W+x)*4,a=D.data[i+3]/255,o=(y*W+x)*3;out[o]=D.data[i]*a;out[o+1]=D.data[i+1]*a;out[o+2]=D.data[i+2]*a}return out}
 function ledText(str,off){const W=64,H=40,out=new Uint8ClampedArray(W*H*3),cs=[...str.toUpperCase()];let x=-off;
  for(const ch of cs){const g=F35[ch]||F35[" "];for(let gy=0;gy<5;gy++)for(let gx=0;gx<3;gx++){if(g[gy*3+gx]!="1")continue;for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const X=x+gx*3+sx,Y=12+gy*3+sy;if(X<0||X>=W||Y<0||Y>=H)continue;const o=(Y*W+X)*3;out[o]=255;out[o+1]=176;out[o+2]=60}}x+=12}return {out,w:cs.length*12}}
-function ledPaint(buf){const c=document.getElementById("ledc");if(!c)return;const fr=c.parentNode,dp=Math.min(2,window.devicePixelRatio||1),W=Math.max(64,Math.round((fr.clientWidth||192)*dp)),H=Math.max(40,Math.round((fr.clientHeight||120)*dp));
+/* Android puede tirar el lienzo del tablero al pasar la app a segundo plano (pedir permisos, viaje en curso) y lo deja negro:
+   si el lienzo está perdido o no guarda lo que se pinta, se cambia por uno nuevo */
+function ledFresh(c){const n=c.cloneNode(false);c.replaceWith(n);return n}
+function ledPaint(buf){let c=document.getElementById("ledc");if(!c)return;{const g0=c.getContext("2d");if(!g0||(g0.isContextLost&&g0.isContextLost())||LED.redo){LED.redo=false;c=ledFresh(c)}}const fr=c.parentNode,dp=Math.min(2,window.devicePixelRatio||1),W=Math.max(64,Math.round((fr.clientWidth||192)*dp)),H=Math.max(40,Math.round((fr.clientHeight||120)*dp));
  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  // puntos cuadrados que llenan todo el marco: si sobra alto, el cielo y el suelo de la escena se prolongan
  const g=c.getContext("2d"),s=W/64,R=Math.max(40,Math.round(H/s)),sy=H/R,top=Math.floor((R-40)/2),rd=Math.min(s,sy);
  g.fillStyle="#07080a";g.fillRect(0,0,W,H);
- for(let ry=0;ry<R;ry++){const y=Math.min(39,Math.max(0,ry-top));for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc((x+.5)*s,(ry+.5)*sy,(lit?.45:.35)*rd,0,6.283);g.fill()}}}
-function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}if(LED.mode=="yay"){ledYay((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
+ for(let ry=0;ry<R;ry++){const y=Math.min(39,Math.max(0,ry-top));for(let x=0;x<64;x++){const o=(y*64+x)*3,r=buf[o],gg=buf[o+1],b=buf[o+2],lit=r+gg+b>40;g.fillStyle=lit?`rgb(${r},${gg},${b})`:"#16181d";g.beginPath();g.arc((x+.5)*s,(ry+.5)*sy,(lit?.45:.35)*rd,0,6.283);g.fill()}}
+ // cada 2 s, comprobar que el lienzo guarda el dibujo (el primer punto siempre se pinta)
+ const now=performance.now();if(now-(LED.chk||0)>2000){LED.chk=now;try{const p=g.getImageData(Math.floor(s*.5),Math.floor(sy*.5),1,1).data;if(p[3]===0)LED.redo=true}catch(e){LED.redo=true}}}
+function ledTick(ts){if(!LED.on)return;if(!LED.t0)LED.t0=ts;if(LED.mode=="ride"){ledRide((ts-LED.t0)/1000);ledReq();return}if(LED.mode=="yay"){ledYay((ts-LED.t0)/1000);ledReq();return}const T=(ts-LED.t0)/1000;let m=null;if(LEDI){let d=LEDI.a-nowF();if(d<-720)d+=1440;m=Math.max(0,Math.round(d))}
  const rr=LEDI&&LEDI.r>0?LEDI.r:0,msg=m==null?"":m<=0?"¡YA LLEGA!":`${LEDI.l} ${LEDI.h}${rr?` · RETRASO +${rr}`:""} · ${m} MIN`;
  const A=76/15,HOLD=1.2,CK=rr?2.6:0,TX=ledText(msg,0).w,SCR=(TX+64)/24,cyc=A+HOLD+CK+SCR,k=T%cyc;let buf;
  if(k<A)buf=ledFrame(Math.min(75,Math.floor(k*15)));else if(k<A+HOLD)buf=ledFrame(75);else if(k<A+HOLD+CK)buf=ledClock(k-A-HOLD,rr);else buf=ledText(msg,Math.floor((k-A-HOLD-CK)*24)-64).out;
  if(m!=null&&m<=0&&k>=A&&Math.floor(T*2)%2)buf=ledFrame(75);
- ledPaint(buf);const t=document.getElementById("ledt");if(t)t.textContent=msg?(m<=0?"Tu tren ya llega":`Tu tren llega en ${m} min`):"";LED.raf=requestAnimationFrame(ledTick)}
+ ledPaint(buf);const t=document.getElementById("ledt");if(t)t.textContent=msg?(m<=0?"Tu tren ya llega":`Tu tren llega en ${m} min`):"";ledReq()}
 function ledSync(){const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
  if(k=="dest"||k=="fin"){if(!LED.yay)LED.yay=Date.now()}else LED.yay=0;const yay=LED.yay&&Date.now()-LED.yay<180000;
  {const nm=yay?"yay":k=="ride"&&LEDR?"ride":"board";if(nm!=LED.mode)LED.t0=0;LED.mode=nm}const want=(k=="board"&&LEDI||k=="ride"&&LEDR||yay)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(yay&&!LED.yayT){LED.yayT=setTimeout(()=>{LED.yayT=0;ledSync()},180500)}
- if(want&&!LED.on){box.hidden=false;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}
- else if(!want&&LED.on){LED.on=false;cancelAnimationFrame(LED.raf);box.hidden=true}else if(!want)box.hidden=true}
+ if(want&&!LED.on){/* el tablero solo se muestra cuando ya tiene dibujo (antes salía un recuadro negro si la imagen tardaba o fallaba) */ledLoad(()=>{box.hidden=false;LED.on=true;LED.t0=0;ledCancel();ledReq()})}
+ else if(!want&&LED.on){LED.on=false;ledCancel();box.hidden=true}else if(!want)box.hidden=true}
 {const _wh=whereHtml;whereHtml=function(t){LEDI=t&&!t.x?{a:t.m,h:t.h,l:t.l,r:Math.round(t.r||0)}:null;setTimeout(ledSync,0);return _wh(t)}}
 {const _gr=gobRefresh;gobRefresh=function(){_gr();ledSync()}}
 
@@ -2294,14 +2467,36 @@ function sceneSug(out,T){const Y=[255,214,90],Bl=[40,140,230];const r=4+Math.rou
  let x=24;for(const ch of "HOY:")ledGlyph(out,ch,x,4,1,[110,200,255]),x+=4;const s=IDLE.sug;
  return Math.max(5,ledMsg(out,s?plain(s.n)+(s.t?" ~"+plain(s.t):"")+"  TOCA AQUI":"ELIGE UN PUEBLO",23,2,T,22,[255,176,60]))}
 const SCN=[sceneTrain,sceneCake,sceneMes,sceneSug],SCAP=["¿Adónde voy hoy? (toca la pantallita)","Ruta pastelera","Este mes",""];
-function ledIdle(T){const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
- if(T-s.t0>s.len){s.i=(s.i+1)%SCN.length;s.t0=T;if(SCN[s.i]===sceneSug||SCN[s.i]===sceneMes)idleData()}
- const len=SCN[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
- const t=document.getElementById("ledt");if(t)t.textContent=SCN[s.i]===sceneSug&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:SCAP[s.i]}
-{const _ls=ledSync;ledSync=function(){_ls();if(LED.on||LED.mode==="idle"&&false)return;const box=document.getElementById("led");if(!box)return;let k="";try{k=TR&&sel==TR.id?(stage()||{}).k:""}catch(e){}
- const idle=!TR&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(idle&&LED.mode!=="idle"){idleData();box.hidden=false;LED.mode="idle";LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;cancelAnimationFrame(LED.raf);LED.raf=requestAnimationFrame(ledTick)})}}}
-{const _lt=ledTick;ledTick=function(ts){if(LED.on&&LED.mode==="idle"){if(TR){LED.on=false;LED.mode="";ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);LED.raf=requestAnimationFrame(ledTick);return}return _lt(ts)}}
+function ledIdle(T){const W=LED.mode==="walk",SC=W?walkScn():SCN,CAP=W?WCAP:SCAP;const out=new Uint8ClampedArray(64*40*3);if(!LED.sc){LED.sc={i:0,t0:T,len:8}}const s=LED.sc;
+ if(T-s.t0>s.len){s.i=(s.i+1)%SC.length;s.t0=T;if(SC[s.i]===sceneSug||SC[s.i]===sceneMes)idleData()}
+ const len=SC[s.i](out,T-s.t0);s.len=Math.min(22,Math.max(6,len));ledPaint(out);
+ const t=document.getElementById("ledt");if(t)t.textContent=SC[s.i]===sceneSug&&IDLE.sug?`Idea para hoy: ${IDLE.sug.n} (toca la pantallita)`:CAP[s.i]}
+{const _ls=ledSync;ledSync=function(){/* el tablero no se esconde nunca: sin viaje, escenas de reposo; en viaje sin tablero de tren (yendo a la estación, sin horarios…), escenas de camino; con tren, el tablero del tren */
+ const box=document.getElementById("led");if(!box)return;const pm=LED.mode,pon=LED.on,pt=LED.t0;const amb=pm==="idle"||pm==="walk";if(amb)LED.on=false;
+ _ls();if(LED.on)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){if(amb){LED.mode="";ledCancel()}return}
+ const nm=TR?"walk":"idle";box.hidden=false;
+ if(pm===nm&&pon){LED.mode=nm;LED.t0=pt;LED.on=true;return}
+ idleData();LED.mode=nm;LED.sc=null;ledLoad(()=>{LED.on=true;LED.t0=0;ledCancel();ledReq()})}}
+{const _lt=ledTick;ledTick=function(ts){/* al terminar el viaje, el tablero del tren deja paso a las escenas de reposo */if(LED.on&&!TR&&LED.mode!=="idle"&&LED.mode!=="walk"){LED.on=false;ledSync();return}if(LED.on&&(LED.mode==="idle"||LED.mode==="walk")){if((LED.mode==="idle")===!!TR){ledSync();return}if(!LED.t0)LED.t0=ts;ledIdle((ts-LED.t0)/1000);ledReq();return}return _lt(ts)}}
+/* camino a la estación: una persona andando hacia el cartel de Rodalies, con los minutos a pie */
+function sceneWalk(out,T){const Gr=[70,76,88],Sk=[250,205,160],Sh=[40,140,230],Pn=[120,128,160],Bg=[240,122,26],R=[230,40,50],W=[245,245,250];
+ for(let i=0;i<7;i++){if(Math.floor(T*3+i*2)%5)ledSet(out,(i*9+4)%64,(i*5+2)%10,[90,100,140])}
+ for(let x=0;x<64;x++){ledSet(out,x,33,Gr);if((x+Math.floor(T*6))%6<3)ledSet(out,x,34,[45,48,58])}
+ // cartel de la estación
+ for(let y=12;y<33;y++)ledSet(out,57,y,[120,126,140]);for(let x=51;x<64;x++)for(let y=12;y<21;y++)ledSet(out,x,y,R);ledGlyph(out,"R",55,14,1,W);ledGlyph(out,"1",59,14,1,W);
+ // persona: avanza y vuelve a empezar; piernas y brazos alternos, rebote al andar
+ const cyc=7,u=(T%cyc)/cyc,x=Math.round(-6+u*52),st=Math.floor(T*6)%2,bo=st?0:-1;
+ for(let d=-1;d<=1;d++)for(let e=-1;e<=1;e++)ledSet(out,x+d,19+e+bo,Sk);ledSet(out,x-1,18+bo,[60,40,30]);ledSet(out,x,17+bo,[60,40,30]);ledSet(out,x+1,18+bo,[60,40,30]);
+ for(let y=21;y<27;y++)for(let d=-1;d<=1;d++)ledSet(out,x+d,y+bo,Sh);for(let y=21;y<26;y++)ledSet(out,x-2,y+bo,Bg);
+ ledSet(out,x+(st?2:-2),23+bo,Sk);ledSet(out,x+(st?2:-2),24+bo,Sk);
+ for(let y=27;y<33;y++){const sp=y>=30?1:0;ledSet(out,x-1+(st?-sp:sp),y,Pn);ledSet(out,x+1+(st?sp:-sp),y,Pn)}
+ ledSet(out,x-1+(st?-2:0),32,[20,20,24]);ledSet(out,x+1+(st?2:0),32,[20,20,24]);
+ let m=0;try{const g=stage();if(g&&g.dF)m=walkMin(g.dF)}catch(e){}
+ return Math.max(7,ledMsg(out,m?`A LA ESTACION · ${m} MIN A PIE`:"VAMOS A LA ESTACION",2,1,T,18,[255,176,60]))}
+const WCAP=[];let WSC=null;
+function walkScn(){if(!WSC){const xm=new Date().getMonth()==11;WSC=[sceneWalk];WCAP.push("Camino de la estación");
+ if(xm){WSC.push(sceneSleigh,sceneTree);WCAP.push("¡Feliz Navidad!","Bon Nadal")}
+ WSC.push(sceneCake,sceneMes);WCAP.push("Ruta pastelera","Este mes")}return WSC}
 document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneTrain&&window.VC_AVH){VC_AVH.open();return}if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
 // ---------- Navidad en la pantallita (solo en diciembre): trineo con renos, árbol, tió ----------
@@ -2350,7 +2545,7 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
  // regalitos que salen volando
  for(let i=0;i<3;i++){const k=((T*0.8+i*0.33)%1),x=Math.round(20+i*6+k*6),y=Math.round(30-Math.sin(k*3.14)*12);ledSet(out,x,y,[[80,180,255],[255,120,220],[255,214,90]][i]);ledSet(out,x+1,y,[[80,180,255],[255,120,220],[255,214,90]][i])}
  snow(out,T,10,31);let x=1;for(const ch of "CAGA TIO")ledGlyph(out,ch,x,3,2,[255,214,90]),x+=8;return 7}
-{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!")}}
+{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");}}
 
 }
 </script>
@@ -2472,5 +2667,21 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
 })();
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
+<script>
+// portada con vídeos del tren (maqueta): pasa de un vídeo al siguiente con un fundido
+(()=>{const box=document.querySelector(".hvid");if(!box)return;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const L=[["img/v/tren-1.mp4","Maresme","50%"],["img/v/tren-2.mp4","Blanes","50%"],["img/v/tren-3.mp4","Garraf","50%"],["img/v/tren-4.mp4","Sitges","50%"]];
+ const V=[...box.querySelectorAll("video")],pl=document.getElementById("hvpl");let i=0,a=0,busy=false;
+ const load=(v,k)=>{v.src=L[k][0];v.style.objectPosition=L[k][2]+" 50%";v.load()};
+ const show=(v,k)=>{v.currentTime=0;const p=v.play();if(p)p.catch(()=>{});v.classList.add("on");V[1-V.indexOf(v)].classList.remove("on");if(pl){pl.style.opacity=0;setTimeout(()=>{pl.textContent=L[k][1];pl.style.opacity=1},600)}};
+ load(V[0],0);load(V[1],1);
+ V[0].addEventListener("canplay",function f(){V[0].removeEventListener("canplay",f);show(V[0],0)});
+ V.forEach(v=>v.addEventListener("timeupdate",()=>{if(busy||V[a]!==v||!v.duration)return;
+  if(v.duration-v.currentTime<1.5){busy=true;const n=(i+1)%L.length,w=V[1-a];show(w,n);i=n;a=1-a;
+   setTimeout(()=>{v.pause();load(v,(i+1)%L.length);busy=false},1600)}}));
+ document.addEventListener("visibilitychange",()=>{const v=V[a];if(document.hidden)v.pause();else{const p=v.play();if(p)p.catch(()=>{})}});
+})();
+</script>
 </body>
 </html>
