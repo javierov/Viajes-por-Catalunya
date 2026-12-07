@@ -1793,9 +1793,27 @@ function homeHere(){if(!TR)return;if(!ME){toast("Necesito tu posición","Activa 
  let cv;if(best.start){const l=legs[best.j-1];cv={j:best.j-1,k:l[3],id:RK[l[3]]||"",n:ST[l[3]][0],ll:kLL(l[3]),f:1}}
  else{const o=best.o,k=RS[o.id]&&Object.keys(RK).find(x=>RK[x]==o.id&&ST[x])||("s"+o.id);cv={j:best.j,k,id:o.id,n:o.n,ll:o.ll,f:best.f}}
  if(cv.k==legs[cv.j][3]&&cv.j==legs.length-1)delete cv.f;
- const sm=!!simT;simStop();TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=null;TR.onAt=null;TR.seen=null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};SHOWST=false;save2();
- toast(`Vuelta a Badalona desde ${cv.n}`,"Te guío con los próximos trenes y te aviso antes de bajar.");say(`Vuelta a Badalona desde ${cv.n}`);
+ beginVuelta(cv,false)}
+// empieza la vuelta a Badalona desde cv; con riding=true el viajero ya va en el tren de vuelta (sentido contrario detectado)
+function beginVuelta(cv,riding){
+ const sm=!!simT;simStop();TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=riding?0:null;TR.onAt=riding?Date.now():null;TR.seen=riding?0:null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};TR.ns=0;TR.nsk=null;TR.nsa=null;TR.prM=null;SHOWST=false;save2();
+ toast(riding?"Vas de vuelta":`Vuelta a Badalona desde ${cv.n}`,riding?`Te guío a Badalona. Ya no vas hacia ${ST[TR.id][0]}.`:"Te guío con los próximos trenes y te aviso antes de bajar.");say(riding?"Vas de vuelta a Badalona":`Vuelta a Badalona desde ${cv.n}`);
  if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true);if(sm)simGo()}
+// sentido contrario: si en un tren de la ida el viajero retrocede más de 1 km por la vía, va de vuelta
+function turnBackCheck(l){
+ if(TR.ph!="ida"||TR.on!==TR.li||l[0]!="train"||!ME||ME.spd<5||ME.acc>300)return false;
+ const pi=onPath(legLL(l),ME.ll);if(pi.d>700)return false;
+ const pr=pi.tot-pi.rem,k=`${TR.ph}-${TR.li}`;
+ if(TR.prM==null||TR.prK!==k){TR.prM=pr;TR.prK=k;return false}
+ if(pr>=TR.prM){TR.prM=pr;return false}
+ if(TR.prM-pr<1000)return false;
+ const st=legStops(l);if(!st)return false;
+ // la estación de la que acaba de salir en sentido contrario: la primera parada (tras el origen) que queda por detrás de él
+ let i=st.findIndex((o,j)=>j>0&&o.cum>=pr-50);if(i<0)i=st.length-1;
+ const o=st[i],tot=st[st.length-1].cum||1,key=RS[o.id]&&Object.keys(RK).find(x=>RK[x]==o.id&&ST[x])||("s"+o.id);
+ const cv={j:TR.li,k:key,id:o.id,n:o.n,ll:o.ll,f:Math.max(.05,o.cum/tot)};
+ const ls=tripLegs(TR.id,"ida");if(ls[cv.j]&&cv.k==ls[cv.j][3]&&cv.j==ls.length-1)delete cv.f;
+ beginVuelta(cv,true);return true}
 function tripStart(id){
  TR={id,ph:"ida",li:0,on:null,seen:null,t0:Date.now(),al:{},back:null,wl:true};
  // si ya está en una estación de la ruta, empezar desde ahí
@@ -1894,6 +1912,7 @@ function tripTick(){
   // en tren se exige además velocidad real y un fix decente: andar por el andén o un salto de GPS no es «ir en el tren»
   const tr=l[0]=="train",okFix=ME.acc<=300;
   if(okFix&&(prog||(TR.seen===TR.li&&pi.d<900&&dF>radius(l)*1.5&&(!tr||ME.spd>5))||(pi.d<600&&ME.spd>(tr?8:6)&&dF>(tr?Math.max(radius(l)*2,800):radius(l))))){TR.on=TR.li;TR.onAt=Date.now();save2();tripRender(true);return}}
+ if(turnBackCheck(l))return;
  if(TR.on===TR.li&&l[0]=="train"){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
    if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${ns.st.length-1-ns.i} paradas después`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=l[0]=="train"?Math.max(1800,(ME.spd||12)*150):l[0]=="walk"?150:700;
@@ -2144,7 +2163,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=39;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=40;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
