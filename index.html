@@ -1582,7 +1582,7 @@ async function nextTrains(l){
  const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 async function returnTimes(id){
  const legs=tripLegs(id,"vuelta");const k=legs.findIndex(liveTT);if(k<0)return null;
  let m=k;while(m+1<legs.length&&liveTT(legs[m+1])&&legs[m+1][2]==legs[m][3])m++;
@@ -1590,7 +1590,19 @@ async function returnTimes(id){
  const [a,b]=await Promise.all([live("tt",{o,d,f:today(),h},6e5),live("tt",{o,d,f:today(),h:Math.max(h,19)},6e5)]);
  if(!a&&!b)return null;const all=[...((a&&a.viajes)||[]),...((b&&b.viajes)||[])];
  const seen=new Set(),v=all.filter(x=>!seen.has(x.s)&&seen.add(x.s)).sort((x,y)=>toMin(x.s)-toMin(y.s));
- const nm=nowMin();return {from:legs[k][2],to:legs[m][3],k,next:v.filter(x=>toMin(x.s)>=nm).slice(0,5),last:v[v.length-1]||null}}
+ const nm=nowMin();return addDelays({from:legs[k][2],to:legs[m][3],k,next:v.filter(x=>toMin(x.s)>=nm).slice(0,5),last:v[v.length-1]||null})}
+// el horario previsto («tt») no trae retrasos: se cruzan con los trenes en vivo de la estación de salida (mismo tren = misma hora de salida y misma dirección)
+async function addDelays(rt){if(!rt)return rt;const o=RK[rt.from],dd=RK[rt.to];if(!o||!dd)return rt;const j=await live("dep",{s:o},45e3);if(!j||!j.trenes)return rt;
+ const mark=x=>{if(!x)return;const t=j.trenes.find(t=>{if(t.h!=x.s)return false;const io=t.p.findIndex(q=>q[0]==o),id=t.p.findIndex(q=>q[0]==dd);return io>=0&&id>io});
+  if(t){x.live=1;x.r=t.r||0;x.x=!!t.x;x.a=t.a||""}else{x.live=0}};
+ (rt.next||[]).forEach(mark);mark(rt.last);return rt}
+// etiqueta corta del estado de un tren de vuelta; y alternativa si el elegido va muy tarde o no sale
+const effArr=o=>toMin(o.l)+(o.r||0);
+const retTag=o=>!o||!o.live?"":o.x?" ✕":o.r>=3?` · +${o.r}`:"";
+function retNote(v,rt){if(!v||!v.live)return "";const lst=(rt.next||[]);
+ if(v.x){const alt=lst.find(o=>o!==v&&!o.x&&toMin(o.s)>toMin(v.s));return `<p class="tpm2 lt">Este tren está suprimido.${alt?` El siguiente es el de las <b>${alt.s}</b>${alt.r>=3?` (va ${alt.r} min tarde)`:""}, llega a las ${hmm(effArr(alt))}.`:""}</p>`}
+ if(v.r>=10){const alt=lst.find(o=>o!==v&&!o.x&&toMin(o.s)>toMin(v.s)&&effArr(o)<effArr(v));return `<p class="tpm2 lt">Este tren va ${v.r} min tarde: llegaría hacia las ${hmm(effArr(v))}.${alt?` El de las <b>${alt.s}</b> llega antes, a las ${hmm(effArr(alt))}.`:""}</p>`}
+ return v.r>=1?`<p class="tpm2">Va ${v.r} min tarde.</p>`:`<p class="tpm2">Va puntual.</p>`}
 
 // ---------- avisos de Rodalies ----------
 let AV=null;
@@ -1609,9 +1621,9 @@ function cardAv(){if(!AV)return;document.querySelectorAll(".card[data-id]").forE
 let ME=null,WID=null,GERR=null,prevPos=null;
 // GPS en segundo plano (desde la 1.0.11): en la app de Android, durante un viaje, sigue con la pantalla bloqueada y deja un aviso fijo
 let BGW=null;
-let BGFIX=0,BGTRY=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
+let BGFIX=0,BGTRY=0,BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.",BGMS=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
 function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)return true;BGW="…";
- Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:"Te avisaré antes de bajar. Toca para volver al viaje.",requestPermissions:true,stale:false,distanceFilter:15},(l,e)=>{
+ Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:BGLAST,requestPermissions:true,stale:false,distanceFilter:15},(l,e)=>{
   if(e){bgSt("error "+(e.code||e.message||e));if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
   if(!l)return;
   /* la primera vez que llega una posición, el permiso ya está dado: se vuelve a crear el vigilante para que Android muestre el aviso fijo «Viaje en curso» */
@@ -1620,7 +1632,20 @@ function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)r
   /* el servicio nativo tarda un momento en estar listo al abrir la app: reintentar unas veces */
   if(/not running/i.test(m)&&BGTRY<8){BGTRY++;setTimeout(()=>{if(TR&&!BGW)bgOn()},1000);return}
   gpsWeb()});return true}
-function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
+/* el aviso fijo «Viaje en curso» lleva la próxima parada: el texto solo se fija al crear el vigilante, así que al cambiar se recrea (sin pedir permisos otra vez) */
+function bgText(){if(!TR)return "";if(TR.ph=="dest")return `Estás en ${ST[TR.id][0]}. Te aviso para volver.`;if(TR.ph=="fin")return "";
+ const s=stage();if(!s)return "";const l=s.l;
+ if(s.k=="free")return `Te bajaste en ${TR.free.n}. Toca para ver los trenes.`;
+ if(s.k=="ride"&&l&&l[0]=="train"){const ns=nextStop(l);if(ns){const o=ns.st[ns.i];
+  if(ns.at>0)return `En ${o.n}. Después: ${ns.st[ns.i+1].n}.`;
+  return o.fin?`Te bajas en ${o.n}.`:`Próxima parada: ${o.n}.`}}
+ if(s.k=="ride")return `Vas hacia ${ST[l[3]][0]}.`;
+ if(s.k=="board"||s.k=="go")return l&&l[0]=="train"?`Tren a ${ST[l[3]][0]} desde ${ST[l[2]][0]}.`:"Te avisaré antes de bajar. Toca para volver al viaje.";
+ return ""}
+function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("BackgroundGeolocation");if(!B)return;let t="";try{t=bgText()}catch(e){}
+ if(!t||t===BGLAST||Date.now()-BGMS<25000)return;
+ BGMS=Date.now();BGLAST=t;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
+function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
 let NOTIFP=null;
 function gpsOn(){
  if(SIMU&&simT)return;
@@ -1640,7 +1665,7 @@ function onPos(ll,acc,spd){
  // si el GPS no da velocidad, se calcula entre dos fixes separados por >= 4 s (en segundo plano Android entrega fixes juntos y el cálculo daba velocidades de miles de km/h); más de 70 m/s = salto de GPS
  if(spd==null||spd<0){spd=0;if(prevPos){const dt=(t-prevPos.t)/1000;if(dt>=4){spd=hav(prevPos.ll,ll)/dt;prevPos={ll,t}}}else prevPos={ll,t}}else prevPos={ll,t};
  if(spd>70)spd=0;
- ME={ll,acc:acc||30,spd:spd||0,t};GERR=null;paintMe();if(TR)tripTick();}
+ ME={ll,acc:acc||30,spd:spd||0,t};GERR=null;paintMe();if(TR){tripTick();bgNote()}}
 // punto en el mapa dibujado
 const meG=document.createElementNS("http://www.w3.org/2000/svg","g");meG.setAttribute("id","meg");meG.style.display="none";
 meG.innerHTML='<circle class="mea"/><circle class="med"/>';
@@ -1947,11 +1972,11 @@ function freeCheck(l){const f=TR.free;if(!f||!ME||ME.spd<6||ME.acc>300||hav(ME.l
  else if(dp<=-400)goHomeFrom(l,f,true)}
 // trenes que salen de la estación donde se bajó, hacia Badalona y hacia el destino
 function freeRows(tr,fallback){if(tr==null)return '<p class="tpm2">Sin horarios en vivo ahora. Mira la app de Renfe Cercanías.</p>';if(!tr.length)return '<p class="tpm2">No encuentro trenes en las próximas horas.</p>';
- return `<ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)}${t.dst?" → "+esc(t.dst):""}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:""}llega ${t.arr}</small></li>`).join("")}</ul>${fallback?'<p class="tpm2">Horario previsto, sin datos en vivo.</p>':""}`}
+ return `<ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)}${t.dst?" → "+esc(t.dst):""}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.arr}</small></li>`).join("")}</ul>${fallback?'<p class="tpm2">Horario previsto, sin datos en vivo.</p>':""}`}
 async function freeFill(l){const f=TR&&TR.free;if(!f)return;const nm=nowMin();
  const j=await live("dep",{s:f.id},45e3);
  const pick=async did=>{if(j&&j.trenes){const v=j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==f.id),id=t.p.findIndex(s=>s[0]==did);if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-   return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],m,x:t.x}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,3);return {v}}
+   return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],m,x:t.x,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,3);return {v}}
   const q=await live("tt",{o:f.id,d:did,f:today(),h:new Date().getHours()},6e5);
   return q&&q.viajes?{v:q.viajes.filter(x=>toMin(x.s)>=nm).slice(0,3).map(x=>({h:x.s,r:0,a:"",dst:"",l:"R",arr:x.l,m:toMin(x.s)})),fb:1}:{v:null}};
  const put=async(id,did)=>{const r=await pick(did),el=document.getElementById(id);if(el&&TR&&TR.free)el.innerHTML=freeRows(r.v,r.fb)};
@@ -1975,7 +2000,7 @@ async function backCheck(){
  if(nm>=leave&&nm<dep&&!TR.al[a2]){TR.al[a2]=1;nfy("Es hora de ir a la estación",`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`,a2)}
  if(last&&!TR.back&&nm>=toMin(last)-wm-60&&nm<toMin(last)-wm-20&&!TR.al[a3]){TR.al[a3]=1;nfy("Queda 1 hora para el último tren",`El último sale a las ${last} de ${ST[st0][0]}.`,a3)}
  save2();tripRender()}
-setInterval(()=>{if(TR){backCheck();stopTick();if(!document.hidden)tripRender()}},20000);
+setInterval(()=>{if(TR){backCheck();stopTick();bgNote();if(!document.hidden)tripRender()}},20000);
 
 // ---------- avisos ----------
 function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
@@ -2060,10 +2085,10 @@ function dstHint(tr,l){if(!l||l[0]!="train")return "";const d=[...new Set(tr.fil
 async function trainsFrom(o,l){const d=RK[l[3]];const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 function chgStation(l){const st=legStops(l);if(!st||!ME)return null;let best=null,bd=1e9;st.slice(0,-1).forEach(o=>{const dd=hav(ME.ll,o.ll);if(dd<bd){bd=dd;best=o}});return bd<800?best:null}
 const trainsHtml=(tr,l)=>tr==null?(liveTT(l)?(RP?'<p class="tpm2">Cargando próximos trenes…</p>':""):""):!tr.length?'<p class="tpm2">No encuentro trenes en las próximas horas. Mira la app de Renfe Cercanías.</p>':
- sumCard(tr.find(t=>!t.x))+whereHtml(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:""}llega ${t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
+ sumCard(tr.find(t=>!t.x))+whereHtml(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
 // lista de paradas: en el tren, las que faltan (la próxima resaltada); antes de subir, todas
 let SHOWST=false;
 function stopsHtml(l,ride){if(l[0]!="train")return "";const st=legStops(l);if(!st||st.length<3)return "";
@@ -2112,8 +2137,8 @@ async function tripRender(force){
   h=`<h3>Estás en ${esc(ST[TR.id][0])}</h3><p>Disfruta. Para volver sales de <b>${esc(ST[st0][0])}</b>${d0!=null?` (estás a ${mtxt(d0)}, ≈ ${walkMin(d0)} min a pie)`:""}.</p>
   ${rt&&rt.last?`<p class="tplast">Último tren de vuelta hoy: <b>${rt.last.s}</b> desde ${esc(ST[rt.from][0])}${rt.k==0?"":" (después de los primeros tramos)"}, llega a ${esc(ST[rt.to][0])} a las ${rt.last.l}.</p>`:`<p class="tplast">${esc(b.t)}</p>`}
   <p class="tpk">¿A qué hora quieres volver? Te aviso cuando sea hora de ir a la estación.</p>
-  <div class="tpo">${opts.map(o=>`<button data-bk="${o.s}" aria-pressed="${TR.back==o.s}">${o.s}</button>`).join("")}<label>Otra: <input type="time" id="tpbt" value="${TR.back||""}"></label></div>
-  ${TR.back&&rt?(()=>{const v=[...(rt.next||[]),rt.last].find(x=>x&&x.s==TR.back);return v?sumCard({h:v.s,arr:v.l,dst:"Badalona"},"Tu tren de vuelta"):""})():""}
+  <div class="tpo">${opts.map(o=>`<button data-bk="${o.s}" aria-pressed="${TR.back==o.s}">${o.s}${retTag(o)}</button>`).join("")}<label>Otra: <input type="time" id="tpbt" value="${TR.back||""}"></label></div>
+  ${TR.back&&rt?(()=>{const v=[...(rt.next||[]),rt.last].find(x=>x&&x.s==TR.back);return v?sumCard({h:v.s,arr:v.l,dst:"Badalona",a:v.a},"Tu tren de vuelta")+retNote(v,rt):""})():""}
   ${TR.back?`<p class="tpok">${TR.leave==null?`Aviso puesto para el tren de las ${TR.back}.`:TR.leave<=nowMin()?`Ya es hora de ir a la estación: el tren sale a las ${TR.back}.`:`Sal hacia la estación a las ${hmm(TR.leave)}${TR.leave-20>nowMin()?`. Te aviso a las ${hmm(TR.leave-20)} y a las ${hmm(TR.leave)}`:`. Te aviso a esa hora`}.`}</p>`:""}
   <div class="tpa"><button class="tpbtn" data-a="back">Volver ahora</button></div>`}
  else if(s.k=="fin"){const _vl=tripLegs(TR.id,"vuelta"),_ln=ST[_vl[_vl.length-1][3]][0];h=TR.cv?`<h3>Llegaste a ${esc(_ln)}</h3><p>Volviste desde ${esc(TR.cv.n)}. ${esc(ST[TR.id][0])} queda pendiente para otro día.</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn alt" data-a="end">Cerrar</button></div>`:`<h3>Llegaste a ${esc(_ln)}</h3><p>¡Buen viaje! ¿Lo marco como visitado?</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn" data-a="vis">Marcar ${esc(ST[TR.id][0])} como visitado</button><button class="tpbtn alt" data-a="end">Cerrar</button></div>`}
@@ -2215,7 +2240,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=41;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=42;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
