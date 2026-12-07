@@ -2138,16 +2138,19 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=38;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.11"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=39;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
 
 // versión fija durante el viaje: pide al service worker que no cambie la app hasta terminar
-function pinMsg(on){try{const k=location.pathname.endsWith("/")?"./index.html":"."+location.pathname.slice(location.pathname.lastIndexOf("/"));
+const VC_NAT=(()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}})();
+// en la app de Android no se fija la versión: la web va dentro de la app y solo cambia si el usuario actualiza
+function pinMsg(on){if(VC_NAT)on=0;try{const k=location.pathname.endsWith("/")?"./index.html":"."+location.pathname.slice(location.pathname.lastIndexOf("/"));
  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{(navigator.serviceWorker.controller||r.active)&&(navigator.serviceWorker.controller||r.active).postMessage({pin:on?1:0,key:k})})}catch(e){}}
 {const _ts=tripStart;tripStart=function(id){_ts.apply(this,arguments);pinMsg(1);setTimeout(()=>precacheRoute(id),1500)}}
 {const _te=tripEnd;tripEnd=function(){_te.apply(this,arguments);pinMsg(0)}}
+if(VC_NAT)pinMsg(0);
 try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
 // ---------- estilo de la app (como las otras apps) ----------
 (function(){const K="vc-thm",DARK={noche:1,natura:1,atardecer:1,contraste:1,morado:1},TC={rodalies:"#e8730c",noche:"#0b0c0f",luminoso:"#f7f7f5",cobalto:"#f6f7fb",calido:"#f6efe3",natura:"#111d17",sepia:"#f3ead8",mar:"#f4f8fb",atardecer:"#1e1424",nordico:"#eef0f2",contraste:"#000000",rosa:"#fcf1f4",morado:"#17122a"};
@@ -2655,7 +2658,7 @@ function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)
     try{
       let key="";
       const i=await playInfo();
-      if(i&&i.updateAvailability===2)key="p"+i.availableVersionCode;
+      if(i&&i.updateAvailability===2&&!(+i.currentVersionCode&&+i.availableVersionCode&&+i.availableVersionCode<=+i.currentVersionCode))key="p"+i.availableVersionCode;
       else{const o=await ourInfo();if(o)key="w"+o.appv}
       if(key){let s="";try{s=localStorage.getItem(K)||""}catch(e){}if(s!==key+"|"+day())show(key)}
       else hide();

@@ -1,8 +1,9 @@
-const CACHE="vc-viajes-v42",MAPA="vc-mapa",PIN="vc-pin";
+const CACHE="vc-viajes-v43",MAPA="vc-mapa",PIN="vc-pin";
 const FILES=["./","./index.html","./maplibre-gl.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./datos.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:"reload"}).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))));self.skipWaiting();});
 // solo borra copias propias (las demás apps viven en el mismo sitio)
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith("vc-")&&k!==CACHE&&k!==MAPA&&k!==PIN)||k==="viajes-v1"||k==="viajes-v2").map(k=>caches.delete(k)))));self.clients.claim();});
+// en la app de Android (localhost) la web solo cambia al actualizar desde Play: al activarse una versión nueva se suelta la copia fija del viaje
+self.addEventListener("activate",e=>{const app=self.location.hostname==="localhost";e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith("vc-")&&k!==CACHE&&k!==MAPA&&(app||k!==PIN))||k==="viajes-v1"||k==="viajes-v2").map(k=>caches.delete(k)))));self.clients.claim();});
 const keyOf=u=>{const p=u.pathname;return p.endsWith("/")?"./index.html":"."+p.slice(p.lastIndexOf("/"))};
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
