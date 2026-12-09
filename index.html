@@ -2269,7 +2269,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=43;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=44;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.14"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
@@ -2629,7 +2629,7 @@ function sceneWalk(out,T){const Gr=[70,76,88],Sk=[250,205,160],Sh=[40,140,230],P
  return Math.max(7,ledMsg(out,m?`A LA ESTACION · ${m} MIN A PIE`:"VAMOS A LA ESTACION",2,1,T,18,[255,176,60]))}
 const WCAP=[];let WSC=null;
 function walkScn(){if(!WSC){const xm=new Date().getMonth()==11;WSC=[sceneWalk];WCAP.push("Camino de la estación");
- if(xm){WSC.push(sceneSleigh,sceneTree);WCAP.push("¡Feliz Navidad!","Bon Nadal")}
+ if(xm){WSC.push(sceneSleigh,sceneTree,sceneTio);WCAP.push("¡Feliz Navidad!","Bon Nadal","¡Caga tió!")}
  WSC.push(sceneCake,sceneMes);WCAP.push("Ruta pastelera","Este mes")}return WSC}
 document.addEventListener("click",e=>{if(!e.target.closest("#led"))return;if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneTrain&&window.VC_AVH){VC_AVH.open();return}if(LED.mode==="idle"&&LED.sc&&SCN[LED.sc.i]===sceneSug&&IDLE.sug){const c=document.querySelector(`.card[data-id="${IDLE.sug.id}"]`);if(c){c.click();document.querySelector(".mapcol").scrollIntoView({behavior:"smooth",block:"start"})}}});
 setTimeout(()=>{try{ledSync()}catch(e){}},1500);
@@ -2664,22 +2664,38 @@ function sceneTree(out,T){sky(out,40);const G1=[30,140,60],G2=[20,100,45],cx=16;
  for(const [x0,w,c] of [[3,6,[220,40,50]],[26,5,[60,120,230]],[31,4,[240,190,40]]]){for(let x=0;x<w;x++)for(let y=0;y<4;y++)ledSet(out,x0+x,30+y,x==Math.floor(w/2)||y==1?[255,240,200]:c)}
  for(let x=0;x<64;x++)ledSet(out,x,34,[230,238,255]);snow(out,T,16,34);
  const c1=Math.floor(T*2)%2?[255,70,60]:[255,214,90],c2=Math.floor(T*2)%2?[255,214,90]:[255,70,60];let xx=40;for(const ch of "BON")ledGlyph(out,ch,xx,8,2,c1),xx+=8;xx=37;for(const ch of "NADAL")ledGlyph(out,ch,xx,22,1,c2),xx+=5;return 7}
-function sceneTio(out,T){sky(out,40);for(let y=31;y<40;y++)for(let x=0;x<64;x++)ledSet(out,x,y,[230,238,255]);
- const hit=Math.floor(T*2.5)%2,jy=hit?1:0,Bk=[120,75,40],Bk2=[90,55,28],Bl=[200,40,50];
- // el tronco con manta roja, cara sonriente y barretina
- for(let x=10;x<34;x++)for(let y=0;y<9;y++)ledSet(out,x,20+y+jy,(x+y)%4?Bk:Bk2);for(let y=0;y<9;y++){ledSet(out,34,20+y+jy,[170,120,70]);ledSet(out,35,21+y+jy,[150,100,60])}
- for(let x=10;x<27;x++)for(let y=0;y<7;y++)ledSet(out,x,19+y+jy+(y>3?3:0),(x+y)%5?Bl:[150,20,30]);
- ledSet(out,31,23+jy,[20,20,20]);ledSet(out,34,23+jy,[20,20,20]);for(let x=31;x<35;x++)ledSet(out,x,26+jy,[60,20,20]);ledSet(out,30,25+jy,[60,20,20]);
- for(let x=29;x<36;x++)ledSet(out,x,19+jy,Bl);for(let x=31;x<36;x++)ledSet(out,x,18+jy,Bl);ledSet(out,36,17+jy,Bl);ledSet(out,37,16+jy,Bl);
- // patas
- for(const lx of [14,28])for(let y=29;y<32;y++)ledSet(out,lx,y+jy,Bk2);
- // el palo que golpea
- const sx=hit?44:47,sy=hit?20:14;for(let i=0;i<9;i++)ledSet(out,sx+Math.round(i*0.6),sy-i,[170,130,80]);
- if(hit){for(const [dx,dy] of [[-3,-3],[0,-5],[3,-3],[4,0]])ledSet(out,40+dx,22+dy,[255,214,90])}
- // regalitos que salen volando
- for(let i=0;i<3;i++){const k=((T*0.8+i*0.33)%1),x=Math.round(20+i*6+k*6),y=Math.round(30-Math.sin(k*3.14)*12);ledSet(out,x,y,[[80,180,255],[255,120,220],[255,214,90]][i]);ledSet(out,x+1,y,[[80,180,255],[255,120,220],[255,214,90]][i])}
- snow(out,T,10,31);let x=1;for(const ch of "CAGA TIO")ledGlyph(out,ch,x,3,2,[255,214,90]),x+=8;return 7}
-{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");}}
+function sceneTio(out,T){/* Caga tió (Javier, 9 dic): tronco pequeño con carita sonriente, barretina roja y patitas, tapado con una manta; dos niños con palos le cantan «Caga tió» y el tió «caga» regalos */
+ sky(out,34);for(let y=34;y<40;y++)for(let x=0;x<64;x++)ledSet(out,x,y,y==34?[240,245,255]:[200,210,230]);
+ const R=(x0,y0,w,h,c)=>{for(let x=0;x<w;x++)for(let y=0;y<h;y++)ledSet(out,x0+x,y0+y,c)};
+ const BEAT=0.8,n=Math.floor(T/BEAT),ph=(T%BEAT)/BEAT,down=ph<0.3,who=n%2,jy=down?1:0;
+ const Bk=[125,78,40],Bk2=[95,58,28],Wd=[225,180,120],Wd2=[190,140,85],Rd=[220,35,45],M=[40,90,170],M2=[245,215,90],Sk=[250,205,165],Dk=[30,20,20],Pk=[255,140,150];
+ // regalos que ya «cagó»: salen de debajo de la manta (por detrás) y se amontonan en la nieve
+ const SL=[[17,31],[21,31],[19,28],[23,28],[15,28],[21,25]],GC=[[80,180,255],[255,120,220],[255,214,90],[120,220,120],[255,150,60],[200,140,255]];
+ const made=Math.min(SL.length,Math.max(0,n));
+ for(let k=0;k<made;k++){let [gx,gy]=SL[k];const age=T-(k+1)*BEAT;if(age<0.45){const u=Math.max(0,age)/0.45;gx=Math.round(26+(gx-26)*u);gy=Math.round(30+(gy-30)*u-Math.sin(u*3.14)*5)}
+  R(gx,gy,3,3,GC[k]);ledSet(out,gx+1,gy,[255,250,235]);ledSet(out,gx+1,gy+1,[255,250,235]);ledSet(out,gx+1,gy+2,[255,250,235]);ledSet(out,gx+1,gy-1,[255,250,235])}
+ // niño de detrás del tió: solo asoma la cabeza y los hombros por encima de la manta (está más lejos, un poco más oscuro)
+ const kb=31,hb=who==1&&down,dim=c=>c.map(v=>Math.round(v*0.8));R(kb-1,16,3,2,dim([60,170,90]));ledSet(out,kb,15,dim([240,240,240]));R(kb-1,18,3,3,dim(Sk));ledSet(out,kb-1,19,Dk);ledSet(out,kb+1,19,Dk);R(kb-2,21,5,2,dim([90,120,200]));
+ if(hb){for(let i=0;i<5;i++)ledSet(out,kb+3+Math.round(i*0.4),20+Math.round(i*0.4),[150,115,70])}else{for(let i=0;i<7;i++)ledSet(out,kb+3+Math.round(i*0.4),20-i,[150,115,70])}
+ // el tió: tronco, manta, patitas, cara y barretina (da un saltito con cada golpe)
+ R(26,24+jy,16,8,Bk);for(let x=26;x<42;x+=3)ledSet(out,x,30+jy,Bk2);
+ for(const lx of [28,31,37,40]){ledSet(out,lx,32,Bk2);ledSet(out,lx,33,Bk2)}
+ R(25,22+jy,15,7,M);for(let x=25;x<40;x++){ledSet(out,x,28+jy,M2);if(x%4==1)for(let y=22;y<28;y++)ledSet(out,x,y+jy,[60,115,200])}R(24,24+jy,1,4,M);
+ R(42,23+jy,5,10,Wd);R(41,24+jy,1,8,Wd);R(47,24+jy,1,8,Wd);for(let y=25;y<31;y++)ledSet(out,44,y+jy,Wd2);
+ ledSet(out,43,26+jy,Dk);ledSet(out,46,26+jy,Dk);ledSet(out,42,28+jy,Pk);ledSet(out,47,28+jy,Pk);ledSet(out,43,29+jy,Dk);ledSet(out,44,30+jy,Dk);ledSet(out,45,30+jy,Dk);ledSet(out,46,29+jy,Dk);
+ R(41,21+jy,7,2,Rd);R(39,20+jy,6,1,Rd);R(37,19+jy,3,1,Rd);ledSet(out,36,20+jy,Rd);
+ // niño de delante, a la izquierda
+ const ka=11,ha=who==0&&down;R(ka-1,18,3,2,[230,60,60]);ledSet(out,ka,17,[240,240,240]);R(ka-1,20,3,3,Sk);ledSet(out,ka,21,Dk);ledSet(out,ka+1,21,Dk);R(ka-1,23,3,6,[240,170,40]);
+ ledSet(out,ka-1,29,[50,60,90]);ledSet(out,ka+1,29,[50,60,90]);for(let y=30;y<34;y++){ledSet(out,ka-1,y,[50,60,90]);ledSet(out,ka+1,y,[50,60,90])}
+ if(ha){for(let i=0;i<11;i++)ledSet(out,ka+2+i,24-Math.round(i*0.1),[170,130,80])}else{for(let i=0;i<8;i++)ledSet(out,ka+2+Math.round(i*0.4),24-i,[170,130,80])}
+ // golpe: chispitas donde da el palo
+ if(down){const [sx,sy]=who==0?[24,23]:[36,22];for(const [dx,dy] of [[-1,-2],[1,-2],[0,-3]])ledSet(out,sx+dx,sy+dy+jy,[255,240,150])}
+ // notas que salen de los niños al cantar
+ for(let i=0;i<4;i++){const u=(T*0.6+i*0.25)%1,bx=i%2?kb+3:ka-3,x=bx+Math.round(Math.sin(u*6+i)*2),y=Math.round(19-u*12)-(i%2?7:0);if(y>8){ledSet(out,x,y,[255,214,90]);ledSet(out,x+1,y-1,[255,214,90]);ledSet(out,x+1,y-2,[255,214,90])}}
+ snow(out,T,8,34);
+ const c=Math.floor(T*2.5)%2?[255,214,90]:[255,110,70];let x=14;for(const ch of "CAGA TIO!")ledGlyph(out,ch,x,2,1,c),x+=4;
+ return BEAT*(SL.length+2)}
+{const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!");}}
 
 }
 </script>
