@@ -139,6 +139,7 @@ ol.steps{list-style:none;margin:0;padding:0;position:relative}
 .back{border-radius:12px;padding:12px 14px;margin:2px 0 12px;background:light-dark(#eef7f0,#11251a)}
 .back.b1{background:light-dark(#fff7e6,#2a210f)}.back.b2{background:light-dark(#fdecec,#2e1414)}
 .back h3{font:700 20px "Plus Jakarta Sans",sans-serif;margin:0 0 4px}.back p{margin:0 0 8px;font-size:15px}
+.bkl{margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:light-dark(#ffffffaa,#ffffff10)}.bkl h4{margin:0 0 4px;font-size:15px}.bkl ul{list-style:none;margin:0 0 4px;padding:0}.bkl li{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:2px 0}.bkl li b{min-width:48px;font-variant-numeric:tabular-nums}.bkl .bl{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;background:light-dark(#dfe7ea,#26343a)}.bkl p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
 .lk{display:flex;flex-wrap:wrap;gap:6px}
 .lk a,.vis{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;font:600 14.5px "Plus Jakarta Sans",sans-serif;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line)}
 .lk a::after{content:" ↗";margin-left:4px}
@@ -1232,11 +1233,11 @@ function panel(){
   <p>${l[0]=="walk"?"Llegas a":"Bájate en"} <b style="color:var(--ink)">${ST[l[3]][0]}</b> · <span class="mins">≈ ${l[4]} min</span></p><p>${l[6]}</p>
   <span class="tag ${incl(l)?"in":"out"}">${l[0]=="walk"?"A pie, gratis":l[5]?"Incluido en el abono":incl(l)?"Incluido en tu T-usual":"Billete aparte"+priceTxt(l)}</span></div></li>`});
  o+=`<li class="step" style="--c:var(--acc)"><div class="ic">${IC.flag}</div><div><h4>Llegas a ${ST[sel][0]}</h4></div></li></ol>
- ${legs[0][1]=="R1"?`<p class="planb"><b>Plan B si falla la R1:</b> metro L2 desde Badalona Pompeu Fabra hasta Clot (para la R2 Nord, el R11 y la L1) o hasta Passeig de Gràcia (para la R2 Sud y los regionales; Plaça de Catalunya está a 5 minutos a pie). Lo cubre tu T-usual.</p>`:""}
- ${(()=>{const b=BACK(sel);return `<div class="back b${b.w}"><h3>${["Vuelta","Ojo con la vuelta","Planifica bien la vuelta"][b.w]}</h3><p>${b.t}</p><div class="lk">${b.l.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>`})()}`;
+ ${legs[0][1]=="R1"?`<p class="planb"><b>Plan B si falla la R1:</b> ${["girona","figueres"].includes(sel)?`para ${ST[sel][0]} el R11 sale de El Clot-Aragó. Ve en metro L2 desde Badalona Pompeu Fabra hasta Clot (lo cubre tu T-usual). Es un trozo hacia Barcelona, pero el R11 no pasa por Badalona. El R11 va con billete aparte.`:`metro L2 desde Badalona Pompeu Fabra hasta Clot (para la R2 Nord, el R11 y la L1) o hasta Passeig de Gràcia (para la R2 Sud y los regionales; Plaça de Catalunya está a 5 minutos a pie). Lo cubre tu T-usual.`}</p>`:""}
+ ${(()=>{const b=BACK(sel);return `<div class="back b${b.w}"><h3>${["Vuelta","Ojo con la vuelta","Planifica bien la vuelta"][b.w]}</h3><p>${b.t}</p><div id="bkl"></div><div class="lk">${b.l.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>`})()}`;
  let o2=`<div class="ihr"><h2 class="ih">Qué hacer en ${ST[sel][0]}</h2><a class="gm big" href="${townMap(sel)}" target="_blank" rel="noopener">Abrir en Google Maps</a></div><div class="infog"><div class="arrive"><p><span class="k">Qué ver:</span> ${d[3]}</p><p><span class="k">Dato curioso:</span> ${d[4]}</p>${WALK[sel]?`<p><span class="k">Paseo a pie:</span> ${WALK[sel]}</p>`:""}${TASTE[sel]?`<p><span class="k">Para probar:</span> ${TASTE[sel]}</p>`:""}${FEST[sel]?`<p><span class="k">Mercados y fiestas:</span> ${FEST[sel]}</p>`:""}${CMB[sel]?`<p><span class="k">Combínalo con:</span> ${CMB[sel]}</p>`:""}</div>${PAST[sel]?`<div class="pas"><h3>Pastelerías para visitar</h3><ul>${PAST[sel].map(([n,d])=>`<li><b>${n}</b><span>${d}</span>${shopMap(n,sel)}</li>`).join("")}</ul><small>Mira el horario antes de ir: muchas cierran por la tarde o algún día de la semana.</small></div>`:""}${SLEEP[sel]?`<div class="sleep"><h3>${PLAN[sel]=="noche"?"Dónde dormir":"Si quieres quedarte a dormir"}</h3><p>${SLEEP[sel].t}</p><ul>${SLEEP[sel].l.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>${SLEEP[sel].l.some(x=>x[1].includes("xanascat"))?"<small>Para los albergues Xanascat necesitas el carnet de alberguista, que se saca online.</small>":""}<small>También puedes comparar precios en Booking o Airbnb.</small></div>`:""}${glosOf(sel).length?`<div class="g2"><span class="k">En el glosario pastelero:</span>${glosOf(sel).map(([g,i])=>`<button data-gl="${i}">${artSvg(g[5])}<span>${g[0]} →</span></button>`).join("")}</div>`:""}</div>
  <div class="acts"><button class="vis${VIS.has(sel)?" on":""}" id="vb" aria-pressed="${VIS.has(sel)}">${VIS.has(sel)?"✓ Visitado":"Marcar como visitado"} <span class="vc">· llevas ${VIS.size} de ${D.length}</span></button><div class="nav"><button id="pv">← Anterior</button><button id="nx">Siguiente →</button></div></div>`;
- document.getElementById("p").innerHTML=o;document.getElementById("p2").innerHTML=o2;
+ document.getElementById("p").innerHTML=o;document.getElementById("p2").innerHTML=o2;fillBack(sel);
  document.getElementById("sum").innerHTML=`<span>≈ ${hm(mins)}</span><span>${ch?`${ch} transbordo${ch>1?"s":""}`:"Directo"}</span><span style="color:${extra?"var(--x)":"var(--okt)"}">${extra?"+ billete aparte":"Solo abono"}</span><span style="color:${PL[PLAN[sel]||"dia"][1]}">${PL[PLAN[sel]||"dia"][0]}</span>`;
  const list=LIST(),j=Math.max(0,list.findIndex(x=>x[0]==sel));if(!list.length)list.push(d);
  document.getElementById("vb").onclick=()=>{VIS.has(sel)?VIS.delete(sel):VIS.add(sel);save();panel();chips()};
@@ -1603,6 +1604,34 @@ function retNote(v,rt){if(!v||!v.live)return "";const lst=(rt.next||[]);
  if(v.x){const alt=lst.find(o=>o!==v&&!o.x&&toMin(o.s)>toMin(v.s));return `<p class="tpm2 lt">Este tren está suprimido.${alt?` El siguiente es el de las <b>${alt.s}</b>${alt.r>=3?` (va ${alt.r} min tarde)`:""}, llega a las ${hmm(effArr(alt))}.`:""}</p>`}
  if(v.r>=10){const alt=lst.find(o=>o!==v&&!o.x&&toMin(o.s)>toMin(v.s)&&effArr(o)<effArr(v));return `<p class="tpm2 lt">Este tren va ${v.r} min tarde: llegaría hacia las ${hmm(effArr(v))}.${alt?` El de las <b>${alt.s}</b> llega antes, a las ${hmm(effArr(alt))}.`:""}</p>`}
  return v.r>=1?`<p class="tpm2">Va ${v.r} min tarde.</p>`:`<p class="tpm2">Va puntual.</p>`}
+
+// trenes de vuelta en la ficha de un destino (1.0.13): próximos trenes desde el destino y el último del día
+async function backLive(id){
+ const legs=tripLegs(id,"vuelta");const k=legs.findIndex(liveTT);if(k<0)return null;
+ let m=k;while(m+1<legs.length&&liveTT(legs[m+1])&&legs[m+1][2]==legs[m][3])m++;
+ const from=legs[k][2],end=legs[m][3];if(!RK[from]||!RK[end])return null;
+ // algunos pares (p. ej. Girona→Badalona) no los resuelve el servicio de Rodalies: se prueba también hasta El Clot, que sí, y el viaje pasa por Badalona
+ const cand=end=="badalona"?["badalona","clot"]:[end];
+ const nm=nowMin(),h=new Date().getHours(),d0=today(),dm=new Date(Date.now()+864e5),d1=dm.getFullYear()+"-"+String(dm.getMonth()+1).padStart(2,"0")+"-"+String(dm.getDate()).padStart(2,"0");
+ const pull=async(to,f,hh)=>{const j=await live("tt",{o:RK[from],d:RK[to],f,h:hh},6e5);return j&&j.viajes&&j.viajes.length?j.viajes:null};
+ for(const to of cand){
+  const [a,b]=await Promise.all([pull(to,d0,h),pull(to,d0,Math.max(h,19))]);
+  const all=[...(a||[]),...(b||[])];
+  if(all.length){const seen=new Set(),v=all.filter(x=>!seen.has(x.s)&&seen.add(x.s)).sort((x,y)=>toMin(x.s)-toMin(y.s));
+   const next=v.filter(x=>toMin(x.s)>=nm).slice(0,5);
+   if(next.length)return{from,to,next,last:v[v.length-1],day:"hoy"};
+   return{from,to,next:[],last:v[v.length-1],day:"hoy",none:1}}
+  const t=await pull(to,d1,5);
+  if(t)return{from,to,next:t.slice(0,5),last:t[t.length-1],day:"mañana",none:1}}
+ return null}
+const lnTxt=v=>[...new Set((v.c||[]).map(x=>x.l).filter(Boolean))].join(" + ");
+function backLiveHtml(r,id){if(!r)return "";
+ const via=r.to=="clot"&&legsOf(id).some(l=>l[3]=="badalona"||l[2]=="badalona")?" (el tren pasa por Badalona antes)":"";
+ const rows=r.next.map(v=>`<li><b>${v.s}</b><span>${lnTxt(v)?`<span class="bl">${esc(lnTxt(v))}</span> `:""}llega a ${esc(ST[r.to][0])} a las ${v.l}</span></li>`).join("");
+ const head=r.none&&r.day=="hoy"?`Hoy ya no quedan trenes`:r.day=="mañana"?`Trenes de mañana desde ${esc(ST[id][0])}`:`Próximos trenes desde ${esc(ST[id][0])}`;
+ return `<div class="bkl"><h4>${head}</h4>${rows?`<ul>${rows}</ul>`:""}<p>El último del día sale a las <b>${r.last.s}</b>${via}. Horario previsto: confírmalo antes de salir.</p></div>`}
+async function fillBack(id){const el=document.getElementById("bkl");if(!el)return;let r=null;try{r=await backLive(id)}catch(e){}
+ const el2=document.getElementById("bkl");if(!el2||sel!=id)return;el2.innerHTML=backLiveHtml(r,id)}
 
 // ---------- avisos de Rodalies ----------
 let AV=null;
@@ -2240,7 +2269,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=42;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=43;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.12"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
