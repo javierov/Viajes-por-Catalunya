@@ -2064,7 +2064,7 @@ function freeCheck(l){const f=TR.free;if(!f||!ME||ME.spd<6||ME.acc>300||hav(ME.l
  else if(dp<=-400)goHomeFrom(l,f,true)}
 // trenes que salen de la estación donde se bajó, hacia Badalona y hacia el destino
 function freeRows(tr,fallback){if(tr==null)return '<p class="tpm2">Sin horarios en vivo ahora. Mira la app de Renfe Cercanías.</p>';if(!tr.length)return '<p class="tpm2">No encuentro trenes en las próximas horas.</p>';
- return `<ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)}${t.dst?" → "+esc(t.dst):""}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.arr}</small></li>`).join("")}</ul>${fallback?'<p class="tpm2">Horario previsto, sin datos en vivo.</p>':""}`}
+ return `<ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)}${t.dst?" → "+esc(t.dst):""}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.r?"≈ "+hmm(toMin(t.arr)+t.r):t.arr}</small></li>`).join("")}</ul>${fallback?'<p class="tpm2">Horario previsto, sin datos en vivo.</p>':""}`}
 async function freeFill(l){const f=TR&&TR.free;if(!f)return;const nm=nowMin();
  const j=await live("dep",{s:f.id},45e3);
  const pick=async did=>{if(j&&j.trenes){const v=j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==f.id),id=t.p.findIndex(s=>s[0]==did);if(io<0||id<=io)return null;let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
@@ -2109,7 +2109,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TR){wakeO
 let LIVEC={},renderT=0;
 const lineB=l=>{const ln=LN[l[1]],c=ln.c;return `<span class="badge${c=="#f2b300"?" dk":c=="var(--reg)"?" rg":""}" style="--c:${c}">${ln.n}</span>`};
 const durTxt=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`;
-const sumCard=(t,lbl)=>{if(!t)return "";let d=toMin(t.arr)-toMin(t.h);if(d<0)d+=1440;return `<div class="tsum"><span class="tsl">${lbl||"Próximo tren"}</span><b class="tsd">${durTxt(d)}</b><span class="tst">Salida <b>${t.h}</b> → Llegada <b>${t.arr}</b></span>${t.dst?`<span class="tsx">Destino ${esc(t.dst)}${t.a?` · andén ${esc(t.a)}`:""}</span>`:""}</div>`};
+const sumCard=(t,lbl)=>{if(!t)return "";const r=t.r>0?t.r:0;let d=toMin(t.arr)-toMin(t.h);if(d<0)d+=1440;
+ let w=toMin(t.h)+r-nowMin();if(w<-720)w+=1440;const big=w<=0?"Sale ya":`Sale en ${durTxt(w)}`;
+ return `<div class="tsum"><span class="tsl">${lbl||"Próximo tren"}</span><b class="tsd">${big}</b><span class="tst">Salida ${r?`<s>${t.h}</s> <b>${hmm(toMin(t.h)+r)}</b>`:`<b>${t.h}</b>`} → Llegada <b>${r?hmm(toMin(t.arr)+r):t.arr}</b></span><span class="tsx">${durTxt(d)} de viaje${r?` · va ${r} min tarde`:""}</span>${t.dst?`<span class="tsx">Destino ${esc(t.dst)}${t.a?` · andén ${esc(t.a)}`:""}</span>`:""}</div>`};
 // «Mientras no mirabas»: avisos dados con la app en segundo plano (o que no se pudieron dar) se resumen al volver
 function missLog(t,b,force){if(!TR)return;if(!force&&!document.hidden)return;TR.miss=(TR.miss||[]).concat([{h:hmm(nowMin()),t,b}]).slice(-6);save2()}
 function nowLine(){if(!TR)return "";const w=TR.watch;if(w){let left=toMin(w.h)-nowMin();if(left<-720)left+=1440;
@@ -2180,7 +2182,7 @@ async function trainsFrom(o,l){const d=RK[l[3]];const j=await live("dep",{s:o},4
   return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 function chgStation(l){const st=legStops(l);if(!st||!ME)return null;let best=null,bd=1e9;st.slice(0,-1).forEach(o=>{const dd=hav(ME.ll,o.ll);if(dd<bd){bd=dd;best=o}});return bd<800?best:null}
 const trainsHtml=(tr,l)=>tr==null?(liveTT(l)?(RP?'<p class="tpm2">Cargando próximos trenes…</p>':""):""):!tr.length?'<p class="tpm2">No encuentro trenes en las próximas horas. Mira la app de Renfe Cercanías.</p>':
- sumCard(tr.find(t=>!t.x))+whereHtml(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
+ sumCard(tr.find(t=>!t.x))+whereHtml(tr.find(t=>!t.x))+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.r?"≈ "+hmm(toMin(t.arr)+t.r):t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
 // lista de paradas: en el tren, las que faltan (la próxima resaltada); antes de subir, todas
 let SHOWST=false;
 function stopsHtml(l,ride){if(l[0]!="train")return "";const st=legStops(l);if(!st||st.length<3)return "";
