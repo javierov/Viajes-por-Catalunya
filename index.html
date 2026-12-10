@@ -1878,10 +1878,11 @@ function lmRoute(){
  LM.getSource("route").setData({type:"FeatureCollection",features:F});LM.getSource("ends").setData({type:"FeatureCollection",features:E})}
 function lmMe(){if(!LM||!LMREADY||!ME)return;LM.getSource("me").setData({type:"Feature",geometry:{type:"Point",coordinates:[ME.ll[1],ME.ll[0]]}});
  LM.getSource("acc").setData(circleGeo(ME.ll,Math.min(ME.acc,500)));lmWalk();if(FOLLOW&&VIEW=="gps"&&TR)followView()}
-function followView(){const pts=[ME.ll];try{if(WR&&wrWant()&&wrWant().k==WR.k)WR.geo.forEach(p=>pts.push([p[1],p[0]]));if(TR.on===TR.li){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);if(ns)ns.st.slice(ns.i,ns.i+3).forEach(o=>pts.push(o.ll))}}catch(e){}
- if(pts.length<2){LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:Math.min(LM.getZoom(),14),duration:600});return}
+function followView(){const pts=[ME.ll];try{if(WR&&wrWant()&&wrWant().k==WR.k)WR.geo.forEach(p=>pts.push([p[1],p[0]]));if(TR.on===TR.li){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);if(ns)ns.st.slice(ns.i,ns.i+3).forEach(o=>pts.push(o.ll))}
+ if(TR.ph=="dest"){const s0=tripLegs(TR.id,"vuelta")[0][2],g=kLL(s0);if(g&&hav(ME.ll,g)<3000)pts.push(g)}}catch(e){}
+ if(pts.length<2){const z=LM.getZoom();LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:z<13?15:Math.min(z,15),duration:600});return}
  let a=[180,90],b=[-180,-90];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0])];b=[Math.max(b[0],p[1]),Math.max(b[1],p[0])]});
- LM.fitBounds([a,b],{padding:{top:50,bottom:50,left:40,right:40},maxZoom:14.5,duration:600})}
+ LM.fitBounds([a,b],{padding:{top:50,bottom:50,left:40,right:40},maxZoom:TR.ph=="dest"?16:14.5,duration:600})}
 function lmFit(){
  if(!LM)return;const id=TR?TR.id:sel;
  if(TR&&ME){FOLLOW=true;LM.jumpTo({center:[ME.ll[1],ME.ll[0]],zoom:13.5});followView();return}
