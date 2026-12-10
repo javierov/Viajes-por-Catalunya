@@ -1770,6 +1770,7 @@ async function wrFetch(w){WRF=Date.now();const from=ME.ll.slice(),r4=x=>(+x).toF
 function lmWalk(){if(!LM||!LMREADY||!LM.getSource("walk"))return;const ok=WR&&wrWant()&&wrWant().k==WR.k;
  LM.getSource("walk").setData(ok?{type:"Feature",geometry:{type:"LineString",coordinates:[[ME.ll[1],ME.ll[0]],...WR.geo]}}:{type:"FeatureCollection",features:[]})}
 function walkTxt(d){const w=wrGet();return w?`${w.min} min a pie (${mtxt(w.d)} por calle)`:d<4000?`≈ ${walkMin(d)} min a pie`:""}
+const pDesp=n=>n<=1?"es la siguiente":`${n} paradas después`;
 function chipMe(){
  try{oNear()}catch(e){}
  const c=document.getElementById("mechip");if(!c)return;
@@ -2036,7 +2037,7 @@ function tripTick(){
  if(turnBackCheck(l))return;
  if(TR.on===TR.li&&l[0]=="train")stopCheck(l);
  if(TR.on===TR.li&&l[0]=="train"){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
-   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${ns.st.length-1-ns.i} paradas después`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`)}lmNext()}}}
+   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=l[0]=="train"?Math.max(1800,(ME.spd||12)*150):l[0]=="walk"?150:700;
   if(pi.rem<=near&&!TR.al[k]){TR.al[k]=1;save2();nfy(`Prepárate: te bajas en ${ST[l[3]][0]}`,l[0]=="train"?"Es la próxima parada o la siguiente.":"Ya casi llegas.",k)}}
  tripRender()}
