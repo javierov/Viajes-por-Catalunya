@@ -1690,7 +1690,7 @@ function cardAv(){if(!AV)return;document.querySelectorAll(".card[data-id]").forE
 let ME=null,WID=null,GERR=null,prevPos=null;
 // GPS en segundo plano (desde la 1.0.11): en la app de Android, durante un viaje, sigue con la pantalla bloqueada y deja un aviso fijo
 let BGW=null;
-let BGFIX=0,BGTRY=0,BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.",BGMS=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
+let BGHID="",BGFIX=0,BGTRY=0,BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.",BGMS=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
 function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)return true;BGW="…";
  Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:BGLAST,requestPermissions:true,stale:false,distanceFilter:15},(l,e)=>{
   if(e){bgSt("error "+(e.code||e.message||e));if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
@@ -1712,6 +1712,9 @@ function bgText(){if(!TR)return "";if(TR.ph=="dest")return `Estás en ${ST[TR.id
  if(s.k=="board"||s.k=="go")return l&&l[0]=="train"?`Tren a ${ST[l[3]][0]} desde ${ST[l[2]][0]}.`:"Te avisaré antes de bajar. Toca para volver al viaje.";
  return ""}
 function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("BackgroundGeolocation");if(!B)return;let t="";try{t=bgText()}catch(e){}
+ /* 1.0.15: en segundo plano NO se recrea el vigilante (Android no deja volver a arrancar el servicio desde atrás y se perdían el aviso fijo y el GPS);
+    la parada se anuncia con un aviso propio que se reemplaza a sí mismo (mismo id) */
+ if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:"Viaje en curso",body:t,group:"viaje"}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t)}catch(e){}}return}
  if(!t||t===BGLAST||Date.now()-BGMS<25000)return;
  BGMS=Date.now();BGLAST=t;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
 function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
