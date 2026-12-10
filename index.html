@@ -2096,7 +2096,7 @@ async function backCheck(){
  if(nm>=leave-20&&nm<leave&&!TR.al[a1]){TR.al[a1]=1;nfy(`En ${leave-nm} min ve a la estación`,`Tu tren de las ${target} sale de ${ST[st0][0]}. Estás a ${mtxt(dist0)}.`,a1)}
  if(nm>=leave&&nm<dep&&!TR.al[a2]){TR.al[a2]=1;nfy("Es hora de ir a la estación",`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`,a2)}
  if(last&&!TR.back&&nm>=toMin(last)-wm-60&&nm<toMin(last)-wm-20&&!TR.al[a3]){TR.al[a3]=1;nfy("Queda 1 hora para el último tren",`El último sale a las ${last} de ${ST[st0][0]}.`,a3)}
- save2();tripRender()}
+ save2();tripRender(true)}
 setInterval(()=>{if(TR){backCheck();stopTick();bgNote();if(!document.hidden)tripRender()}},20000);
 
 // ---------- avisos ----------
@@ -2240,7 +2240,7 @@ async function tripRender(force){
   <p class="tpk">¿A qué hora quieres volver? Te aviso cuando sea hora de ir a la estación.</p>
   <div class="tpo">${opts.map(o=>`<button data-bk="${o.s}" aria-pressed="${TR.back==o.s}">${o.s}${retTag(o)}</button>`).join("")}<label>Otra: <input type="time" id="tpbt" value="${TR.back||""}"></label></div>
   ${TR.back&&rt?(()=>{const v=[...(rt.next||[]),rt.last].find(x=>x&&x.s==TR.back);return v?sumCard({h:v.s,arr:v.l,dst:ONM(),a:v.a},"Tu tren de vuelta")+retNote(v,rt):""})():""}
-  ${TR.back?`<p class="tpok">${TR.leave==null?`Aviso puesto para el tren de las ${TR.back}.`:TR.leave<=nowMin()?`Ya es hora de ir a la estación: el tren sale a las ${TR.back}.`:`Sal hacia la estación a las ${hmm(TR.leave)}${TR.leave-20>nowMin()?`. Te aviso a las ${hmm(TR.leave-20)} y a las ${hmm(TR.leave)}`:`. Te aviso a esa hora`}.`}</p>`:""}
+  ${TR.back?`<p class="tpok">${toMin(TR.back)<nowMin()?`Las ${TR.back} ya pasaron hoy. Elige otra hora.`:TR.leave==null?`Aviso puesto para el tren de las ${TR.back}.`:TR.leave<=nowMin()?`Ya es hora de ir a la estación: el tren sale a las ${TR.back}.`:`Sal hacia la estación a las ${hmm(TR.leave)}${TR.leave-20>nowMin()?`. Te aviso a las ${hmm(TR.leave-20)} y a las ${hmm(TR.leave)}`:`. Te aviso a esa hora`}.`}</p>`:""}
   <div class="tpa"><button class="tpbtn" data-a="back">Volver ahora</button></div>`}
  else if(s.k=="fin"){const _vl=tripLegs(TR.id,"vuelta"),_ln=ST[_vl[_vl.length-1][3]][0];h=TR.cv?`<h3>Llegaste a ${esc(_ln)}</h3><p>Volviste desde ${esc(TR.cv.n)}. ${esc(ST[TR.id][0])} queda pendiente para otro día.</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn alt" data-a="end">Cerrar</button></div>`:`<h3>Llegaste a ${esc(_ln)}</h3><p>¡Buen viaje! ¿Lo marco como visitado?</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn" data-a="vis">Marcar ${esc(ST[TR.id][0])} como visitado</button><button class="tpbtn alt" data-a="end">Cerrar</button></div>`}
  if(l&&(s.k=="go"||s.k=="board"))h+=avHtml(avOf([l]),1);
@@ -2258,7 +2258,7 @@ async function tripRender(force){
  if(s.k=="dest"&&!TR.rtAsk){TR.rtAsk=1;backCheck().then(()=>{TR.rtAsk=0})}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#trip [data-bk]");if(!b||!TR)return;const a=b.dataset.a;
- if(b.dataset.bk){TR.back=TR.back==b.dataset.bk?null:b.dataset.bk;save2();backCheck();tripRender(true);return}
+ if(b.dataset.bk){TR.back=TR.back==b.dataset.bk?null:b.dataset.bk;TR.leave=null;save2();backCheck();tripRender(true);return}
  const legs=tripLegs(TR.id,TR.ph);
  if(a=="on"){TR.on=TR.li;TR.seen=TR.li}
  else if(a=="off"){TR.chg=null;advance()}
@@ -2278,7 +2278,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#
  else if(a=="stops"){SHOWST=!SHOWST;tripRender(true);return}
  else if(a=="sim"){simGo();return}
  save2();tripTick();tripRender(true)});
-document.addEventListener("change",e=>{if(!TR)return;if(e.target.id=="tpbt"){e.target.blur();TR.back=e.target.value||null;save2();backCheck();tripRender(true)}if(e.target.id=="tpvs"){e.target.blur();lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Badalona",1)}if(e.target.id=="tpvz"){TR.voz=e.target.checked;save2();if(TR.voz)say("Voz activada");else try{speechSynthesis.cancel()}catch(x){}}if(e.target.id=="tpwl"){TR.wl=e.target.checked;save2();TR.wl?wakeOn():wakeOff()}});
+document.addEventListener("change",e=>{if(!TR)return;if(e.target.id=="tpbt"){e.target.blur();TR.back=e.target.value||null;TR.leave=null;save2();backCheck();tripRender(true)}if(e.target.id=="tpvs"){e.target.blur();lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Badalona",1)}if(e.target.id=="tpvz"){TR.voz=e.target.checked;save2();if(TR.voz)say("Voz activada");else try{speechSynthesis.cancel()}catch(x){}}if(e.target.id=="tpwl"){TR.wl=e.target.checked;save2();TR.wl?wakeOn():wakeOff()}});
 
 function vueltaSteps(){const ol=document.querySelector("#p ol.steps");if(!ol)return;const legs=tripLegs(sel,"vuelta"),FI=fareInfo(legs);
  let o=legs.map((l,k)=>{const ln=LN[l[1]],c=ln.c;return `<li class="step${c=="var(--reg)"?" rg":""}" style="--c:${c}"><div class="ic">${IC[l[0]]}</div><div><h4>${l[0]=="walk"?`Camina desde ${ST[l[2]][0]}`:`${verb[l[0]]} <span class="badge${c=="#f2b300"?" dk":c=="var(--reg)"?" rg":""}">${ln.n}</span> en ${ST[l[2]][0]}`}</h4>
