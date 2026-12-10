@@ -1705,13 +1705,35 @@ function paintMe(){
  lmMe();
  chipMe()}
 function nearestSt(ll){let b=null,bd=1e12;for(const i in RS){const d=hav(ll,[RS[i][1],RS[i][2]]);if(d<bd){bd=d;b=i}}return [b,bd]}
+// ---- ruta a pie real hasta la estación (desde la 1.0.15) ----
+// Servicio de rutas a pie de FOSSGIS (routing.openstreetmap.de, datos de OpenStreetMap). Solo se pide con menos de 4 km,
+// como mucho una vez cada 15 s y de nuevo solo si te mueves más de 40 m. Si falla, se usa la distancia en línea recta.
+const WR_URL="https://routing.openstreetmap.de/routed-foot/route/v1/foot/";
+let WR=null,WRP=null,WRF=0;
+function wrWant(){if(!ME)return null;
+ if(TR){const s=stage();return s&&s.k=="go"&&s.dF!=null&&s.dF<4000?{k:"t:"+s.l[2],ll:kLL(s.l[2])}:null}
+ const [i,d]=nearestSt(ME.ll);return d>=250&&d<4000?{k:"s:"+i,ll:[RS[i][1],RS[i][2]]}:null}
+function wrGet(){const w=wrWant();
+ if(!w){if(WR){WR=null;lmWalk()}return null}
+ const ok=WR&&WR.k==w.k&&hav(WR.from,ME.ll)<300;
+ if(!(WR&&WR.k==w.k&&hav(WR.from,ME.ll)<40)&&!WRP&&navigator.onLine&&Date.now()-WRF>15e3)wrFetch(w);
+ return ok?WR:null}
+async function wrFetch(w){WRF=Date.now();const from=ME.ll.slice(),r4=x=>(+x).toFixed(5);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+ WRP=fetch(`${WR_URL}${r4(from[1])},${r4(from[0])};${r4(w.ll[1])},${r4(w.ll[0])}?overview=full&geometries=geojson`,{signal:ac.signal})
+  .then(r=>r.ok?r.json():null).then(j=>{const rt=j&&j.code=="Ok"&&j.routes&&j.routes[0];if(!rt)return;
+   WR={k:w.k,from,d:rt.distance,min:Math.max(1,Math.round(rt.duration/60)),geo:rt.geometry.coordinates};
+   lmWalk();chipMe();if(TR)tripRender(true)}).catch(()=>{}).finally(()=>{clearTimeout(to);WRP=null})}
+function lmWalk(){if(!LM||!LMREADY||!LM.getSource("walk"))return;const ok=WR&&wrWant()&&wrWant().k==WR.k;
+ LM.getSource("walk").setData(ok?{type:"Feature",geometry:{type:"LineString",coordinates:[[ME.ll[1],ME.ll[0]],...WR.geo]}}:{type:"FeatureCollection",features:[]})}
+function walkTxt(d){const w=wrGet();return w?`${w.min} min a pie (${mtxt(w.d)} por calle)`:d<4000?`≈ ${walkMin(d)} min a pie`:""}
 function chipMe(){
  const c=document.getElementById("mechip");if(!c)return;
  if(TR){c.hidden=true;return}
  if(GERR){c.hidden=false;c.innerHTML=`<span>${esc(GERR)}</span>`;return}
  if(!ME){c.hidden=true;return}
  const [i,d]=nearestSt(ME.ll);c.hidden=false;
- c.innerHTML=d<250?`<span>Estás en la estación de <b>${esc(RS[i][0])}</b></span>`:`<span>Estación más cercana: <b>${esc(RS[i][0])}</b> · ${mtxt(d)}${d<4000?` · ${walkMin(d)} min a pie`:""}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${RS[i][1]},${RS[i][2]}&travelmode=walking" target="_blank" rel="noopener">Ir a pie ↗</a>`}
+ c.innerHTML=d<250?`<span>Estás en la estación de <b>${esc(RS[i][0])}</b></span>`:`<span>Estación más cercana: <b>${esc(RS[i][0])}</b> · ${(()=>{const t=walkTxt(d);return WR&&t.indexOf("por calle")>0?t:mtxt(d)+(t?" · "+t:"")})()}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${RS[i][1]},${RS[i][2]}&travelmode=walking" target="_blank" rel="noopener">Ir a pie ↗</a>`}
 
 // ---------- mapa de calles (MapLibre + OpenFreeMap) ----------
 let VIEW="dib",LM=null,LMREADY=false,FOLLOW=true,MLP=null,THEME=null;
@@ -1755,6 +1777,7 @@ function addLayers(){
  m.addSource("nx",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  m.addSource("acc",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  m.addSource("trn",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+ m.addSource("walk",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
  m.addLayer({id:"route-halo",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":dk?"#0b1226":"#ffffff","line-width":["interpolate",["linear"],["zoom"],9,8,14,14],"line-opacity":.95}});
  m.addLayer({id:"route-solid",type:"line",source:"route",filter:["!=",["get","dash"],1],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],9,5,14,9]}});
  m.addLayer({id:"route-dash",type:"line",source:"route",filter:["==",["get","dash"],1],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":5,"line-dasharray":[1.2,1.6]}});
@@ -1768,10 +1791,11 @@ function addLayers(){
  m.addLayer({id:"nx-name",type:"symbol",source:"nx",layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":14,"text-variable-anchor":["bottom","top","right","left"],"text-radial-offset":1.3,"text-allow-overlap":true},paint:{"text-color":dk?"#fde68a":"#92400e","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
  m.addLayer({id:"trn",type:"circle",source:"trn",paint:{"circle-radius":9,"circle-color":"#e8730c","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
  m.addLayer({id:"trn-name",type:"symbol",source:"trn",layout:{"text-field":["get","n"],"text-font":["Noto Sans Bold"],"text-size":13,"text-variable-anchor":["top","bottom","right","left"],"text-radial-offset":1.2},paint:{"text-color":dk?"#fdba74":"#9a3412","text-halo-color":dk?"#1b2647":"#ffffff","text-halo-width":2}});
+ m.addLayer({id:"walk",type:"line",source:"walk",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#2563eb","line-width":5,"line-dasharray":[0.1,1.8]}});
  m.addLayer({id:"acc",type:"fill",source:"acc",paint:{"fill-color":"#3b82f6","fill-opacity":.14}});
  m.addLayer({id:"me-halo",type:"circle",source:"me",paint:{"circle-radius":16,"circle-color":"#3b82f6","circle-opacity":.22}});
  m.addLayer({id:"me-dot",type:"circle",source:"me",paint:{"circle-radius":8,"circle-color":"#2563eb","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
- lmRoute();paintMe();lmNext();lmTrain()}
+ lmRoute();paintMe();lmNext();lmTrain();lmWalk()}
 function lmNext(){if(!LM||!LMREADY)return;let F=[];if(TR&&TR.on===TR.li&&TR.ph!="dest"&&TR.ph!="fin"){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);
  if(ns){const o=ns.st[ns.at>0?Math.min(ns.i+1,ns.st.length-1):ns.i];F=[{type:"Feature",properties:{n:"Próxima: "+o.n},geometry:{type:"Point",coordinates:[o.ll[1],o.ll[0]]}}];NXID=o.id;NXN=o.n}}
  if(!F.length){NXID=null;NXN=null}
@@ -1784,7 +1808,7 @@ async function lmInit(){
  LM=new maplibregl.Map({container:el,style:await mlStyle(),center:[2.2488,41.4456],zoom:13,attributionControl:false,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,
   locale:{"CooperativeGesturesHandler.WindowsHelpText":"Usa Ctrl + rueda para el zoom","CooperativeGesturesHandler.MacHelpText":"Usa ⌘ + rueda para el zoom","CooperativeGesturesHandler.MobileHelpText":"Usa dos dedos para mover el mapa"}});
  LM.touchZoomRotate.disableRotation();
- LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'}),"bottom-right");
+ LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Rutas a pie: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Mejorar el mapa</a>'}),"bottom-right");
  LM.on("load",()=>{LMREADY=true;addLayers();lmFit();const at=el.querySelector(".maplibregl-ctrl-attrib");at&&at.classList.remove("maplibregl-compact-show")});
  LM.on("error",e=>{if(!navigator.onLine)document.getElementById("lmoff").hidden=false;else console.warn("mapa",e&&e.error&&e.error.message)});
  LM.on("dragstart",()=>{FOLLOW=false});
@@ -1808,8 +1832,8 @@ function lmRoute(){
  LM.getSource("stops").setData({type:"FeatureCollection",features:S});
  LM.getSource("route").setData({type:"FeatureCollection",features:F});LM.getSource("ends").setData({type:"FeatureCollection",features:E})}
 function lmMe(){if(!LM||!LMREADY||!ME)return;LM.getSource("me").setData({type:"Feature",geometry:{type:"Point",coordinates:[ME.ll[1],ME.ll[0]]}});
- LM.getSource("acc").setData(circleGeo(ME.ll,Math.min(ME.acc,500)));if(FOLLOW&&VIEW=="gps"&&TR)followView()}
-function followView(){const pts=[ME.ll];try{if(TR.on===TR.li){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);if(ns)ns.st.slice(ns.i,ns.i+3).forEach(o=>pts.push(o.ll))}}catch(e){}
+ LM.getSource("acc").setData(circleGeo(ME.ll,Math.min(ME.acc,500)));lmWalk();if(FOLLOW&&VIEW=="gps"&&TR)followView()}
+function followView(){const pts=[ME.ll];try{if(WR&&wrWant()&&wrWant().k==WR.k)WR.geo.forEach(p=>pts.push([p[1],p[0]]));if(TR.on===TR.li){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);if(ns)ns.st.slice(ns.i,ns.i+3).forEach(o=>pts.push(o.ll))}}catch(e){}
  if(pts.length<2){LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:Math.min(LM.getZoom(),14),duration:600});return}
  let a=[180,90],b=[-180,-90];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0])];b=[Math.max(b[0],p[1]),Math.max(b[1],p[0])]});
  LM.fitBounds([a,b],{padding:{top:50,bottom:50,left:40,right:40},maxZoom:14.5,duration:600})}
@@ -1888,9 +1912,7 @@ function priceOf(l){return PRICE[l[1]+"|"+l[2]+"|"+l[3]]||PRICE[l[1]+"|"+l[3]+"|
 function priceTxt(l){const p=priceOf(l);return p?" · "+p:""}
 const PRICE_NOTE='<p class="pnote">Precios aproximados de un billete de ida por persona (noviembre de 2026). Compruébalos al comprar.</p>';
 function priceNote(){const ol=document.querySelector("#p ol.steps");if(!ol||document.querySelector("#p .pnote"))return;if([...ol.querySelectorAll(".tag.out")].some(t=>/€/.test(t.textContent)))ol.insertAdjacentHTML("afterend",PRICE_NOTE)}
-// ---- Encuesta común («opinion/» del cuestionario): botón «¿Qué tal tu viaje?» ----
-const OP_APP="Viajes por Catalunya";
-const OP_URL="https://viajes-disenados-a-mano.pages.dev/opinion/?a="+encodeURIComponent(OP_APP)+"&s="+encodeURIComponent("mapa,donde,trayectos,Modo viaje,Próxima parada,Horarios en vivo,Avisos de Rodalies,Ruta pastelera");
+// ---- Encuesta propia: botón «¿Qué tal tu viaje?» ----
 // desde la 1.0.11: encuesta propia de Viajes por Catalunya, dentro de la app; las respuestas van a la hoja «Opiniones – Viajes por Catalunya»
 const OP_EP="https://script.google.com/macros/s/AKfycbzvV35cQGi8INsnYfr-EBuHMy4eFBRdP9Or6JOoedq29l5x2Sqmb4gtbMj4OGWB8SwU/exec";
 const opDone=()=>Date.now()-(+lsGet("vc-op2-sent",0)||0)<60*864e5;
@@ -2138,7 +2160,7 @@ async function tripRender(force){
  document.getElementById("tpt").textContent=ST[TR.id][0];document.getElementById("tpp").textContent=PHN[TR.ph];
  let h="";const l=s.l;
  if(s.k=="go"){const ll=kLL(l[2]);h=`<p class="tpk">Paso ${TR.li+1} de ${legs.length}</p><h3>Ve a ${l[0]=="walk"?"":"la "+(l[0]=="bus"?"parada":"estación")+" de "}${esc(ST[l[2]][0])}</h3>
-  <p>${s.dF!=null?`Estás a <b>${mtxt(s.dF)}</b>${s.dF<5000?` · ≈ ${walkMin(s.dF)} min a pie`:""}. `:""}Allí: ${l[0]=="walk"?"sigue a pie":`${verb[l[0]].toLowerCase()} ${lineB(l)}`} hasta <b>${esc(ST[l[3]][0])}</b>.</p>
+  <p>${s.dF!=null?(()=>{const t=s.dF<4000?walkTxt(s.dF):"";return t.indexOf("por calle")>0?`Estás a <b>${t.replace(" (","</b> (")}. `:`Estás a <b>${mtxt(s.dF)}</b>${s.dF<5000?` · ≈ ${walkMin(s.dF)} min a pie`:""}. `})():""}Allí: ${l[0]=="walk"?"sigue a pie":`${verb[l[0]].toLowerCase()} ${lineB(l)}`} hasta <b>${esc(ST[l[3]][0])}</b>.</p>
   ${stopsHtml(l,false)}<div id="tptr"></div><div class="tpa"><a class="tpbtn" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}&travelmode=walking" target="_blank" rel="noopener">Cómo llegar ↗</a><button class="tpbtn alt" data-a="on">Ya voy en ${l[0]=="walk"?"camino":l[0]=="bus"?"el bus":l[0]=="metro"?"el metro":"el tren"}</button></div>`}
  else if(s.k=="board"){h=`<p class="tpk">Paso ${TR.li+1} de ${legs.length}</p><h3>${TR.li?"Cambia aquí: ":""}${l[0]=="walk"?(TR.li?"sigue a pie":"Sigue a pie"):`${TR.li?verb[l[0]].toLowerCase():verb[l[0]]} ${lineB(l)}`}</h3>
   <p>Estás en <b>${esc(ST[l[2]][0])}</b>. Bájate en <b>${esc(ST[l[3]][0])}</b> (≈ ${l[4]} min). ${esc(l[6])}</p>
@@ -2269,7 +2291,7 @@ addEventListener("storage",e=>{if(e.key!=="vc-viaje")return;try{const v=e.newVal
  TR=v;regCV();PICK=false;tripRender(true);if(sel==TR.id)panel();lmRoute()}catch(x){}});
 
 // versión de la app: si otra pestaña abre una versión más nueva, esta se recarga (el viaje sigue guardado)
-const APPV=44;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.14"; // la lee el aviso de versión nueva (otro <script>)
+const APPV=45;window.VC_APPV=APPV;try{addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("vcver");if(e)e.textContent=`versión ${window.VC_VER} (${APPV})`})}catch(e){}window.VC_VER="1.0.15"; // la lee el aviso de versión nueva (otro <script>)
 const reloadOnce=()=>{try{if(sessionStorage.getItem("vc-rl")==String(APPV))return;sessionStorage.setItem("vc-rl",String(APPV))}catch(e){}location.reload()};
 try{const v=+localStorage.getItem("vc-appv")||0;if(v<APPV)localStorage.setItem("vc-appv",String(APPV));else if(v>APPV)setTimeout(reloadOnce,300)}catch(e){}
 addEventListener("storage",e=>{if(e.key=="vc-appv"&&+e.newValue>APPV)reloadOnce()});
