@@ -2116,14 +2116,16 @@ const sumCard=(t,lbl)=>{if(!t)return "";const r=t.r>0?t.r:0;let d=toMin(t.arr)-t
  let w=toMin(t.h)+r-nowMin();if(w<-720)w+=1440;const big=w<=0?"Sale ya":`Sale en ${durTxt(w)}`;
  return `<div class="tsum"><span class="tsl">${lbl||"Próximo tren"}</span><b class="tsd">${big}</b><span class="tst">Salida ${r?`<s>${t.h}</s> <b>${hmm(toMin(t.h)+r)}</b>`:`<b>${t.h}</b>`} → Llegada <b>${r?hmm(toMin(t.arr)+r):t.arr}</b></span><span class="tsx">${durTxt(d)} de viaje${r?` · va ${r} min tarde`:""}</span>${t.dst?`<span class="tsx">Destino ${esc(t.dst)}${t.a?` · andén ${esc(t.a)}`:""}</span>`:""}</div>`};
 // «Mientras no mirabas»: avisos dados con la app en segundo plano (o que no se pudieron dar) se resumen al volver
-function missLog(t,b,force){if(!TR)return;if(!force&&!document.hidden)return;TR.miss=(TR.miss||[]).concat([{h:hmm(nowMin()),t,b}]).slice(-6);save2()}
+function missLog(t,b,force){if(!TR)return;if(!force&&!document.hidden)return;TR.miss=(TR.miss||[]).concat([{h:hmm(nowMin()),t,b,lk:TR.ph+":"+TR.li}]).slice(-6);save2()}
 function nowLine(){if(!TR)return "";const w=TR.watch;if(w){let left=toMin(w.h)-nowMin();if(left<-720)left+=1440;
   return left>=0?`Ahora: tu tren de las <b>${esc(w.h)}</b> a ${esc(w.dst)} sale en <b>${durTxt(left)}</b>${w.a?`, andén ${esc(w.a)}`:""}.`:`Ahora: tu tren de las <b>${esc(w.h)}</b> ya salió. Toca «Cambio de tren aquí» para ver el siguiente.`}
  const s=stage();return s&&s.k=="ride"?"Ahora: sigues en el tren; abajo tienes la próxima parada.":s&&s.k=="dest"?"Ahora: estás en destino; abajo tienes tu tren de vuelta.":""}
-function missHtml(){const m=TR&&TR.miss;if(!m||!m.length)return "";
+function missHtml(){const m=TR&&TR.miss&&TR.miss.filter(x=>!x.lk||x.lk===TR.ph+":"+TR.li);if(!m||!m.length)return "";
  return `<div class="twbox miss"><b>Mientras no mirabas la app:</b><ul>${m.map(x=>`<li><b>${x.h}</b> · ${esc(x.t)}${x.b?` — ${esc(x.b)}`:""}</li>`).join("")}</ul>${nowLine()?`<p>${nowLine()}</p>`:""}<button class="tpsx" data-miss="ok">Entendido</button></div>`}
-function missBack(){if(!TR||!TR.miss||!TR.miss.length)return;tripRender(true);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
- const l=TR.miss[TR.miss.length-1];say("Mientras no mirabas: "+l.t);if(TR&&typeof showTrip=="function")showTrip()}
+/* 1.0.15: solo se cuentan los avisos del paso en el que va (al cambiar de tren se olvidan los del tramo anterior) y cada uno se lee en voz alta una sola vez */
+function missBack(){if(!TR||!TR.miss||!TR.miss.length)return;const lk=TR.ph+":"+TR.li;TR.miss=TR.miss.filter(m=>!m.lk||m.lk===lk);save2();if(!TR.miss.length){tripRender(true);return}
+ tripRender(true);const l=TR.miss[TR.miss.length-1];if(l.said){return}l.said=1;save2();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+ say("Mientras no mirabas: "+l.t);if(TR&&typeof showTrip=="function")showTrip()}
 addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(missBack,400)});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-miss]");if(!b||!TR)return;TR.miss=[];save2();tripRender(true)});
 // «Avísame para este tren»: aviso 10 min y 3 min antes de que salga, estés donde estés
