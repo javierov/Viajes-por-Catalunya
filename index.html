@@ -666,7 +666,7 @@ body.mfon{overflow:hidden}
 .tph button{background:var(--card)}
 #tpb{padding-top:4px}
 .tpo .tph{display:inline-flex;align-items:center;gap:4px}.tpo .tph select{font:inherit;font-weight:600;padding:6px 8px;border-radius:8px;border:1px solid #c9c9c9;background:#fff;color:#111}
-/* MAQUETA 1.1 */
+/* 1.1.0: salida, alojamiento y vuelta */
 .mqob{display:flex;gap:8px;margin:6px 16px 0}.mqob .osal{margin:0;width:auto;flex:1}
 .mqgps{flex:none;width:48px;min-height:46px;border-radius:14px;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);display:grid;place-items:center;cursor:pointer}
 .mqhome{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;padding:12px 20px;min-height:48px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 15px "Plus Jakarta Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
@@ -1140,7 +1140,7 @@ const base=()=>{
 const OSH={badalona:"Badalona",sadria:"Sant Adrià",pcat:"Pl. Catalunya",sants:"Sants",clot:"El Clot"},OLG={badalona:"Badalona",sadria:"Sant Adrià de Besòs",pcat:"Barcelona · Plaça Catalunya",sants:"Barcelona · Sants",clot:"Barcelona · El Clot"};
 const R1T={sants:0,pcat:6,arc:9,clot:12,sadria:16,badalona:20};
 // ---- MAQUETA 1.1: salir desde cualquier estación con tren ----
-// ---- enrutador de la maqueta 1.1: desde cualquier estación ----
+// ---- enrutador (1.1.0): desde cualquier estación ----
 const HAV=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),s=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
 const SP={train:60,bus:45,walk:4.5,metro:25};
 const lineKind=(k,l)=>k.startsWith("WK")||k=="WALKP"?"walk":k=="L1"?"metro":l.bus?"bus":"train";
@@ -1178,12 +1178,14 @@ const MQO=[...new Set(Object.entries(LN).filter(([k,l])=>lineKind(k,l)=="train")
 MQO.forEach(k=>{if(!OSH[k])OSH[k]=ST[k][0]});
 const R1O=new Set(["badalona","sadria","pcat","sants","clot"]);
 let HOME="badalona";try{HOME=JSON.parse(localStorage.getItem("vc-casa"))||"badalona"}catch(e){}if(!ST[HOME])HOME="badalona";
-function mqLegs(id,O){const d=D.find(x=>x[0]==id),L=d[2],tgt=L.length?L[L.length-1][3]:id;if(O==tgt)return [];
+function mqLegs(id,O){const d=D.find(x=>x[0]==id),L=d[2],tgt=L.length?L[L.length-1][3]:id;return mqTo(tgt,O)}
+// tramos calculados desde O hasta la estación tgt (formato de la app)
+function mqTo(tgt,O){if(O==tgt||!ST[O]||!ST[tgt])return [];
  return (route(MQE,O,tgt)||[]).map(l=>[l.kind,l.ln,l.from,l.to,Math.max(1,Math.round(l.t)),LN[l.ln].c!="var(--reg)"&&!LN[l.ln].bus?1:0,`Hacia ${ST[l.to][0]}: comprueba en la pantalla del andén que el tren pare allí.`])}
 let OMODE="badalona",ONEAR=null,NOAB=false;
 try{OMODE=JSON.parse(localStorage.getItem("vc-orig"))||"badalona";ONEAR=JSON.parse(localStorage.getItem("vc-orig-cerca"))||null;NOAB=!!JSON.parse(localStorage.getItem("vc-noabono"))}catch(e){}
-// MAQUETA 1.1: «Lo que tengo» (abono de Rodalies, Abono Único, T-usual/T-jove/T-casual)
-let TENGO={rod:!NOAB,unico:false,tm:true};try{const t=JSON.parse(localStorage.getItem("vc-tengo"));if(t)TENGO=t}catch(e){}
+// 1.1.0: «Lo que tengo» (abono de Rodalies, Abono Único, T-usual/T-jove/T-casual)
+let TENGO={rod:!NOAB,unico:false,tm:true};try{const t=JSON.parse(localStorage.getItem("vc-tengo"));if(t)TENGO=t;else{/* 1.1.0: pasa el ajuste viejo «¿Tienes abono?» (vc-noabono) a «Lo que tengo» */localStorage.setItem("vc-tengo",JSON.stringify(TENGO));localStorage.removeItem("vc-noabono")}}catch(e){}
 function mqTengo(){NOAB=!(TENGO.rod||TENGO.unico);TM=!!TENGO.tm}mqTengo();
 let HOMEPT=null;try{HOMEPT=JSON.parse(localStorage.getItem("vc-aloj-pt"))}catch(e){}
 const MQAL={casa:["🏠","casa","Volver a casa"],hotel:["🏨","hotel","Volver al hotel"],apto:["🏢","apartamento","Volver al apartamento"],camping:["⛺","camping","Volver al camping"],otro:["🛏️","alojamiento","Volver al alojamiento"]};
@@ -1225,7 +1227,7 @@ function fareTxt(l,f){if(l[0]=="walk")return "";if(!NOAB||!f)return l[5]?"Inclui
  return f.g.z<=6?`Billete sencillo de Rodalies, ${f.g.z} zona${f.g.z>1?"s":""} (${eur(ZP[f.g.z])}).`:"Billete de Renfe: compruébalo al comprar."}
 function fareBox(legs){if(!NOAB)return "";const r=fareTot(legs);
  return `<div class="nab"><b>Lo que pagas:</b> ${r.ok?`ida ${eur(r.t)} · ida y vuelta ${eur(r.t*2)} por persona`:"parte del viaje va con billete de Renfe fuera de las zonas de Rodalies"}${r.extra?" + los billetes aparte de abajo":""}<small>Billete sencillo de Rodalies por zonas y metro con billete sencillo (tarifas 2026). Compruébalo al comprar.</small></div>`}
-const legsOf=id=>id?mqPass(R1O.has(OR())?oLegs(D.find(d=>d[0]==id)[2],OR()):mqLegs(id,OR())):[];
+const legsOf=id=>!id?[]:id[0]=="@"?mqPass(mqTo(id.slice(1),OR())):mqPass(R1O.has(OR())?oLegs(D.find(d=>d[0]==id)[2],OR()):mqLegs(id,OR()));
 function drawRoute(){
  const g=document.getElementById("route"),legs=legsOf(sel);
  document.getElementById("base").classList.toggle("fade",!!sel);
@@ -1992,9 +1994,9 @@ function setView(v){
 }
 
 // ---------- modo viaje ----------
-let TR=lsGet("vc-viaje",null);try{[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}catch(e){}if(TR&&(Date.now()-TR.t0>18*36e5||!D.some(d=>d[0]==TR.id)))TR=null;
+let TR=lsGet("vc-viaje",null);try{[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}catch(e){}if(TR&&(Date.now()-TR.t0>18*36e5||!(TR.home?ST[TR.id.slice(1)]:D.some(d=>d[0]==TR.id))))TR=null;if(TR&&TR.home&&!ST[TR.id])ST[TR.id]=ST[TR.id.slice(1)].slice();
 const PHN={ida:"Ida",dest:"En destino",vuelta:"Vuelta",fin:"Llegaste"};
-function regCV(){[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}
+function regCV(){if(TR&&TR.home&&!ST[TR.id]&&ST[TR.id.slice(1)])ST[TR.id]=ST[TR.id.slice(1)].slice();[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}
 const cutLegs=(legs,c)=>legs.slice(0,c.j+1).map((l,i)=>i==c.j?[l[0],l[1],l[2],c.k,Math.max(3,Math.round(l[4]*(c.f||1))),l[5],l[6]]:l);
 function tripLegs(id,ph){const r=tripLegs0(id,ph);return TR&&TR.id==id&&TR.ce&&ph=="vuelta"?cutLegs(r,TR.ce):r}
 function tripLegs0(id,ph){let legs=legsOf(id);regCV();if(ph!="vuelta")return TR&&TR.id==id&&TR.ci?cutLegs(legs,TR.ci):legs;
@@ -2059,7 +2061,7 @@ function priceNote(){const ol=document.querySelector("#p ol.steps");if(!ol||docu
 const OP_EP="https://script.google.com/macros/s/AKfycbzvV35cQGi8INsnYfr-EBuHMy4eFBRdP9Or6JOoedq29l5x2Sqmb4gtbMj4OGWB8SwU/exec";
 const opDone=()=>Date.now()-(+lsGet("vc-op2-sent",0)||0)<60*864e5;
 const opShow=()=>lsGet("vc-op-ready",0)&&!opDone()&&lsGet("vc-op-later","")!=today();
-function opReady(){try{if(TR&&ST[TR.id])lsSet("vc-op-pueblo",ST[TR.id][0])}catch(e){}if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
+function opReady(){try{if(TR&&ST[TR.id]&&!TR.home)lsSet("vc-op-pueblo",ST[TR.id][0])}catch(e){}if(!lsGet("vc-op-ready",0)){lsSet("vc-op-ready",1);opPaint()}}
 function opCheck(){if(!TR)return;if(TR.ph=="vuelta"||TR.ph=="fin"||TR.ph=="dest"&&TR.back&&nowMin()>=toMin(TR.back)-120)opReady()}
 const opHtml=cls=>`<div class="opb ${cls||""}"><button type="button" class="opgo" data-op="go">¿Qué tal tu viaje? Cuéntamelo en un minuto →</button><button type="button" data-op="later">Ahora no</button></div>`;
 function opPaint(){let el=document.getElementById("opb");if(!el){const h=document.querySelector("header.hero");if(!h)return;h.insertAdjacentHTML("afterend",'<div id="opb"></div>');el=document.getElementById("opb")}
@@ -2344,7 +2346,7 @@ async function tripRender(force){
  opCheck();
  if(lastPh!==TR.ph){const f=lastPh!==null;lastPh=TR.ph;if(f){setTimeout(bgRe,500);if(TR.ph=="dest"||TR.ph=="fin")wakeOff();else wakeOn()}if(sel==TR.id){if(f)panel();try{runTrain();drawPins()}catch(e){}}}
  const s=stage(),legs=TR.ph=="dest"||TR.ph=="fin"?[]:tripLegs(TR.id,TR.ph);
- document.getElementById("tpt").textContent=ST[TR.id][0];document.getElementById("tpp").textContent=PHN[TR.ph];
+ document.getElementById("tpt").textContent=TR.home?mqAl()[2]:ST[TR.id][0];document.getElementById("tpp").textContent=PHN[TR.ph];
  let h="";const l=s.l;
  if(s.k=="go"){const ll=kLL(l[2]);h=`<p class="tpk">Paso ${TR.li+1} de ${legs.length}</p><h3>Ve a ${l[0]=="walk"?"":"la "+(l[0]=="bus"?"parada":"estación")+" de "}${esc(ST[l[2]][0])}</h3>
   <p>${vFast()?`Parece que ya vas en un vehículo. Si estás en el tren, pulsa «Ya voy en el tren». `:""}${s.dF!=null&&!vFast()?(()=>{const t=s.dF<4000?walkTxt(s.dF):"";return t.indexOf("por calle")>0?`Estás a <b>${t.replace(" (","</b> (")}. `:`Estás a <b>${mtxt(s.dF)}</b>${s.dF<5000?` · ≈ ${walkMin(s.dF)} min a pie`:""}. `})():""}Allí: ${l[0]=="walk"?"sigue a pie":`${verb[l[0]].toLowerCase()} ${lineB(l)}`} hasta <b>${esc(ST[l[3]][0])}</b>.</p>
@@ -2385,7 +2387,7 @@ async function tripRender(force){
   ${TR.back&&rt?(()=>{const v=[...(rt.next||[]),rt.last].find(x=>x&&x.s==TR.back);return v?sumCard({h:v.s,arr:v.l,dst:ONM(),a:v.a},"Tu tren de vuelta")+retNote(v,rt):""})():""}
   ${TR.back?`<p class="tpok">${toMin(TR.back)<nowMin()?`Las ${TR.back} ya pasaron hoy. Elige otra hora.`:TR.leave==null?`Aviso puesto para el tren de las ${TR.back}.`:TR.leave<=nowMin()?`Ya es hora de ir a la estación: el tren sale a las ${TR.back}.`:`Sal hacia la estación a las ${hmm(TR.leave)}${TR.leave-20>nowMin()?`. Te aviso a las ${hmm(TR.leave-20)} y a las ${hmm(TR.leave)}`:`. Te aviso a esa hora`}.`}</p>`:""}
   <div class="tpa"><button class="tpbtn" data-a="back">Volver ahora</button></div>`}
- else if(s.k=="fin"){const _vl=tripLegs(TR.id,"vuelta"),_ln=ST[_vl[_vl.length-1][3]][0];h=TR.cv?`<h3>Llegaste a ${esc(_ln)}</h3><p>Volviste desde ${esc(TR.cv.n)}. ${esc(ST[TR.id][0])} queda pendiente para otro día.</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn alt" data-a="end">Cerrar</button></div>`:`<h3>Llegaste a ${esc(_ln)}</h3><p>¡Buen viaje! ¿Lo marco como visitado?</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn" data-a="vis">Marcar ${esc(ST[TR.id][0])} como visitado</button><button class="tpbtn alt" data-a="end">Cerrar</button></div>`}
+ else if(s.k=="fin"){const _vl=tripLegs(TR.id,"vuelta"),_ln=ST[_vl.length?_vl[_vl.length-1][3]:HOME][0];h=TR.home?`<h3>Llegaste a ${esc(_ln)}</h3>${HOMEPT&&hav(HOMEPT,kLL(HOME))>120?`<p>Tu ${mqAl()[1]} está a ${mqDist(HOMEPT)} a pie (≈ ${mqWalk(HOMEPT)} min).</p>`:`<p>¡Ya casi en tu ${mqAl()[1]}!</p>`}${opShow()?opHtml("intrip"):""}<div class="tpa">${HOMEPT&&hav(HOMEPT,kLL(HOME))>120?`<a class="tpbtn" href="https://www.google.com/maps/dir/?api=1&destination=${HOMEPT[0]},${HOMEPT[1]}&travelmode=walking" target="_blank" rel="noopener">Cómo llegar a pie ↗</a>`:""}<button class="tpbtn alt" data-a="end">Cerrar</button></div>`:TR.cv?`<h3>Llegaste a ${esc(_ln)}</h3><p>Volviste desde ${esc(TR.cv.n)}. ${esc(ST[TR.id][0])} queda pendiente para otro día.</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn alt" data-a="end">Cerrar</button></div>`:`<h3>Llegaste a ${esc(_ln)}</h3><p>¡Buen viaje! ¿Lo marco como visitado?</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn" data-a="vis">Marcar ${esc(ST[TR.id][0])} como visitado</button><button class="tpbtn alt" data-a="end">Cerrar</button></div>`}
  if(l&&(s.k=="go"||s.k=="board"))h+=avHtml(avOf([l]),1);
  const gs=GERR?`<span class="tpe">${esc(GERR)}</span>`:ME?`GPS ± ${Math.round(ME.acc)} m`:"Buscando GPS…";
  if(s.k=="ride"&&TR.ask)h=askHtml()+h;
@@ -2413,7 +2415,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#
  else if(a=="pickx"){PICK=false;tripRender(true);return}
  else if(a=="chgx"){TR.chg=null;save2();tripRender(true);return}
  else if(a=="next"){if(TR.ph=="dest"){TR.ph="vuelta";TR.li=0}else if(TR.ph!="fin")advance()}
- else if(a=="prev"){if(TR.ph=="fin"){TR.ph="vuelta";TR.li=Math.max(0,tripLegs(TR.id,"vuelta").length-1)}else if(TR.ph=="dest"){TR.ph="ida";TR.li=Math.max(0,tripLegs(TR.id,"ida").length-1)}else if(TR.li>0)TR.li--;else if(TR.ph=="vuelta"){TR.ph="dest"}TR.on=null;TR.seen=null}
+ else if(a=="prev"){if(TR.ph=="fin"){TR.ph="vuelta";TR.li=Math.max(0,tripLegs(TR.id,"vuelta").length-1)}else if(TR.ph=="dest"){TR.ph="ida";TR.li=Math.max(0,tripLegs(TR.id,"ida").length-1)}else if(TR.li>0)TR.li--;else if(TR.ph=="vuelta"&&!TR.home){TR.ph="dest"}TR.on=null;TR.seen=null}
  else if(a=="back"){TR.ph="vuelta";TR.li=0;TR.on=null;TR.seen=null;if(simT)simGo()}
  else if(a=="vis"){VIS.add(TR.id);save();tripEnd();chips();return}
  else if(a=="end"){tripEnd();return}
@@ -2453,7 +2455,7 @@ document.addEventListener("change",e=>{const t=e.target;
 {const b=document.getElementById("dsd");if(b){b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();oSheet()});b.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();oSheet()}})}}
 onmPaint();if(OR()!="badalona"||NOAB)setTimeout(oApply,0);
 
-// ---------- MAQUETA 1.1: «Tu salida» con buscador, GPS y tu casa; botón «Volver a casa» ----------
+// ---------- 1.1.0: «Tu salida» con buscador, GPS y tu casa; botón «Volver a casa» ----------
 const MQDEMO=[41.2385,1.8080];
 
 function mqHomeBtn(){const b=document.getElementById("mqhome");if(b)b.innerHTML=`<span aria-hidden="true">${mqAl()[0]}</span> ${mqAl()[2]}`}
@@ -2491,7 +2493,7 @@ function mqSteps(L,w){return `<ol class="steps">${L.map(l=>{const ln=LN[l.ln],c=
 function mqHomeBody(from,how){
  const info=how=="gps"?`Estación más cercana a ti: <b>${esc(ST[from][0])}</b>`:how=="demo"?`Posición de ejemplo · estación más cercana: <b>${esc(ST[from][0])}</b>`:how=="busy"?"Buscando dónde estás…":how=="err"?"No tengo tu ubicación: elige dónde estás.":"Elige dónde estás.";
  let body;if(from==HOME)body=`<p class="mqok">Ya estás junto a tu ${mqAl()[1]} (${esc(ST[HOME][0])}). 🙂</p>`;
- else{const L=route(MQE,from,HOME)||[];const w=HOMEPT&&hav(HOMEPT,kLL(HOME))>120?mqWalk(HOMEPT):0;body=`${mqSteps(L,w)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0))+w)}</b></p><p class="mqhint">En la 1.1 real, aquí saldrán los próximos trenes en vivo (hora, andén y retraso), el último tren del día y el aviso antes de bajar. Con «▶ Empezar» te guiará como en los viajes.</p>`}
+ else{const L=route(MQE,from,HOME)||[];const w=HOMEPT&&hav(HOMEPT,kLL(HOME))>120?mqWalk(HOMEPT):0;body=`${mqSteps(L,w)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0))+w)}</b></p><div id="mqhLive"></div><button type="button" class="mqbig" id="mqhGo" aria-pressed="true">▶ Empezar: guíame hasta allí</button><p class="opn">Te digo qué tren coger y te aviso antes de bajar, como en los viajes.</p>`}
  return `<p class="mqinfo">${info}</p><button type="button" class="mqbig" id="mqhGps">📍 Buscar dónde estoy</button>
  <label class="mqlab" for="mqFrom">¿Dónde estás?</label><select class="mqsel" id="mqFrom">${mqOpts(from)}</select>
  <p class="mqlab">De ${esc(ST[from][0])} a ${esc(ST[HOME][0])}</p>${body}
@@ -2499,7 +2501,23 @@ function mqHomeBody(from,how){
 function mqHome(from,how){let sh=document.getElementById("mqhSheet");
  if(!sh){document.body.insertAdjacentHTML("beforeend",`<div class="ths" id="mqhSheet" role="dialog" aria-modal="true" aria-label="Volver a casa" hidden><div class="thsb opsb"><div class="thh"><b id="mqhT">🏠 Volver a casa</b><button type="button" class="thx" data-mqx aria-label="Cerrar">${mqX}</button></div><div id="mqhBody"></div></div></div>`);
   sh=document.getElementById("mqhSheet");sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-mqx]"))sh.hidden=true})}
- document.getElementById("mqhT").textContent=`${mqAl()[0]} ${mqAl()[2]}`;document.getElementById("mqhBody").innerHTML=mqHomeBody(from,how);sh.hidden=false}
+ document.getElementById("mqhT").textContent=`${mqAl()[0]} ${mqAl()[2]}`;document.getElementById("mqhBody").innerHTML=mqHomeBody(from,how);sh.hidden=false;if(from&&how!="busy")mqHomeLive(from)}
+// próximos trenes en vivo del primer tramo y último tren del día
+async function mqHomeLive(from){const el=document.getElementById("mqhLive");if(!el||from==HOME)return;const legs=mqTo(HOME,from),l=legs.find(liveTT);
+ if(!l){el.innerHTML=legs.length?'<p class="mqhint">Este trayecto no tiene horarios en vivo: mira los horarios en la estación.</p>':"";return}
+ el.innerHTML=`<p class="mqlab">Próximos trenes en ${esc(ST[l[2]][0])}</p><div id="mqhTr">${trainsHtml(null,l)}</div><p class="mqinfo" id="mqhLast"></p>`;
+ let v=null;try{v=await nextTrains(l)}catch(e){}const a=document.getElementById("mqhTr");if(a&&document.getElementById("mqhLive")===el)a.innerHTML=trainsHtml(v,l);
+ try{const hr=new Date().getHours(),j=await live("tt",{o:RK[l[2]],d:RK[l[3]],f:today(),h:Math.max(hr,19)},6e5),vs=j&&j.viajes,b=document.getElementById("mqhLast");
+  if(b&&vs&&vs.length){const z=vs[vs.length-1];b.innerHTML=`Último tren de hoy de ${esc(ST[l[2]][0])} a ${esc(ST[l[3]][0])}: <b>${z.s}</b>${legs.length>1?". Luego sigues con el resto del camino":""}.`}}catch(e){}}
+// viaje guiado hasta el alojamiento: es la «vuelta» de un viaje cuyo destino es la estación donde estás
+function homeStart(from){if(TR){toast("Tienes un viaje en curso","Termínalo antes de empezar la vuelta.");return}
+ if(!from||!ST[from])return;if(from==HOME){toast(`Ya estás junto a tu ${mqAl()[1]}`,"No hace falta coger el tren.");return}
+ const id="@"+from;if(!ST[id])ST[id]=ST[from].slice();
+ TR={id,home:1,ph:"vuelta",li:0,on:null,seen:null,t0:Date.now(),al:{},back:null,wl:true,o:HOME};
+ if(ME){const legs=tripLegs(id,"vuelta");for(let j=legs.length-1;j>=0;j--){if(hav(ME.ll,kLL(legs[j][2]))<600){TR.li=j;break}}}
+ save2();const sh=document.getElementById("mqhSheet");if(sh)sh.hidden=true;
+ NOTIFP=askNotif().then(()=>{NOTIFP=null;if(TR)gpsOn();exactCheck()});wakeOn();showTrip();
+ lmRoute();if(VIEW!="gps")setView("gps");else lmFit();tripTick();tripRender(true)}
 function mqWhere(cb){if(ME){cb(mqNear(ME.ll)[0],"gps");return}if(!navigator.geolocation){cb(null);return}
  navigator.geolocation.getCurrentPosition(p=>cb(mqNear([p.coords.latitude,p.coords.longitude])[0],"gps"),()=>cb(null),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 document.addEventListener("click",e=>{const t=e.target;
@@ -2511,6 +2529,7 @@ document.addEventListener("click",e=>{const t=e.target;
   if(ME&&ME.ll)ok(ME.ll);else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:10000});else ko();return}
  if(t.closest("#mqPinOff")){HOMEPT=null;lsSet("vc-aloj-pt",null);document.getElementById("oBody").innerHTML=oBody();oApply();return}
  if(t.closest("#mqhome")){const f=TR?OR():OBASE();mqHome(f,"busy");mqWhere((k,how)=>mqHome(k||f,k?how:"err"));return}
+ if(t.closest("#mqhGo")){const f=document.getElementById("mqFrom");homeStart(f&&f.value);return}
  if(t.closest("#mqhGps")){document.querySelector("#mqhBody .mqinfo").textContent="Buscando dónde estás…";mqWhere((k,how)=>mqHome(k||document.getElementById("mqFrom").value,k?how:"err"));return}
  });
 document.addEventListener("change",e=>{const t=e.target;if(t.name=="mqt"){TENGO[t.value]=t.checked;if(t.value=="unico"&&t.checked){TENGO.rod=false;const r=document.querySelector('input[name=mqt][value=rod]');if(r)r.checked=false}if(t.value=="rod"&&t.checked){TENGO.unico=false;const u=document.querySelector('input[name=mqt][value=unico]');if(u)u.checked=false}lsSet("vc-tengo",TENGO);mqTengo();oApply()}if(t.id=="mqHome"){HOME=t.value;lsSet("vc-casa",HOME);HOMEPT=null;lsSet("vc-aloj-pt",null);document.getElementById("oBody").innerHTML=oBody();oApply()}if(t.id=="mqFrom")mqHome(t.value,"pick")});
@@ -2560,7 +2579,7 @@ loadAv();setInterval(()=>{if(!document.hidden)loadAv()},6e5);
 if(typeof chips=="function"){const _ch=chips;chips=function(){_ch.apply(this,arguments);cardAv()}}
 // al abrir: retomar viaje o el GPS si ya se había dado permiso
 (async()=>{let ok=false;try{ok=lsGet("vc-gps",0)&&(await navigator.permissions.query({name:"geolocation"})).state=="granted"}catch(e){}
- if(TR){showTrip();gpsOn();wakeOn();exactCheck();setTimeout(()=>{pick(TR.id);tripRender(true)},300)}else if(ok)gpsOn()})();
+ if(TR){showTrip();gpsOn();wakeOn();exactCheck();setTimeout(()=>{if(TR.home)lmRoute();else pick(TR.id);tripRender(true)},300)}else if(ok)gpsOn()})();
 
 try{opPaint()}catch(e){}
 
