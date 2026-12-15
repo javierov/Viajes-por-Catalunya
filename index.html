@@ -2506,8 +2506,8 @@ function mqHome(from,how){let sh=document.getElementById("mqhSheet");
 async function mqHomeLive(from){const el=document.getElementById("mqhLive");if(!el||from==HOME)return;const legs=mqTo(HOME,from),l=legs.find(liveTT);
  if(!l){el.innerHTML=legs.length?'<p class="mqhint">Este trayecto no tiene horarios en vivo: mira los horarios en la estación.</p>':"";return}
  el.innerHTML=`<p class="mqlab">Próximos trenes en ${esc(ST[l[2]][0])}</p><div id="mqhTr">${trainsHtml(null,l)}</div><p class="mqinfo" id="mqhLast"></p>`;
- let v=null;try{v=await nextTrains(l)}catch(e){}const a=document.getElementById("mqhTr");if(a&&document.getElementById("mqhLive")===el)a.innerHTML=trainsHtml(v,l);
- try{const hr=new Date().getHours(),j=await live("tt",{o:RK[l[2]],d:RK[l[3]],f:today(),h:Math.max(hr,19)},6e5),vs=j&&j.viajes,b=document.getElementById("mqhLast");
+ let v=null;try{v=await nextTrains(l)}catch(e){}const a=document.getElementById("mqhTr");if(a&&document.getElementById("mqhLive")===el){a.innerHTML=trainsHtml(v,l);/* «Avísame» solo funciona dentro de un viaje: aquí se quita (el aviso está en «Empezar») */a.querySelectorAll("[data-tw]").forEach(b=>b.remove())}
+ try{const hr=new Date().getHours(),q=hh=>live("tt",{o:RK[l[2]],d:RK[l[3]],f:today(),h:hh},6e5),[j1,j2]=await Promise.all([q(Math.max(hr,19)),q(Math.max(hr,21))]),vs=[...((j1&&j1.viajes)||[]),...((j2&&j2.viajes)||[])].sort((x,y)=>toMin(x.s)-toMin(y.s)),b=document.getElementById("mqhLast");
   if(b&&vs&&vs.length){const z=vs[vs.length-1];b.innerHTML=`Último tren de hoy de ${esc(ST[l[2]][0])} a ${esc(ST[l[3]][0])}: <b>${z.s}</b>${legs.length>1?". Luego sigues con el resto del camino":""}.`}}catch(e){}}
 // viaje guiado hasta el alojamiento: es la «vuelta» de un viaje cuyo destino es la estación donde estás
 function homeStart(from){if(TR){toast("Tienes un viaje en curso","Termínalo antes de empezar la vuelta.");return}
