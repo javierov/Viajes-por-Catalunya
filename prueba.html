@@ -1190,8 +1190,9 @@ let HOMEPT=null;try{HOMEPT=JSON.parse(localStorage.getItem("vc-aloj-pt"))}catch(
 const MQAL={casa:["🏠","casa","Volver a casa"],hotel:["🏨","hotel","Volver al hotel"],apto:["🏢","apartamento","Volver al apartamento"],camping:["⛺","camping","Volver al camping"],otro:["🛏️","alojamiento","Volver al alojamiento"]};
 let ALOJ="casa";try{ALOJ=JSON.parse(localStorage.getItem("vc-aloj"))||"casa"}catch(e){}if(!MQAL[ALOJ])ALOJ="casa";
 const mqAl=()=>MQAL[ALOJ];
-function mqPin(s,rr,fs,f){if(!HOMEPT)return "";const [x,y]=P(HOMEPT[0],HOMEPT[1]);
- return `<g class="st mqpinmap"><circle cx="${f(x)}" cy="${f(y)}" r="${rr*1.3}" fill="#d1263b" stroke="#fff" stroke-width="${2.5*s}"/><text x="${f(x)}" y="${f(y-rr*0.9)}" text-anchor="middle" font-size="${fs*2.6}" stroke-width="0">📌</text><text x="${f(x)}" y="${f(y+fs*1.9)}" text-anchor="middle" font-size="${fs*1.05}" stroke-width="${4*s}" style="fill:var(--ink);font-weight:800">Tu ${mqAl()[1]}</text></g>`}
+function mqPin(s,rr,fs,f){if(!HOMEPT||!ST[HOME])return "";const [sx,sy]=xy(HOME);
+ const d=hav(HOMEPT,kLL(HOME)),dt=d<120?"":" · "+(d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km");
+ return `<g class="st mqpinmap"><text x="${f(sx+rr*0.4)}" y="${f(sy-rr*0.5)}" font-size="${fs*1.7}" stroke-width="0">📌</text>${sel?`<text x="${f(sx)}" y="${f(sy+rr*1.6+fs)}" text-anchor="middle" font-size="${fs*0.9}" stroke-width="${3.5*s}" style="fill:#b3122d;font-weight:800">tu ${mqAl()[1]}${dt}</text>`:""}</g>`}
 const mqPass=L=>TENGO.unico?L.map(l=>l[0]=="train"&&!l[5]&&!LN[l[1]].bus?[...l.slice(0,5),1,(l[6]?l[6]+" ":"")+"Con tu Abono Único."]:l):L;
 if(OMODE!="cerca"&&!OSH[OMODE])OMODE="badalona";
 const OBASE=()=>OMODE=="cerca"?(ONEAR||"badalona"):OMODE;
