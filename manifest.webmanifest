@@ -1,7 +1,7 @@
 {
   "name": "Viajes por Catalunya",
   "short_name": "Viajes Cat",
-  "description": "Excursiones en tren desde Badalona",
+  "description": "Excursiones en tren por Catalunya desde cualquier estación",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
