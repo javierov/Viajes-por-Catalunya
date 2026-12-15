@@ -688,6 +688,7 @@ body.tripon .mqhome{display:none}
 .mqal{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .mqal button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .mqal button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mqpin{margin:4px 0 6px;font-size:14px}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1185,6 +1186,12 @@ try{OMODE=JSON.parse(localStorage.getItem("vc-orig"))||"badalona";ONEAR=JSON.par
 // MAQUETA 1.1: «Lo que tengo» (abono de Rodalies, Abono Único, T-usual/T-jove/T-casual)
 let TENGO={rod:!NOAB,unico:false,tm:true};try{const t=JSON.parse(localStorage.getItem("vc-tengo"));if(t)TENGO=t}catch(e){}
 function mqTengo(){NOAB=!(TENGO.rod||TENGO.unico);TM=!!TENGO.tm}mqTengo();
+let HOMEPT=null;try{HOMEPT=JSON.parse(localStorage.getItem("vc-aloj-pt"))}catch(e){}
+const MQAL={casa:["🏠","casa","Volver a casa"],hotel:["🏨","hotel","Volver al hotel"],apto:["🏢","apartamento","Volver al apartamento"],camping:["⛺","camping","Volver al camping"],otro:["🛏️","alojamiento","Volver al alojamiento"]};
+let ALOJ="casa";try{ALOJ=JSON.parse(localStorage.getItem("vc-aloj"))||"casa"}catch(e){}if(!MQAL[ALOJ])ALOJ="casa";
+const mqAl=()=>MQAL[ALOJ];
+function mqPin(s,rr,fs,f){if(!HOMEPT)return "";const [x,y]=P(HOMEPT[0],HOMEPT[1]);
+ return `<g class="st mqpinmap"><circle cx="${f(x)}" cy="${f(y)}" r="${rr*1.3}" fill="#d1263b" stroke="#fff" stroke-width="${2.5*s}"/><text x="${f(x)}" y="${f(y-rr*0.9)}" text-anchor="middle" font-size="${fs*2.6}" stroke-width="0">📌</text><text x="${f(x)}" y="${f(y+fs*1.9)}" text-anchor="middle" font-size="${fs*1.05}" stroke-width="${4*s}" style="fill:var(--ink);font-weight:800">Tu ${mqAl()[1]}</text></g>`}
 const mqPass=L=>TENGO.unico?L.map(l=>l[0]=="train"&&!l[5]&&!LN[l[1]].bus?[...l.slice(0,5),1,(l[6]?l[6]+" ":"")+"Con tu Abono Único."]:l):L;
 if(OMODE!="cerca"&&!OSH[OMODE])OMODE="badalona";
 const OBASE=()=>OMODE=="cerca"?(ONEAR||"badalona"):OMODE;
@@ -1258,7 +1265,7 @@ function drawPins(){
  const BCN=[null,41.3869,2.170],[cx,cy]=xy(BCN);boxes.push([cx-rr,cy-rr,cx+rr,cy+rr]);
  let o=`<rect class="bcn" x="${f(cx-rr*.8)}" y="${f(cy-rr*.8)}" width="${f(rr*1.6)}" height="${f(rr*1.6)}" rx="${f(rr*.35)}" stroke-width="${2*s}"/>`;
  const btx=mob&&!sel?ONM():ONM()+" · salida",[bx,by]=xy(OR()),bl=place(OR(),btx,fs*1.08,1);
- o+=`<g class="st"><circle cx="${f(bx)}" cy="${f(by)}" r="${rr*1.6}" fill="var(--acc)" stroke="#fff" stroke-width="${2.5*s}"/><text x="${f(bl[0])}" y="${f(bl[1])}" text-anchor="${bl[2]}" font-size="${fs*1.08}" stroke-width="${4*s}" style="fill:var(--ink);font-weight:700">${btx}</text></g>`;
+ o+=`<g class="st"><circle cx="${f(bx)}" cy="${f(by)}" r="${rr*1.6}" fill="var(--acc)" stroke="#fff" stroke-width="${2.5*s}"/><text x="${f(bl[0])}" y="${f(bl[1])}" text-anchor="${bl[2]}" font-size="${fs*1.08}" stroke-width="${4*s}" style="fill:var(--ink);font-weight:700">${btx}</text></g>`+mqPin(s,rr,fs,f);
  const sl={};if(sel)sl[sel]=place(sel,ST[sel][0],fs*1.25,1);
  stations.forEach(k=>{const L=place(k,ST[k][0],fs*.95,0);o+=`<g class="st"><circle cx="${f(xy(k)[0])}" cy="${f(xy(k)[1])}" r="${rr*1.1}" fill="#fff" style="stroke:${LN[legs.find(l=>l[2]==k||l[3]==k)[1]].c}" stroke-width="${3*s}"/>${L?`<text x="${f(L[0])}" y="${f(L[1])}" text-anchor="${L[2]}" font-size="${fs*.95}" stroke-width="${3.5*s}">${ST[k][0]}</text>`:""}</g>`});
  {const L=place(BCN,"Barcelona",fs*1.05,0);if(L)o+=`<text class="bcn-t" x="${f(L[0])}" y="${f(L[1])}" text-anchor="${L[2]}" font-size="${fs*1.05}" stroke-width="${4*s}">Barcelona</text>`}
@@ -2447,12 +2454,13 @@ onmPaint();if(OR()!="badalona"||NOAB)setTimeout(oApply,0);
 
 // ---------- MAQUETA 1.1: «Tu salida» con buscador, GPS y tu casa; botón «Volver a casa» ----------
 const MQDEMO=[41.2385,1.8080];
-const MQAL={casa:["🏠","casa","Volver a casa"],hotel:["🏨","hotel","Volver al hotel"],apto:["🏢","apartamento","Volver al apartamento"],camping:["⛺","camping","Volver al camping"],otro:["🛏️","alojamiento","Volver al alojamiento"]};
-let ALOJ="casa";try{ALOJ=JSON.parse(localStorage.getItem("vc-aloj"))||"casa"}catch(e){}if(!MQAL[ALOJ])ALOJ="casa";
-const mqAl=()=>MQAL[ALOJ];
+
 function mqHomeBtn(){const b=document.getElementById("mqhome");if(b)b.innerHTML=`<span aria-hidden="true">${mqAl()[0]}</span> ${mqAl()[2]}`}
 const mqNear=ll=>{let b="badalona",bd=1e12;MQO.forEach(k=>{const d=hav(ll,kLL(k));if(d<bd){bd=d;b=k}});return [b,bd]};
 const mqX='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const mqWalk=pt=>Math.max(1,Math.round(hav(pt,kLL(HOME))*1.3/75));
+const mqDist=pt=>{const d=hav(pt,kLL(HOME));return d<1000?Math.round(d/10)*10+" m":(d/1000).toFixed(1).replace(".",",")+" km"};
+function mqSavePin(ll){HOMEPT=ll;HOME=mqNear(ll)[0];lsSet("vc-aloj-pt",HOMEPT);lsSet("vc-casa",HOME);document.getElementById("oBody").innerHTML=oBody();oApply();toast(`📌 ${mqAl()[1][0].toUpperCase()+mqAl()[1].slice(1)} marcado`,`Lo verás en el mapa. Para volver, la estación más cercana es ${ST[HOME][0]} (${mqDist(ll)}).`)}
 const mqLines=k=>[...new Set(Object.entries(LN).filter(([lk,l])=>lineKind(lk,l)=="train"&&l.ks.includes(k)).map(([lk,l])=>l.n))].join(" · ");
 function mqRes(q){q=norm(q.trim());const sc=k=>{const n=norm(ST[k][0]),o=OTROSN[k]?norm(OTROSN[k]):"";return !q?1:n.startsWith(q)?4:(" "+n).includes(" "+q)?3:n.includes(q)?2:(" "+o).includes(" "+q)?2:0};
  const ks=MQO.filter(k=>sc(k)).sort((a,b)=>sc(b)-sc(a));const cur=OMODE=="cerca"?null:OMODE;
@@ -2468,7 +2476,9 @@ oBody=function(){const R=(n,v,t,c)=>`<label><input type="radio" name="${n}" valu
  <fieldset><legend>🛏️ Dónde duermes</legend>
  <div class="mqal" role="group" aria-label="Tipo de alojamiento">${Object.entries(MQAL).map(([k,a])=>`<button type="button" data-mqal="${k}" aria-pressed="${k==ALOJ}">${a[0]} ${a[1][0].toUpperCase()+a[1].slice(1)}</button>`).join("")}</div>
  <label class="mqlab" for="mqHome">Estación más cercana a tu ${mqAl()[1]}</label><select class="mqsel" id="mqHome">${mqOpts(HOME)}</select>
- <button type="button" class="mqlnk" id="mqHomeHere">📍 Estoy en mi ${mqAl()[1]}: usar la estación más cercana</button>
+ ${HOMEPT?`<p class="mqpin">📌 Tu ${mqAl()[1]} está marcado en el mapa, a ${mqDist(HOMEPT)} de la estación de ${esc(ST[HOME][0])}. <button type="button" class="mqlnk" id="mqPinOff" style="display:inline;padding:0">Quitar la marca</button></p>`:""}
+ <button type="button" class="mqbig" id="mqHomeHere">📌 Estoy en mi ${mqAl()[1]}: marcarlo aquí</button>
+ <button type="button" class="mqlnk" id="mqHomeDemo">Maqueta: marcar un hotel de ejemplo en Girona</button>
  <p class="opn">El botón «${mqAl()[2]}» siempre te lleva aquí. Si viajas varios días, cámbialo cada vez que cambies de alojamiento.</p></fieldset>
  <fieldset><legend>🎫 Lo que tengo</legend>
  ${[["rod","Abono de Rodalies","Mensual de 20 € o jove de 10 €. Todos los trenes de Rodalies (R1, R2, R3…), no los regionales."],["unico","Abono Único","Rodalies y también los trenes regionales de Catalunya (Girona, Tarragona, Lleida…)."],["tm","T-usual, T-jove o T-casual","Metro y buses de Barcelona."]].map(([k,t,s])=>`<label class="mqchk"><input type="checkbox" name="mqt" value="${k}"${TENGO[k]?" checked":""}><span><b>${t}</b><small>${s}</small></span></label>`).join("")}
@@ -2478,11 +2488,11 @@ function mqSetO(k){OMODE=k;lsSet("vc-orig",k);oApply();const sh=document.getElem
 function mqGps(){if(TR){toast("Tienes un viaje en curso","Termínalo para cambiar desde dónde sales.");return}
  OMODE="cerca";lsSet("vc-orig","cerca");if(ME){ONEAR=null;oNear()}else{try{gpsOn()}catch(x){}}oApply();const sh=document.getElementById("oSheet");if(sh)sh.hidden=true;
  if(ME)toast("Sales desde la estación más cercana",OSH[ONEAR]||"");else{toast("Buscando dónde estás…","Cuando el GPS te encuentre, pongo tu estación más cercana.");setTimeout(()=>{if(!ME)toast("Sin ubicación todavía","En la maqueta puedes probar con la posición de ejemplo en «Cambiar».")},7000)}}
-function mqSteps(L){return `<ol class="steps">${L.map(l=>{const ln=LN[l.ln],c=ln.c;return `<li class="step${c=="var(--reg)"?" rg":""}" style="--c:${c}"><div class="ic">${IC[l.kind]||IC.train}</div><div><h4>${l.kind=="walk"?"Camina":(/^Bus/.test(ln.n)?"Coge el":verb[l.kind])}${l.kind=="walk"?"":` <span class="badge${c=="#f2b300"?" dk":c=="var(--reg)"?" rg":""}">${esc(ln.n)}</span>`}</h4><p>En <b>${esc(ST[l.from][0])}</b> → ${l.kind=="walk"?"hasta":"bájate en"} <b style="color:var(--ink)">${esc(ST[l.to][0])}</b> · <span class="mins">≈ ${hm(Math.max(1,Math.round(l.t)))}</span></p></div></li>`}).join("")}<li class="step" style="--c:var(--acc)"><div class="ic">${IC.flag}</div><div><h4>Llegas a ${esc(ST[HOME][0])}, junto a tu ${mqAl()[1]}</h4></div></li></ol>`}
+function mqSteps(L,w){return `<ol class="steps">${L.map(l=>{const ln=LN[l.ln],c=ln.c;return `<li class="step${c=="var(--reg)"?" rg":""}" style="--c:${c}"><div class="ic">${IC[l.kind]||IC.train}</div><div><h4>${l.kind=="walk"?"Camina":(/^Bus/.test(ln.n)?"Coge el":verb[l.kind])}${l.kind=="walk"?"":` <span class="badge${c=="#f2b300"?" dk":c=="var(--reg)"?" rg":""}">${esc(ln.n)}</span>`}</h4><p>En <b>${esc(ST[l.from][0])}</b> → ${l.kind=="walk"?"hasta":"bájate en"} <b style="color:var(--ink)">${esc(ST[l.to][0])}</b> · <span class="mins">≈ ${hm(Math.max(1,Math.round(l.t)))}</span></p></div></li>`}).join("")}${w?`<li class="step" style="--c:var(--mut)"><div class="ic">${IC.walk}</div><div><h4>Camina hasta tu ${mqAl()[1]}</h4><p>Desde la estación de <b>${esc(ST[HOME][0])}</b> · <span class="mins">≈ ${w} min</span> (${mqDist(HOMEPT)})</p></div></li>`:""}<li class="step" style="--c:var(--acc)"><div class="ic">📌</div><div><h4>${w?`Llegas a tu ${mqAl()[1]}`:`Llegas a ${esc(ST[HOME][0])}, junto a tu ${mqAl()[1]}`}</h4></div></li></ol>`}
 function mqHomeBody(from,how){
  const info=how=="gps"?`Estación más cercana a ti: <b>${esc(ST[from][0])}</b>`:how=="demo"?`Posición de ejemplo · estación más cercana: <b>${esc(ST[from][0])}</b>`:how=="busy"?"Buscando dónde estás…":how=="err"?"No tengo tu ubicación: elige dónde estás.":"Elige dónde estás.";
  let body;if(from==HOME)body=`<p class="mqok">Ya estás junto a tu ${mqAl()[1]} (${esc(ST[HOME][0])}). 🙂</p>`;
- else{const L=route(MQE,from,HOME)||[];body=`${mqSteps(L)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0)))}</b></p><p class="mqhint">En la 1.1 real, aquí saldrán los próximos trenes en vivo (hora, andén y retraso), el último tren del día y el aviso antes de bajar. Con «▶ Empezar» te guiará como en los viajes.</p>`}
+ else{const L=route(MQE,from,HOME)||[];const w=HOMEPT&&hav(HOMEPT,kLL(HOME))>120?mqWalk(HOMEPT):0;body=`${mqSteps(L,w)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0))+w)}</b></p><p class="mqhint">En la 1.1 real, aquí saldrán los próximos trenes en vivo (hora, andén y retraso), el último tren del día y el aviso antes de bajar. Con «▶ Empezar» te guiará como en los viajes.</p>`}
  return `<p class="mqinfo">${info}</p><button type="button" class="mqbig" id="mqhGps">📍 Buscar dónde estoy</button><button type="button" class="mqlnk" id="mqhDemo">Maqueta: probar con una posición de ejemplo (Sitges)</button>
  <label class="mqlab" for="mqFrom">¿Dónde estás?</label><select class="mqsel" id="mqFrom">${mqOpts(from)}</select>
  <p class="mqlab">De ${esc(ST[from][0])} a ${esc(ST[HOME][0])}</p>${body}
@@ -2498,11 +2508,15 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("#mqUseGps")||t.closest("#mqgps")){mqGps();return}
  if(t.closest("#mqDemoO")){if(TR){toast("Tienes un viaje en curso","Termínalo para cambiar desde dónde sales.");return}const [k,d]=mqNear(MQDEMO);OMODE="cerca";ONEAR=k;lsSet("vc-orig","cerca");lsSet("vc-orig-cerca",k);oApply();document.getElementById("oSheet").hidden=true;toast("Posición de ejemplo",`Estación más cercana: ${ST[k][0]} (a ${Math.round(d)} m)`);return}
  const al=t.closest("[data-mqal]");if(al){ALOJ=al.dataset.mqal;lsSet("vc-aloj",ALOJ);mqHomeBtn();document.getElementById("oBody").innerHTML=oBody();return}
- if(t.closest("#mqHomeHere")){const b=t.closest("#mqHomeHere");b.textContent="Buscando dónde estás…";mqWhere(k=>{if(k){HOME=k;lsSet("vc-casa",HOME);document.getElementById("oBody").innerHTML=oBody();toast(`${mqAl()[0]} Guardado`,`Tu ${mqAl()[1]} queda junto a ${ST[k][0]}.`)}else{b.textContent="No tengo tu ubicación: elige la estación en la lista.";}});return}
+ if(t.closest("#mqHomeHere")){const b=t.closest("#mqHomeHere");b.textContent="Buscando dónde estás…";
+  const ok=ll=>mqSavePin(ll),ko=()=>{b.textContent="No tengo tu ubicación: elige la estación en la lista."};
+  if(ME&&ME.ll)ok(ME.ll);else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ko,{enableHighAccuracy:true,timeout:10000});else ko();return}
+ if(t.closest("#mqHomeDemo")){mqSavePin([41.9852,2.8237]);return}
+ if(t.closest("#mqPinOff")){HOMEPT=null;lsSet("vc-aloj-pt",null);document.getElementById("oBody").innerHTML=oBody();oApply();return}
  if(t.closest("#mqhome")){const f=TR?OR():OBASE();mqHome(f,"busy");mqWhere((k,how)=>mqHome(k||f,k?how:"err"));return}
  if(t.closest("#mqhGps")){document.querySelector("#mqhBody .mqinfo").textContent="Buscando dónde estás…";mqWhere((k,how)=>mqHome(k||document.getElementById("mqFrom").value,k?how:"err"));return}
  if(t.closest("#mqhDemo")){mqHome(mqNear(MQDEMO)[0],"demo");return}});
-document.addEventListener("change",e=>{const t=e.target;if(t.name=="mqt"){TENGO[t.value]=t.checked;if(t.value=="unico"&&t.checked){TENGO.rod=false;const r=document.querySelector('input[name=mqt][value=rod]');if(r)r.checked=false}if(t.value=="rod"&&t.checked){TENGO.unico=false;const u=document.querySelector('input[name=mqt][value=unico]');if(u)u.checked=false}lsSet("vc-tengo",TENGO);mqTengo();oApply()}if(t.id=="mqHome"){HOME=t.value;lsSet("vc-casa",HOME)}if(t.id=="mqFrom")mqHome(t.value,"pick")});
+document.addEventListener("change",e=>{const t=e.target;if(t.name=="mqt"){TENGO[t.value]=t.checked;if(t.value=="unico"&&t.checked){TENGO.rod=false;const r=document.querySelector('input[name=mqt][value=rod]');if(r)r.checked=false}if(t.value=="rod"&&t.checked){TENGO.unico=false;const u=document.querySelector('input[name=mqt][value=unico]');if(u)u.checked=false}lsSet("vc-tengo",TENGO);mqTengo();oApply()}if(t.id=="mqHome"){HOME=t.value;lsSet("vc-casa",HOME);HOMEPT=null;lsSet("vc-aloj-pt",null);document.getElementById("oBody").innerHTML=oBody();oApply()}if(t.id=="mqFrom")mqHome(t.value,"pick")});
 document.addEventListener("input",e=>{if(e.target.id=="mqQ")document.getElementById("mqRes").innerHTML=mqRes(e.target.value)});
 // el viaje guiado de la maqueta solo sale de Badalona y Barcelona (como la 1.0.16)
 {const _ts=tripStart;tripStart=function(id){if(!R1O.has(OBASE())){toast("En la maqueta, el viaje guiado sale de Badalona o Barcelona",`En la 1.1 real te guiará también desde ${ONM()}.`);return}return _ts.apply(this,arguments)}}
