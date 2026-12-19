@@ -492,7 +492,7 @@ body.mfon{overflow:hidden}
 .opn{margin:-4px 0 12px;color:var(--mut);font-size:14px}
 .opc{display:flex;flex-wrap:wrap;gap:8px}.opc label{position:relative}.opc input{position:absolute;opacity:0;inset:0}
 .opc span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
-.osal{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:6px 16px 0;padding:10px 14px;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}.osal .ost{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2;font-size:.85em;font-weight:500;opacity:.95}.osal .ost b{font-size:1.18em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.osal .oc{white-space:nowrap}.osal .oc{color:var(--acc);font-weight:700}
+.osal{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:6px 16px 0;padding:10px 14px;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer}.osal .ost{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2;font-size:.85em;font-weight:500;opacity:.95}.osal .ost b{font-size:1.18em;font-weight:800;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.osal .oc{white-space:nowrap}.osal .oc{color:var(--acc);font-weight:700}
 .opc #oNearT{display:inline;min-height:0;padding:0 0 0 .3em;border:0;border-radius:0;background:none;font-weight:500;color:inherit;cursor:inherit}.opc input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}.opc input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .ops span{color:#e8a400;letter-spacing:1px}.ops span.opno{color:var(--ink);letter-spacing:0}.ops input:checked+span{color:#fff}
 .opt{display:block;font-weight:700;margin:0 0 14px;line-height:1.3}.opt textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical}
@@ -667,7 +667,7 @@ body.mfon{overflow:hidden}
 #tpb{padding-top:4px}
 .tpo .tph{display:inline-flex;align-items:center;gap:4px}.tpo .tph select{font:inherit;font-weight:600;padding:6px 8px;border-radius:8px;border:1px solid #c9c9c9;background:#fff;color:#111}
 /* 1.1.0: salida, alojamiento y vuelta */
-.mqob{display:flex;align-items:center;gap:8px;margin:6px 16px 0}.mqob .osal{margin:0;width:auto;flex:1}
+.onow{margin:2px 0 12px;font-size:.9em;opacity:.9}.onow b{display:block;font-size:1.35em;line-height:1.2;margin-top:2px;opacity:1}.mqob{display:flex;align-items:center;gap:8px;margin:6px 16px 0}.mqob .osal{margin:0;width:auto;flex:1}
 .mqgps{flex:none;width:52px;height:52px;align-self:center;border-radius:14px;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);display:grid;place-items:center;cursor:pointer}
 .mqhome{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;padding:12px 20px;min-height:48px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 15px "Plus Jakarta Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
 body.tripon .mqhome{display:none}
@@ -2443,7 +2443,7 @@ function oBody(){const R=(n,v,t,c)=>`<label><input type="radio" name="${n}" valu
  <fieldset><legend>¿Tienes abono de Rodalies?</legend><div class="opc">${R("vcab","si","Sí, tengo abono",!NOAB)}${R("vcab","no","No, compro billetes",NOAB)}</div>
  <p class="opn" style="margin-top:10px">Sin abono, cada tramo muestra el precio del billete sencillo y el total del viaje.</p></fieldset>
  <button type="button" class="opsend" id="oOk">Listo</button></form>`}
-function oSheet(){if(TR){toast("Tienes un viaje en curso","Termínalo para cambiar desde dónde sales o el abono.");return}
+function oSheet(){if(TR){toast("Sales desde "+(ST[OR()]||[ONM()])[0],"Tienes un viaje en curso: termínalo para cambiar desde dónde sales o el abono.");return}
  let sh=document.getElementById("oSheet");
  if(!sh){document.body.insertAdjacentHTML("beforeend",'<div class="ths" id="oSheet" role="dialog" aria-modal="true" aria-label="Tu salida" hidden><div class="thsb opsb"><div class="thh"><b>Tu salida</b><button type="button" class="thx" id="oClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="oBody"></div></div></div>');
   sh=document.getElementById("oSheet");sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("#oClose")||e.target.closest("#oOk"))sh.hidden=true})}
@@ -2470,7 +2470,7 @@ function mqRes(q){q=norm(q.trim());const sc=k=>{const n=norm(ST[k][0]),o=OTROSN[
  return ks.map(k=>`<li><button type="button" data-mqo="${k}" aria-current="${k==cur}"><span>${esc(ST[k][0])}</span><small>${esc(mqLines(k))}</small></button></li>`).join("")||`<li class="mqnone">Ninguna estación con ese nombre.</li>`}
 const mqOpts=sel=>MQO.map(k=>`<option value="${k}"${k==sel?" selected":""}>${esc(ST[k][0])}</option>`).join("");
 oBody=function(){const R=(n,v,t,c)=>`<label><input type="radio" name="${n}" value="${v}"${c?" checked":""}><span>${t}</span></label>`;
- return `<form class="opf" onsubmit="return false"><fieldset><legend>¿Desde dónde sales?</legend>
+ return `<p class="onow">Ahora sales desde<b>${esc((ST[OR()]||[ONM()])[0])}</b></p><form class="opf" onsubmit="return false"><fieldset><legend>¿Desde dónde sales?</legend>
  <button type="button" class="mqbig" id="mqUseGps"${OMODE=="cerca"?' aria-pressed="true"':""}>📍 Estación más cercana a mí${OMODE=="cerca"&&ONEAR?` (ahora: ${esc(OSH[ONEAR])})`:""}</button>
  <input type="search" class="mqq" id="mqQ" placeholder="Busca una estación (Sitges, Girona, Vic…)" aria-label="Buscar estación" autocomplete="off">
  <ul class="mqres" id="mqRes">${mqRes("")}</ul>
