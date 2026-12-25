@@ -1,0 +1,22 @@
+// Pasarela con el motor del viaje (motor.html): GPS en segundo plano, voz, avisos, trenes en vivo y cambios de plan.
+// Vive en su propio marco, siempre en marcha; se ve solo durante un viaje o al pedir «Volver a casa».
+window.Motor = (() => {
+const $ = i => document.getElementById(i), f = $('motor'), todo = $('todo'), cola = []; let M = null, viaje = null, modo = '', carga = null;
+const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const pide = (n, ...a) => M ? M[n](...a) : (cola.push([n, a]), arranca()); // lo que se pide antes de tiempo se hace al cargar
+function arranca() { return carga ||= new Promise(ok => { window.__motorListo = m => { M = m; for (const [n, a] of cola.splice(0)) M[n](...a); ok(m); }; f.src = 'motor.html'; }); }
+function ver(m) { if (modo === m) return; const antes = modo; modo = m; f.hidden = !m; f.className = m; f.style.pointerEvents = m ? 'auto' : 'none'; $('casa').inert = !!m || !todo.classList.contains('mapa'); if (m && !antes) try { history.pushState({ motor: 1 }, ''); } catch { } if (m) f.contentWindow.focus(); pastilla(); }
+let ignora = 0; function cierra() { if (!modo) return; ver(''); if (history.state?.motor) { ignora++; history.back(); } window.Mapa?.pide(); }
+addEventListener('popstate', e => { if (ignora) { ignora--; e.stopImmediatePropagation(); return; } if (modo) { e.stopImmediatePropagation(); if (modo === 'hoja') M?.cierraHojas(); ver(''); window.Mapa?.pide(); } }, true);
+function pastilla() { const b = $('sigueV'); b.hidden = !viaje || modo === 'viaje' || !todo.classList.contains('mapa'); if (viaje) b.textContent = viaje.t; todo.classList.toggle('en-viaje', !!viaje); }
+$('sigueV').onclick = () => ver('viaje');
+return {
+  carga: arranca, get viaje() { return viaje; }, get modo() { return modo; }, get listo() { return !!M; }, pastilla,
+  empieza(id) { arranca().then(() => { ver('viaje'); M.empieza(id); }); }, casa() { arranca().then(() => { ver('hoja'); M.casa(); }); },
+  salida: o => M && M.salida(o), tengo: t => M && M.tengo(t), duermo: x => M && M.duermo(x), visto: id => M ? M.visto(id) : 0, info: id => arranca().then(m => m.info(id)), ev: (...a) => pide('ev', ...a),
+  // lo que avisa el motor
+  estado(v) { const habia = !!viaje; viaje = v; if (!v && modo === 'viaje') cierra(); if (v && !habia && !modo && todo.classList.contains('mapa')) ver('viaje'); pastilla(); },
+  sinHojas() { if (modo === 'hoja') cierra(); }, conHoja() { if (!modo && todo.classList.contains('mapa')) ver('hoja'); }, esconde: cierra, aviso(t) { window.Mapa?.avisa(t); },
+  pendiente: () => !!lee('vc-viaje', null)
+};
+})();

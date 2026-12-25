@@ -1,0 +1,53 @@
+/* El viaje guiado y sus ventanas, con el aspecto nuevo. Solo se aplica cuando el motor va dentro de la portada (html.n) */
+@font-face{font-family:Cond;src:url(cond.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:Texto;src:url(texto.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+html.n{--bg:#0c2329;--card:#0c2329;--ink:#fff4e6;--mut:#d9c3ad;--line:#fff4e62e;--acc:#ffb469;--ok:#8fd6a4;--azul:#ffb469;--tin:#0c2329;--cap:#143239;color-scheme:dark}
+html.n[data-luz=noche]{--bg:#091123;--card:#091123;--mut:#c3c3d8;--tin:#091123;--cap:#16223f}
+html.n[data-luz=lluvia]{--bg:#18242b;--card:#18242b;--mut:#c6ced0;--tin:#18242b;--cap:#25353d}
+html.n[data-luz=dia]{--bg:#f3f8f6;--card:#f3f8f6;--ink:#10313a;--mut:#48646b;--line:#10313a2e;--acc:#b1430a;--azul:#ffa552;--tin:#0c2329;--cap:#fff;color-scheme:light}
+html.n,html.n body{height:100%;margin:0;padding:0!important;background:transparent!important;overflow:hidden;font:450 1rem/1.4 Texto,"Segoe UI",Roboto,sans-serif}
+html.n body>*:not(.band):not(.ths):not(#updBox),html.n .band>*:not(.wrap):not(.trip):not(.vtoast):not(.ths),html.n .wrap>*:not(.mapcol),html.n .mapcol .mbot,html.n .mctl,html.n #mapbox>svg,html.n .mhint{display:none!important}
+html.n .band,html.n .wrap{display:block;margin:0;padding:0;max-width:none;width:auto;border:0;background:none}
+html.n .mapcol{position:fixed;inset:0;display:none}
+html.n body.tripon .mapcol{display:block}
+html.n .mapbox,html.n #mapbox{position:absolute;inset:0;border:0;border-radius:0;height:100%!important;width:100%!important;aspect-ratio:auto;max-height:none;min-height:0;box-shadow:none;background:var(--bg)}
+html.n .lm{display:block;background:var(--bg)}
+html.n .mtop{position:absolute;z-index:3;left:14px;top:calc(12px + env(safe-area-inset-top));display:block;width:auto}
+html.n .mtop>.led{width:112px;padding:0!important;border:2px solid #0006;border-radius:12px;box-shadow:0 2px 14px #0006}
+html.n .maplibregl-ctrl-attrib{font-size:10px}
+/* panel del viaje */
+html.n .trip{max-width:620px;max-height:58%;padding:0 20px max(18px,env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -10px 40px #0004;scrollbar-width:none}
+html.n .trip::-webkit-scrollbar{display:none}
+html.n .tph{margin:0 -20px;padding:14px 20px 8px;background:var(--card);border:0;border-radius:24px 24px 0 0;gap:8px}
+html.n .tph b{font:560 .92rem/1.3 Texto,sans-serif;color:var(--mut)}
+html.n .tpph{background:none;color:var(--mut);padding:0;font:450 .82rem/1.2 Texto,sans-serif}
+html.n .tph button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:560 .95rem Texto,sans-serif}
+html.n .trip h3,html.n .thh b{font:760 1.9rem/1.08 Cond,"Arial Narrow",sans-serif;letter-spacing:-.005em;color:var(--ink);margin:4px 0 6px;text-wrap:balance}
+html.n .trip p,html.n .ths p{font-size:1rem}
+html.n .tpk,html.n .tpm2{color:var(--mut);font-size:.92rem!important;font-weight:450}
+html.n .tpbtn,html.n .opsend,html.n .mqbig{min-height:48px;border-radius:12px;border:0;background:var(--azul);color:var(--tin);font:650 1rem Texto,sans-serif;box-shadow:none}
+html.n .tpbtn.alt,html.n .tpo button,html.n .tpf button{border:1px solid var(--line);background:none;color:var(--ink);font:560 1rem Texto,sans-serif;min-height:44px;border-radius:12px}
+html.n .tpo button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--tin)}
+html.n .tpl li{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:11px 0}
+html.n .tpl li:last-child{border-bottom:0}
+html.n .tpl li b{font:740 1.4rem/1 Cond,sans-serif}
+html.n .tpl li span{font-size:1rem}html.n .tpl li em{color:var(--acc);font-weight:600}html.n .tpl li small{color:var(--mut);font-size:.9rem}
+html.n .tpl li .tw{min-height:44px;border:1px solid var(--line);border-radius:12px;font:560 .92rem Texto,sans-serif;padding:0 14px}
+html.n .tpl li .tw.on{background:var(--azul);border-color:var(--azul);color:var(--tin)}
+html.n .tpdst,html.n .twbox,html.n .tplast,html.n .twh,html.n .mqhint,html.n .avs,html.n .planb{background:var(--cap);border:0;border-radius:14px;color:var(--ink);padding:12px 14px;font-size:.97rem}
+html.n .tpchg,html.n .tpmenu{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+html.n .tpf{border-color:var(--line);color:var(--mut);font-size:.86rem;gap:10px}
+html.n .tpw{min-height:44px}html.n .tpw input{width:20px;height:20px;accent-color:#e0661c}
+html.n .tpsx{font:560 1rem Texto,sans-serif;min-height:44px}
+html.n .lt,html.n .tpe{color:light-dark(#b91c1c,#ffa08c)}html.n .tpok{color:light-dark(#146b36,#8fd6a4)}
+/* ventanas */
+html.n .ths{background:#0007;z-index:3000}
+html.n .thsb{width:min(620px,100%);max-height:86%;overflow:auto;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 20px max(20px,env(safe-area-inset-bottom))}
+html.n .thx{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);flex:none}
+html.n .mqsel,html.n .mqq,html.n .opt textarea,html.n .tpo select,html.n .tpvs select{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--cap);color:var(--ink);font:450 1rem Texto,sans-serif}
+html.n .mqlab{font:560 .95rem Texto,sans-serif;color:var(--mut)}html.n .mqinfo{font-size:1.05rem}
+html.n .opn,html.n .opc span,html.n .opt,html.n .opf legend{font-family:Texto,sans-serif}html.n .opc input:checked+span{background:var(--azul);border-color:var(--azul);color:var(--tin)}
+html.n .steps{--card:var(--bg)}html.n .steps h4{font-family:Texto,sans-serif}
+html.n .vtoast{background:var(--cap);color:var(--ink);border-radius:16px;top:calc(12px + env(safe-area-inset-top))}html.n .vtoast b{font:740 1.25rem/1.1 Cond,sans-serif}
+html.n #updBox{background:var(--cap)!important;color:var(--ink)!important;font-family:Texto,sans-serif!important}html.n #updBox b{font-family:Cond,sans-serif!important}html.n #updBox span{color:var(--ink)!important}
+html.n :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
