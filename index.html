@@ -27,10 +27,15 @@
    <button id="desde" type="button"><span>Desde</span> <b id="desdeN">Badalona</b></button>
    <button class="cuad" id="gps" type="button" aria-label="Salir desde la estación más cercana a donde estoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" class="ll"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   </div>
+  <i id="trenito" hidden></i>
+  <div id="tablero" hidden><button id="tabB" type="button" aria-label="Pantalla de la estación"><canvas id="tabC"></canvas></button></div>
   <div id="abajo">
+   <button id="asa" type="button" aria-label="Bajar las fotos para ver el mapa" aria-expanded="true"></button>
    <div id="fila"><nav id="zonas" aria-label="Zonas"></nav></div>
    <div id="carril" aria-label="Lugares"></div>
+   <button id="deja" type="button" aria-label="Quitar este pueblo y ver todos"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
+  <button id="calles" type="button">Calles y GPS</button>
   <button id="volver" type="button">Volver a casa</button>
   <section id="viaje" aria-label="Viaje en curso" hidden></section>
  </div>

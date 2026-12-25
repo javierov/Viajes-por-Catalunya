@@ -68,3 +68,8 @@ html.n .teta{background:none;color:var(--ink);padding:4px 0 8px;border-radius:0}
 html.n .tsum{background:var(--cap);border:0;border-radius:16px;justify-items:start;text-align:left;padding:14px 16px;gap:4px}
 html.n .tsum .tsl{color:var(--mut);font-size:.92rem;font-weight:450}html.n .tsum .tsd{font:760 2rem/1.05 Cond,"Arial Narrow",sans-serif}html.n .tsum .tst,html.n .tsum .tsx{font-size:1rem;color:var(--ink)}
 html.n #tpb p{font-size:1rem}html.n .trip h3 .badge{vertical-align:.18em;font-size:.95rem}
+/* calles y GPS sin viaje en marcha */
+html.n body.calles .mapcol{display:block}html.n body.calles .mtop{display:none}
+html.n .cab{display:none}html.n body.calles .cab{position:absolute;z-index:4;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:none}
+html.n .cab button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:560 .95rem Texto,sans-serif;white-space:nowrap}
+html.n .cab #cbX{margin-right:auto}html.n .cab [hidden]{display:none}

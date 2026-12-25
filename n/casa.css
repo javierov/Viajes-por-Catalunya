@@ -189,7 +189,7 @@ h3{margin-top:20px;font:700 1.25rem/1.1 Cond,"Arial Narrow",sans-serif;color:var
 #motor{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;background:transparent}
 #motor.viaje{background:var(--agua);animation:sube .42s cubic-bezier(.2,.75,.2,1)}
 #sigueV{position:absolute;left:14px;right:14px;top:calc(122px + env(safe-area-inset-top));z-index:5;min-height:46px;padding:0 16px;border-radius:12px;background:var(--boton);color:var(--ink);font-weight:620;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 12px #0005}
-.en-viaje.fuera #volver{opacity:0;pointer-events:none}
+.en-viaje.fuera #volver,.en-viaje #calles{opacity:0!important;pointer-events:none!important}
 .ajustes{margin:2px 0 14px}.ajustes .enmapa{padding:0 14px}
 a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
 .enlace{color:var(--sol);text-underline-offset:3px}.enl{display:flex;flex-wrap:wrap;gap:4px 20px}.enl .enlace{min-height:44px;display:inline-flex;align-items:center}
@@ -197,3 +197,25 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 .tipos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.tipos button{height:44px;padding:0 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--raya) 30%,transparent)}.tipos button[aria-pressed=true]{background:var(--boton);color:var(--ink);border-color:transparent;font-weight:620}
 .hola h3{margin-top:26px}.hola input[type=search]{width:100%;height:46px;margin-top:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--raya) 20%,transparent);background:var(--agua2);padding:0 14px}
 #fVis[aria-pressed=true]{background:color-mix(in srgb,var(--raya) 12%,transparent)}
+/* asa: bajar y subir las fotos */
+#abajo{touch-action:pan-x}#zonas,#carril{touch-action:pan-x}
+#asa{position:absolute;left:50%;top:-14px;width:96px;height:44px;margin-left:-48px;opacity:0;z-index:2}.lista #asa{opacity:1;pointer-events:auto}
+#asa::after{content:"";position:absolute;left:28px;right:28px;top:23px;height:4px;border-radius:2px;background:var(--hueso);opacity:.55}
+#abajo{padding-top:32px}
+#deja{display:none;position:absolute;right:14px;width:44px;height:44px;place-items:center;border-radius:12px;pointer-events:auto;background:rgb(var(--rgb) / .85);border:1px solid color-mix(in srgb,var(--raya) 12%,transparent)}
+.plegado.conlugar #fila,.plegado:not(.conlugar) #carril{display:none}
+.plegado #carril{padding-right:72px;scroll-padding-right:72px}
+.plegado .lug{width:calc(100% - 4px);display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-content:center;opacity:1}
+.plegado .lug img{grid-row:1/3;width:76px;height:64px;border-radius:12px}.plegado .lug b{margin-top:6px}
+.plegado.conlugar #deja{display:grid;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px)}
+.plegado #carril{gap:76px}
+#calles{position:absolute;left:14px;bottom:var(--ab,330px);z-index:5;height:36px;padding:0 14px;border-radius:18px;background:#fff4e6;color:#0c2329;font-weight:600;font-size:.88rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s;box-shadow:0 2px 12px #0007}#calles::after{content:"";position:absolute;inset:-5px}
+.lista.plegado #calles,.lista.fuera #calles{opacity:1;pointer-events:auto}.viaje #calles,.viaje #tablero{visibility:hidden}
+#trenito{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#trenito::after{content:"";position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;border:4px solid #e0661c;box-sizing:border-box;box-shadow:0 1px 6px #0006}
+/* pantalla de la estación */
+#tablero{position:absolute;right:14px;bottom:var(--ab,330px);width:128px;height:80px;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}.lista #tablero{opacity:1;pointer-events:auto}.fuera #tablero{transform:translateY(-48px)}.en-viaje #tablero{transform:none}#tablero,#tabB{width:104px;height:65px}.plegado #tablero,.plegado #tabB{width:128px;height:80px}
+#tabB{display:block;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #0007,0 3px 14px #0006;background:#07080a}#tabC{display:block;width:100%;height:100%}
+/* indicaciones de cada tramo */
+.ruta .ind{display:block;margin-top:5px;font-size:.95rem;line-height:1.38;color:var(--texto)}.ruta .pg{display:block;margin-top:3px;font-size:.93rem;font-weight:600;color:var(--sol)}.ruta .pg.in{color:var(--arena)}
+.tabizq #tablero{right:auto;left:14px}
+#tablero{z-index:2}

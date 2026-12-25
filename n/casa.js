@@ -41,7 +41,10 @@ const cam = { x: 0, y: 0, k: .5 }; let vuelo = null, sucio = true, tierra = 0;
 const zonaLibre = () => ({ a: 118, b: H - (arribaDe || H * .5) - 30, l: 30, r: 40 }); let arribaDe = 0;
 function encaja(pts, kmax = 1.9) { const z = zonaLibre(); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
   const w = W - z.l - z.r, h = z.b - z.a - 34, k = Math.min(kmax, w / Math.max(1, c - a), h / Math.max(1, d - b)); return { k, x: (a + c) / 2, y: (b + d) / 2 + (H / 2 - (z.a + 14 + z.b) / 2) / k }; }
-function vuela(a, ms = 750) { if (calmado.matches) ms = 1; vuelo = { a: { ...cam }, b: a, t0: 0, ms }; pide(); }
+const cajaT = izq => { const c = todo.classList, pl = c.contains('plegado'), w = pl ? 128 : 104, h = pl ? 80 : 65, b = H - arribaDe - (c.contains('fuera') && !c.contains('en-viaje') ? 48 : 0); return izq ? [10, b - h - 4, 18 + w, b + 4] : [W - 18 - w, b - h - 4, W, b + 4]; };
+// la pantalla de la estación se pone al otro lado si iba a tapar la ruta
+function lado(a) { const toca = izq => { const [x0, y0, x1, y1] = cajaT(izq); let n = 0; if (sel && RT) for (const { q } of RT.T) for (let i = 1; i < q.length; i++) for (let u = 0; u <= 1; u += .125) { const x = (q[i - 1][0] + (q[i][0] - q[i - 1][0]) * u - a.x) * a.k + W / 2, y = (q[i - 1][1] + (q[i][1] - q[i - 1][1]) * u - a.y) * a.k + H / 2; if (x > x0 && x < x1 && y > y0 && y < y1) n++; } return n; }; const d = toca(false); todo.classList.toggle('tabizq', d > 0 && toca(true) < d); }
+function vuela(a, ms = 750) { lado(a); if (calmado.matches) ms = 1; vuelo = { a: { ...cam }, b: a, t0: 0, ms }; pide(); }
 const P2 = (x, y) => [(x - cam.x) * cam.k + W / 2, (y - cam.y) * cam.k + H / 2];
 
 // ---------- dibujo
@@ -76,7 +79,7 @@ function pinta(t) {
   if (VJ) { Viaje.pinta(g, P2, tierra); g.globalAlpha = 1; if (mas) pide(); return; }
   // pueblos: foto redonda si cabe; si no, un punto
   marcas = []; const cajas = [], choca = (a, b, c, d) => cajas.some(q => a < q[2] && c > q[0] && b < q[3] && d > q[1]), Z = ZONAS.find(z => z[0] === zona)[2];
-  const [ox, oy] = P2(ori.x, ori.y); cajas.push([ox - 9, oy - 9, ox + 9, oy + 9]); g.globalAlpha = tierra; g.textBaseline = 'middle';
+  const [ox, oy] = P2(ori.x, ori.y); cajas.push([ox - 9, oy - 9, ox + 9, oy + 9]); if (!$('tablero').hidden) cajas.push(cajaT(todo.classList.contains('tabizq'))); g.globalAlpha = tierra; g.textBaseline = 'middle';
   const fz = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, letra = (n, x, y, tam, peso) => { g.font = `${peso} ${tam * fz}px Cond,"Arial Narrow",sans-serif`; g.lineWidth = 3.5; g.strokeStyle = C.halo; g.lineJoin = 'round'; g.strokeText(n, x, y); g.fillStyle = C.tinta; g.fillText(n, x, y); };
   const orden = D.filter(d => Z(d) || foco.has(d.id)).sort((a, b) => foco.has(b.id) - foco.has(a.id) || (IMP.includes(a.id) ? IMP.indexOf(a.id) : 99) - (IMP.includes(b.id) ? IMP.indexOf(b.id) : 99));
   const quien = [];
@@ -109,7 +112,7 @@ function llena(mant) {
   if (sel) lleva(sel, false); else { carril.scrollLeft = 0; marca(null); }
   red(); if (sel) armar(sel); mide(); general();
 }
-function marca(d) { const id = d && (d.dulce ? 'g' + d.i : d.id); todo.classList.toggle('fuera', !!d && !d.dulce && !!ruta(d)); $('volver').tabIndex = d ? 0 : -1; for (const h of hijos) h.classList.toggle('on', d ? h.dataset.id === id : true); }
+function marca(d) { const id = d && (d.dulce ? 'g' + d.i : d.id); todo.classList.toggle('fuera', !!d && !d.dulce && !!ruta(d)); todo.classList.toggle('conlugar', !!d); if (todo.classList.contains('plegado')) mide(); $('volver').tabIndex = d ? 0 : -1; for (const h of hijos) h.classList.toggle('on', d ? h.dataset.id === id : true); }
 function lleva(d, suave = true) { const h = hijos.find(h => h.dataset.id === (d.dulce ? 'g' + d.i : d.id)); if (!h) return; mudo = performance.now() + (suave ? 700 : 150); carril.scrollTo({ left: h.offsetLeft - 14, behavior: suave && !calmado.matches ? 'smooth' : 'auto' }); marca(d); }
 function elige(d, desde) {
   if (!d) { sel = dul = null; foco = new Set(); RT = null; marca(null); general(); return; }
@@ -117,7 +120,7 @@ function elige(d, desde) {
     const g = d.dulce ? d : GL.find(g => g.tw.includes(d.id)); if (!g || dul === g) return; dul = g; foco = new Set(g.tw); marca(g); if (desde !== 'carril') lleva(g);
     sel = g.tw.length === 1 ? D.find(d => d.id === g.tw[0]) : null; if (sel && ruta(sel)) { armar(sel); dib = 0; dibT = 0; dibMs = 1100; vuela(encaja([...RT.T.flatMap(t => t.q), [sel.x, sel.y]])); } else { RT = null; const p = g.tw.map(k => D.find(d => d.id === k)).map(d => [d.x, d.y]); p.length ? vuela(encaja([...p, [ori.x, ori.y]], 1.5)) : general(); } pide(); return;
   }
-  if (sel === d && desde !== 'mapa') return; sel = d; foco = new Set([d.id]); vuelta = false; armar(d); dib = 0; dibT = 0; marca(d); if (desde !== 'carril') lleva(d);
+  if (desde === 'mapa') pliega(true); if (sel === d && desde !== 'mapa') return; sel = d; foco = new Set([d.id]); vuelta = false; armar(d); dib = 0; dibT = 0; marca(d); if (desde !== 'carril') lleva(d);
   const pts = [[ori.x, ori.y], [d.x, d.y]]; if (RT) RT.T.forEach(t => t.q.forEach(q => pts.push(q))); dibMs = 700 + Math.min(700, (RT ? RT.L : 0) * 1.4); vuela(encaja(pts)); pide();
 }
 function general(ms) { const L = orden(), pts = L.map(d => [d.x, d.y]); pts.push([ori.x, ori.y]); if (sel && RT) return vuela(encaja([...RT.T.flatMap(t => t.q), [sel.x, sel.y]]), ms); vuela(encaja(pts, 1.5), ms); }
@@ -125,7 +128,7 @@ let espera; carril.addEventListener('scroll', () => { if (performance.now() < mu
 carril.addEventListener('click', e => { const h = e.target.closest('.lug'); if (!h) return; const d = de(h.dataset.id); if (d.dulce) { if (dul !== d) elige(d); return fichaD(d); } if (sel !== d) return elige(d); ficha(d); });
 
 // ---------- zonas
-$('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.setAttribute('aria-pressed', k === zona); b.onclick = () => { if (zona === k) return; zona = k; Motor.ev('zona: ' + n); for (const h of $('zonas').children) h.setAttribute('aria-pressed', h.dataset.k === k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmado.matches ? 'auto' : 'smooth' }); llena(); }; return b; }));
+$('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.setAttribute('aria-pressed', k === zona); b.onclick = () => { pliega(false); if (zona === k) return; zona = k; Motor.ev('zona: ' + n); for (const h of $('zonas').children) h.setAttribute('aria-pressed', h.dataset.k === k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmado.matches ? 'auto' : 'smooth' }); llena(); }; return b; }));
 
 // ---------- ficha
 const cruz = '<svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg>'; let volverA = null, pila = [], ignora = 0, hueco = false;
@@ -140,7 +143,7 @@ function pasos(d, r, alreves) { // cada parada lleva el color de la línea que s
   return '<ol class="ruta">' + L.map(([s, m]) => { const n = V.LN[s[2]][0], pie = s[3] === 'walk', bus = s[3] !== 'train' && s[3] !== 'metro'; return `<li class="${bus ? 'bus' : ''}" style="--k:${COL[s[2]] || '#b9b3c6'}"><b>${N(s[0])}</b><small>${pie ? 'A pie' : (s[3] === 'metro' ? 'Metro ' : bus ? '' : 'Tren ') + n}, ${dura(m)}</small></li>`; }).join('') + `<li style="--k:${COL[L.at(-1)[0][2]] || '#b9b3c6'}"><b>${N(L.at(-1)[0][1])}</b></li></ol>`;
 }
 function ficha(d, casa) {
-  const r = ruta(d), T = tramos(d), f = $('ficha'), otro = GL.some(g => g.tw.includes(d.id) && g.a !== 'fava'); if (casa) T.reverse().forEach(t => [t.a, t.z] = [t.z, t.a]);
+  const r = ruta(d), T = tramos(d), f = $('ficha'); Motor.info(d.id).then(x => { if (r && x.pasos && !casa && mia()) detalla(f, x); }); const otro = GL.some(g => g.tw.includes(d.id) && g.a !== 'fava'); if (casa) T.reverse().forEach(t => [t.a, t.z] = [t.z, t.a]);
   f.innerHTML = `<button class="cerrar" type="button" aria-label="Volver al mapa">${cruz}</button><figure><img src="img/p/${d.id}.jpg" alt=""></figure><div class="cuerpo"><h2 id="fN"></h2><p class="dur"></p>${r ? `<div class="dos"><button class="enmapa pri" id="fIr" type="button">${casa ? 'Empezar la vuelta' : 'Empezar viaje'}</button><button class="enmapa" id="fMapa" type="button">Ver en el mapa</button><button class="enmapa" id="fEj" type="button">Ver un ejemplo</button></div>` : ''}${casa ? '' : `<p>${d.des}</p><p class="cur">${d.cur || ''}</p>` + [...eseDia(d).map(t => (MAN ? 'Mañana: ' : 'Hoy: ') + t), ...eseMes(d).map(t => 'Este mes: ' + t)].map(t => `<p class="ev">${t}</p>`).join('')}<div id="fAv"></div>${r ? '<section id="fTren" hidden></section>' : ''}${r ? `<h3>${casa ? 'La vuelta, paso a paso' : 'Cómo llegar'}</h3>` + pasos(d, r, casa) + '<section id="fPaga"></section>' : ''}${casa ? '' : '<section id="fClima" hidden></section>'}${!casa && otro ? '<h3>Dulces de aquí</h3><div class="reja pu dz"></div>' : ''}<section id="fMas"></section></div>`; Motor.ev('pueblo: ' + d.n);
   const q = s => f.querySelector(s); q('h2').textContent = casa ? `De ${d.n} a ${ori.n}` : d.n; q('.dur').textContent = r ? dura(r[0]) + ', ' + trans(r) : 'Sales desde aquí mismo';
   q('.dz')?.append(...GL.filter(g => g.tw.includes(d.id) && g.a !== 'fava').map(g => { const b = tarjetaD(g); b.children[2].textContent = g.t; b.onclick = () => { cierra(false, true); cambiaZona('dulces'); elige(g); fichaD(g); }; return b; }));
@@ -229,7 +232,7 @@ cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ded
 cv.addEventListener('pointermove', e => { const a = ded.get(e.pointerId); if (!a) return; const n = [e.offsetX, e.offsetY];
   if (ded.size === 1) { mov += Math.hypot(n[0] - a[0], n[1] - a[1]); if (mov > 6) { cam.x -= (n[0] - a[0]) / cam.k; cam.y -= (n[1] - a[1]) / cam.k; } ded.set(e.pointerId, n); }
   else { mov = 99; ded.set(e.pointerId, n); const [p, q] = [...ded.values()], c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pin) { cam.x -= (c[0] - pin.c[0]) / cam.k; cam.y -= (c[1] - pin.c[1]) / cam.k; acerca(l / pin.l, c); } pin = { c, l }; } lim(); pide(); });
-const suelta = e => { if (!ded.delete(e.pointerId)) return; pin = null; if (!ded.size && mov > 6) vuelve(); if (e.type === 'pointerup' && mov <= 6 && !ded.size) { let b = null, bd = 30; for (const [x, y, d] of marcas) { const h = Math.hypot(x - e.offsetX, y - e.offsetY); if (h < bd) { bd = h; b = d; } } if (window.Viaje?.vivo) return; if (b) { if (zona === 'dulces') { if (foco.has(b.id)) fichaD(dul); else elige(b, 'mapa'); } else if (b === sel) ficha(b); else elige(b, 'mapa'); } else if (foco.size || dul) elige(null); } };
+const suelta = e => { if (!ded.delete(e.pointerId)) return; pin = null; if (!ded.size && mov > 6) vuelve(); if (e.type === 'pointerup' && mov <= 6 && !ded.size) { let b = null, bd = 30; for (const [x, y, d] of marcas) { const h = Math.hypot(x - e.offsetX, y - e.offsetY); if (h < bd) { bd = h; b = d; } } if (window.Viaje?.vivo) return; if (b) { if (zona === 'dulces') { if (foco.has(b.id)) fichaD(dul); else elige(b, 'mapa'); } else if (b === sel) ficha(b); else elige(b, 'mapa'); } else if (foco.size || dul) elige(null); else pliega(true); } };
 cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', suelta);
 cv.addEventListener('wheel', e => { e.preventDefault(); vuelo = null; acerca(Math.exp(-e.deltaY * .0015), [e.offsetX, e.offsetY]); { const t = tope(); cam.x = t.x; cam.y = t.y; } pide(); }, { passive: false });
 const CB = (() => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of V.cat) for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } return [a, b, c, d]; })();
@@ -239,6 +242,38 @@ function acerca(f, [x, y]) { const k = Math.max(kmin(), Math.min(9, cam.k * f)),
 function tope() { const k = cam.k, F = [0, 110, W, H - arribaDe], m = 46, eje = (c, o, c0, c1, f0, f1) => { const s = (c1 - c0) * k, p = (c0 - c) * k + o, u = f0 + m, v = f1 - m - s; return c0 - (Math.max(Math.min(u, v), Math.min(Math.max(u, v), p)) - o) / k; }; return { k, x: eje(cam.x, W / 2, CB[0], CB[2], F[0], F[2]), y: eje(cam.y, H / 2, CB[1], CB[3], F[1], F[3]) }; }
 function lim() { const t = tope(), g = (v, w) => { const d = (v - w) * cam.k; return w + Math.sign(d) * 60 * (1 - Math.exp(-Math.abs(d) / 60)) / cam.k; }; cam.x = g(cam.x, t.x); cam.y = g(cam.y, t.y); }
 function vuelve() { const t = tope(); if (Math.hypot(t.x - cam.x, t.y - cam.y) * cam.k > .5) vuela(t, 320); }
+
+// ---------- bajar las fotos: el mapa queda entero y el pueblo elegido, en una tira
+function pliega(si, calla) {
+  if (todo.classList.contains('plegado') === si) return; mudo = performance.now() + 900; todo.classList.toggle('plegado', si); const a = $('asa'); a.setAttribute('aria-expanded', !si); a.setAttribute('aria-label', si ? 'Subir las fotos de los pueblos' : 'Bajar las fotos para ver el mapa');
+  mide(); const d = dul || sel; if (d) lleva(d, false); else if (!si) carril.scrollLeft = 0; if (!calla) general(520);
+}
+$('asa').onclick = () => { if (!tiro) pliega(!todo.classList.contains('plegado')); }; $('deja').onclick = () => elige(null);
+let tiro = null; { const A = $('abajo'); let y0 = null, x0 = 0;
+  A.addEventListener('pointerdown', e => { y0 = e.clientY; x0 = e.clientX; tiro = null; });
+  addEventListener('pointermove', e => { if (y0 === null) return; const y = e.clientY - y0, x = Math.abs(e.clientX - x0); if (Math.abs(y) > 26 && Math.abs(y) > x * 1.3) { y0 = null; tiro = true; pliega(y > 0); } });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { y0 = null; setTimeout(() => tiro = null, 60); });
+  A.addEventListener('click', e => { if (tiro) { e.stopPropagation(); e.preventDefault(); } }, true); }
+// ---------- las indicaciones de cada tramo y el plan B
+function detalla(f, x) {
+  const L = [...f.querySelectorAll('.ruta li')]; x.pasos.forEach((p, i) => { const s = L[i]?.querySelector('small'); if (!s) return; s.insertAdjacentHTML('afterend', `<span class="ind">${p.t}</span><span class="pg${p.in ? ' in' : ''}">${p.pg}</span>`); });
+  if (x.planb) f.querySelector('.ruta')?.insertAdjacentHTML('afterend', `<details class="av"><summary>Plan B si falla la R1</summary><p>${x.planb}</p></details>`);
+}
+// ---------- el tren recorre la ruta elegida (va aparte: no obliga a repintar el mapa)
+{ const t = $('trenito'); let t0 = 0, de_ = null; const anda = ts => { requestAnimationFrame(anda); const ve = sel && RT && RT.L && dib >= 1 && !calmado.matches && !window.Viaje?.vivo && !pila.length && !Motor.modo && todo.classList.contains('lista') && marV > .9; if (t.hidden === !!ve) t.hidden = !ve; if (!ve) { t0 = 0; return; } if (de_ !== RT) { de_ = RT; t0 = 0; } t0 ||= ts;
+    const du = Math.min(6500, 2400 + RT.L * 7), u = Math.min(1, ((ts - t0) % (du + 1100)) / du), l = RT.L * (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2); let p = null; for (const { q } of RT.T) { for (let i = 1; i < q.length; i++) if (q[i][2] >= l) { const a = q[i - 1], b = q[i], k = Math.max(0, Math.min(1, (l - a[2]) / (b[2] - a[2] || 1))); p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; break; } if (p) break; } p ||= RT.T.at(-1).q.at(-1); const [x, y] = P2(...p); t.style.transform = `translate(${x}px,${y}px)`; }; requestAnimationFrame(anda); }
+// ---------- la pantalla de la estación: las escenas de puntos de siempre, que dibuja el motor
+{ const T = $('tablero'), c = $('tabC'), x = c.getContext('2d'); let ult = 0;
+  window.Tablero = {
+    get ve() { return !document.hidden && !pila.length && !Motor.modo && todo.classList.contains('lista') && !window.Viaje?.vivo; },
+    pinta(b) { const n = performance.now(); if (n - ult < 45) return; ult = n; if (T.hidden) T.hidden = false; const w = Math.round((c.clientWidth || 128) * dpr), s = w / 64, h = Math.round(s * 40); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } x.fillStyle = '#07080a'; x.fillRect(0, 0, w, h); const apag = new Path2D(), col = new Map();
+      for (let i = 0; i < 2560; i++) { const r = b[i * 3], v = b[i * 3 + 1], a = b[i * 3 + 2], X = (i % 64 + .5) * s, Y = ((i >> 6) + .5) * s; if (r + v + a > 40) { const k = r << 16 | v << 8 | a; let p = col.get(k); if (!p) col.set(k, p = new Path2D()); p.moveTo(X + s * .46, Y); p.arc(X, Y, s * .46, 0, 6.283); } else apag.rect(X - s * .25, Y - s * .25, s * .5, s * .5); }
+      x.fillStyle = '#16181d'; x.fill(apag); for (const [k, p] of col) { x.fillStyle = '#' + k.toString(16).padStart(6, '0'); x.fill(p); } },
+    idea() { const L = D.filter(d => plan(d)); if (!L.length) return null; const n = d => { const c = diaT(d); return (eseDia(d).length ? 900 : 0) + (eseMes(d).length ? 120 : 0) + (c ? S.nota(c) : 0) - Math.abs(ruta(d)[0] - 60); }, d = L.sort((a, b) => n(b) - n(a))[(DIA.getDate() + new Date().getHours()) % Math.min(6, L.length)]; return { id: d.id, n: d.n, t: dura(ruta(d)[0]), man: MAN }; }
+  };
+  $('tabB').onclick = async () => { const e = await Motor.tablero(); if (e.viaje) return Motor.muestra(); Motor.ev('pantalla de la estación'); if (e.id) { const d = D.find(d => d.id === e.id); if (d) { if (zona === 'dulces') cambiaZona('todos'); elige(d, 'mapa'); return; } } pliega(false); cambiaZona(e.zona || 'hoy'); };
+}
+$('calles').onclick = () => Motor.calles(sel && ruta(sel) ? sel.id : null);
 
 function mide() { arribaDe = $('abajo').offsetHeight - 20; todo.style.setProperty('--ab', arribaDe + 'px'); }
 new ResizeObserver(() => { const w = todo.clientWidth, h = todo.clientHeight; if (w === W && h === H) return; W = w; H = h; todo.style.setProperty('--cw', Math.min(290, Math.round(W * .65)) + 'px'); dpr = Math.min(2.5, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; mide(); if (todo.classList.contains('lista')) general(1); pide(); }).observe(todo);
@@ -250,7 +285,7 @@ window.Mapa = { toma() { const h = hueco; hueco = false; return h; }, D, O, V, X
 let tm = []; window.Casa = {
   get quieta() { return marV === 1 && todo.classList.contains('mapa'); },
   prepara() { if (!hijos.length) { $('desdeN').textContent = ori.n; llena(); } tierra = 0; marV = 0; elige(null); vuelo = null; const L = O.find(o => o.id === 'badalona'); cam.k = 6; cam.x = L.x + 26; cam.y = L.y + 34; },
-  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) setTimeout(() => Motor.viaje && Motor.muestra(), 900); else Motor.pastilla(); $('casa').inert = false; mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
+  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) setTimeout(() => Motor.viaje && Motor.muestra(), 900); else Motor.pastilla(); $('casa').inert = false; pliega(false, true); mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
   sale() { tm.forEach(clearTimeout); window.Viaje?.para(true); $('aviso').classList.remove('si'); while (pila.length) cierra(true); todo.classList.remove('mapa', 'lista'); $('casa').inert = true; }
 };
 })();
