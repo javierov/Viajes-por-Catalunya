@@ -218,3 +218,4 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 .lug{position:relative}.lug .dul{position:absolute;right:10px;top:calc(clamp(150px,27vh,230px) - 58px);width:48px;height:48px;border-radius:50%;border:2.5px solid #fff4e6;background:#fff4e6 50% 60%/118%;box-shadow:0 2px 10px #0006}
 .plegado .lug .dul{right:auto;left:48px;top:auto;bottom:-4px;width:34px;height:34px;border-width:2px}
 #zonas button i{display:inline-block;width:26px;height:26px;margin-right:7px;border-radius:50%;vertical-align:-7px;background:50% 60%/120%}
+@media (max-height:640px){.lista:not(.plegado) .lug .dul{top:72px}}
