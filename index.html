@@ -50,6 +50,6 @@
 <script>window.VCV="1.2.0"</script>
 <script src="n/motor.js"></script>
 <script src="n/carga.js"></script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
+<script>if("serviceWorker" in navigator&&!/\.pages\.dev$/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
 </body>
 </html>
