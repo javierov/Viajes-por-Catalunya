@@ -76,5 +76,5 @@ function cae(t) {
   Salpica.pinta(g, dt, vis, window.Portada?.ver, caja); g.strokeStyle = '#e4eef4';
   g.globalAlpha = 1;
 }
-window.__inc = () => inc; requestAnimationFrame(cae);
+requestAnimationFrame(cae);
 })();

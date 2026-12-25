@@ -1605,8 +1605,6 @@ const RK={"sadria":"79403","montgat":"79405","masnou":"79407","premia":"79409","
 
 const RS={};RSD.split(";").forEach(r=>{const [i,n,a,o,ls]=r.split("|");RS[i]=[n,+a,+o,(ls||"").split(" ").filter(Boolean)]});
 const LIVE_NO=new Set(["FGC","IGF","CRE","CRN"]);
-const TALLER=/claudeusercontent|claude\.ai/.test(location.hostname);
-const SIMU=/simular/.test(location.hash)||TALLER;
 const kLL=k=>Array.isArray(k)?[k[1],k[2]]:RK[k]&&RS[RK[k]]?[RS[RK[k]][1],RS[RK[k]][2]]:[ST[k][1],ST[k][2]];
 const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r,s=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
 const LLC={},LSC={};
@@ -1820,7 +1818,6 @@ function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("Backgrou
 function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
 let NOTIFP=null;
 function gpsOn(){
- if(SIMU&&simT)return;
  if(NOTIFP)return; /* espera a que responda el permiso de avisos */
  if(TR&&bgOn()){lsSet("vc-gps",1);return}
  gpsWeb()}
@@ -1829,7 +1826,7 @@ function gpsWeb(){
  if(!navigator.geolocation){GERR="Este navegador no da la ubicación.";paintMe();return}
  WID=navigator.geolocation.watchPosition(p=>onPos([p.coords.latitude,p.coords.longitude],p.coords.accuracy,p.coords.speed),e=>{
   if(e.code!=1&&ME&&Date.now()-ME.t<90000)return;
-  GERR=e.code==1?(TALLER?"En esta vista previa el GPS está bloqueado. Pruébalo en la app instalada en tu teléfono.":"Permite la ubicación para esta app en los ajustes del navegador."):"No encuentro la señal del GPS. Si estás bajo techo, sal a la calle.";
+  GERR=e.code==1?"Permite la ubicación para esta app en los ajustes del navegador.":"No encuentro la señal del GPS. Si estás bajo techo, sal a la calle.";
   if(e.code==1){navigator.geolocation.clearWatch(WID);WID=null}paintMe();tripRender()},{enableHighAccuracy:true,maximumAge:4000,timeout:30000});
  lsSet("vc-gps",1)}
 function onPos(ll,acc,spd){
@@ -2023,9 +2020,9 @@ function homeHere(){if(!TR)return;if(!ME){toast("Necesito tu posición","Activa 
  beginVuelta(cv,false)}
 // empieza la vuelta a Badalona desde cv; con riding=true el viajero ya va en el tren de vuelta (sentido contrario detectado)
 function beginVuelta(cv,riding){
- const sm=!!simT;simStop();TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=riding?0:null;TR.onAt=riding?Date.now():null;TR.seen=riding?0:null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};TR.ns=0;TR.nsk=null;TR.nsa=null;TR.prM=null;TR.free=null;TR.ask=null;TR.stp=null;SHOWST=false;save2();
+ TR.ce=null;TR.ci=null;TR.cv=cv;regCV();TR.ph="vuelta";TR.li=0;TR.on=riding?0:null;TR.onAt=riding?Date.now():null;TR.seen=riding?0:null;TR.chg=null;TR.watch=null;TR.back=null;TR.al={};TR.ns=0;TR.nsk=null;TR.nsa=null;TR.prM=null;TR.free=null;TR.ask=null;TR.stp=null;SHOWST=false;save2();
  toast(riding?"Vas de vuelta":`Vuelta a ${ONM()} desde ${cv.n}`,riding?`Te guío a ${ONM()}. Ya no vas hacia ${ST[TR.id][0]}.`:"Te guío con los próximos trenes y te aviso antes de bajar.");say(riding?`Vas de vuelta a ${ONM()}`:`Vuelta a ${ONM()} desde ${cv.n}`);
- if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true);if(sm)simGo()}
+ if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true)}
 // sentido contrario: si en un tren de la ida el viajero retrocede más de 1 km por la vía, va de vuelta
 function turnBackCheck(l){
  if(TR.ph!="ida"||TR.on!==TR.li||l[0]!="train"||!ME||ME.spd<5||ME.acc>300)return false;
@@ -2109,7 +2106,7 @@ addEventListener("online",opFlush);setTimeout(opFlush,4000);
 function askReview(){try{const C=window.Capacitor,AR=window.__vcAR||(C&&C.isNativePlatform&&C.isNativePlatform()?C.registerPlugin("AppReview"):null);if(!AR)return;
  const r=lsGet("vc-resena",{k:0,n:0,t:0});r.k++;const ok=r.k>=2&&r.n<3&&Date.now()-r.t>120*864e5;if(ok){r.n++;r.t=Date.now()}lsSet("vc-resena",r);
  if(ok)setTimeout(()=>{Promise.resolve(AR.requestReview()).catch(()=>{})},1200)}catch(e){}}
-function tripEnd(){try{const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.cancel({notifications:[{id:7101},{id:7102},{id:7015}]})).catch(()=>{})}catch(e){}bgOff();if(TR&&TR.ph=="fin")askReview();if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();simStop();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
+function tripEnd(){try{const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.cancel({notifications:[{id:7101},{id:7102},{id:7015}]})).catch(()=>{})}catch(e){}bgOff();if(TR&&TR.ph=="fin")askReview();if(TR&&(TR.ph=="dest"||TR.ph=="vuelta"||TR.ph=="fin"))opReady();TR=null;save2();wakeOff();document.getElementById("trip").hidden=true;document.body.classList.remove("tripon");lmRoute();chipMe();panel()}
 function stage(){
  if(!TR)return null;if(TR.ph=="dest")return {k:"dest"};if(TR.ph=="fin")return {k:"fin"};
  const legs=tripLegs(TR.id,TR.ph);if(TR.li>=legs.length)return {k:TR.ph=="ida"?"dest":"fin"};
@@ -2305,9 +2302,9 @@ function getOffAt(o,beyond){if(!TR)return;const legs=tripLegs(TR.id,TR.ph),j=TR.
  // índice del tramo dentro de la lista SIN recortes de esta fase
  const c={j:TR.ph=="vuelta"?j:j,k,id:o.id,n:o.n,ll:o.ll,f:(f||1)*((TR.ph=="vuelta"?(TR.ce&&TR.ce.j==j?TR.ce.f:1):(TR.ci&&TR.ci.j==j?TR.ci.f:1))||1)};
  if(TR.ph=="vuelta")TR.ce=c;else{TR.ci=c;TR.cv=Object.assign({},c)}
- const sm=!!simT;simStop();regCV();TR.ns=0;TR.nsk=null;TR.nsa=null;TR.al={};PICK=false;SHOWST=false;save2();
+ regCV();TR.ns=0;TR.nsk=null;TR.nsa=null;TR.al={};PICK=false;SHOWST=false;save2();
  toast(`Te bajas en ${o.n}`,"Te aviso antes de llegar.");say(`De acuerdo: te bajas en ${o.n}`);
- if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true);if(sm)simGo()}
+ if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true)}
 function pickHtml(l){const ns=nextStop(l);if(!ns)return "";const st=ns.st,from=ns.i;
  const rows=st.slice(from,st.length-1).map(o=>`<li><span>${esc(o.n)}</span><button class="tw" data-off="${esc(o.id)}">Me bajo aquí</button></li>`).join("");
  const bey=beyondStops(l).map(o=>`<li><span>${esc(o.n)} <small class="lt">(más allá)</small></span><button class="tw" data-offb="${esc(o.id)}">Me bajo aquí</button></li>`).join("");
@@ -2397,7 +2394,7 @@ async function tripRender(force){
  const gs=GERR?`<span class="tpe">${esc(GERR)}</span>`:ME?`GPS ± ${Math.round(ME.acc)} m`:"Buscando GPS…";
  if(s.k=="ride"&&TR.ask)h=askHtml()+h;
  h+=s.k=="free"?"":menuHtml(s,l);
- h+=`<div class="tpf"><button data-a="prev" aria-label="Paso anterior">‹ Paso</button><button data-a="next" aria-label="Paso siguiente">Paso ›</button><label class="tpw"><input type="checkbox" id="tpwl" ${TR.wl?"checked":""}> Pantalla encendida</label><label class="tpw"><input type="checkbox" id="tpvz" ${TR.voz!==false?"checked":""}> Voz</label>${SIMU?'<button data-a="sim">Simular</button>':""}<span class="tpg">${gs}${RP?"":" · Sin horarios en vivo"}</span></div>`;
+ h+=`<div class="tpf"><button data-a="prev" aria-label="Paso anterior">‹ Paso</button><button data-a="next" aria-label="Paso siguiente">Paso ›</button><label class="tpw"><input type="checkbox" id="tpwl" ${TR.wl?"checked":""}> Pantalla encendida</label><label class="tpw"><input type="checkbox" id="tpvz" ${TR.voz!==false?"checked":""}> Voz</label><span class="tpg">${gs}${RP?"":" · Sin horarios en vivo"}</span></div>`;
  box.innerHTML=missHtml()+exactHtml()+watchHtml()+h;gobRefresh();lmNext();
  if((s.k=="board"||s.k=="go")&&liveTT(l)){const k=l[2]+">"+l[3];document.getElementById("tptr").innerHTML=trainsHtml(LIVEC[k]&&LIVEC[k].v,l);
   if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v};const el=document.getElementById("tptr");if(el)el.innerHTML=trainsHtml(v,l)}}
@@ -2421,12 +2418,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#
  else if(a=="chgx"){TR.chg=null;save2();tripRender(true);return}
  else if(a=="next"){if(TR.ph=="dest"){TR.ph="vuelta";TR.li=0}else if(TR.ph!="fin")advance()}
  else if(a=="prev"){if(TR.ph=="fin"){TR.ph="vuelta";TR.li=Math.max(0,tripLegs(TR.id,"vuelta").length-1)}else if(TR.ph=="dest"){TR.ph="ida";TR.li=Math.max(0,tripLegs(TR.id,"ida").length-1)}else if(TR.li>0)TR.li--;else if(TR.ph=="vuelta"&&!TR.home){TR.ph="dest"}TR.on=null;TR.seen=null}
- else if(a=="back"){TR.ph="vuelta";TR.li=0;TR.on=null;TR.seen=null;if(simT)simGo()}
+ else if(a=="back"){TR.ph="vuelta";TR.li=0;TR.on=null;TR.seen=null;}
  else if(a=="vis"){VIS.add(TR.id);save();tripEnd();chips();return}
  else if(a=="end"){tripEnd();return}
  else if(a=="vtest"){say("Próxima parada: Badalona",1);return}
  else if(a=="stops"){SHOWST=!SHOWST;tripRender(true);return}
- else if(a=="sim"){simGo();return}
  save2();tripTick();tripRender(true)});
 document.addEventListener("change",e=>{if(!TR)return;if(e.target.id=="tpbh"||e.target.id=="tpbm"){e.target.blur();const h=(document.getElementById("tpbh")||{}).value,m=(document.getElementById("tpbm")||{}).value||"00";TR.back=h?h+":"+m:null;TR.leave=null;save2();backCheck();tripRender(true)}if(e.target.id=="tpvs"){e.target.blur();lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Badalona",1)}if(e.target.id=="tpvz"){TR.voz=e.target.checked;save2();if(TR.voz)say("Voz activada");else try{speechSynthesis.cancel()}catch(x){}}if(e.target.id=="tpwl"){TR.wl=e.target.checked;save2();TR.wl?wakeOn():wakeOff()}});
 
@@ -2541,15 +2537,6 @@ document.addEventListener("change",e=>{const t=e.target;if(t.name=="mqt"){TENGO[
 document.addEventListener("input",e=>{if(e.target.id=="mqQ")document.getElementById("mqRes").innerHTML=mqRes(e.target.value)});
 
 mqHomeBtn();document.addEventListener("DOMContentLoaded",mqHomeBtn);
-
-// ---------- simulación (#simular) ----------
-let simT=null,simP=[],simI=0;
-function simStop(){clearInterval(simT);simT=null}
-function simGo(){
- if(!TR)return;simStop();const legs=tripLegs(TR.id,TR.ph=="dest"?"vuelta":TR.ph);if(TR.ph=="dest"){TR.ph="vuelta";TR.li=0}
- simP=[];const add=(p,n)=>{for(let i=0;i<n;i++)simP.push(p)};
- legs.slice(TR.li).forEach(l=>{const pts=legLL(l);add(pts[0],3);for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],n=Math.max(1,Math.round(hav(a,b)/700));for(let j=0;j<n;j++)simP.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}add(pts[pts.length-1],2)});
- simI=0;simT=setInterval(()=>{if(simI>=simP.length){simStop();return}const p=simP[simI++];onPos(p,12,simI<4?0:14)},900)}
 
 // ---------- engancharse a la app ----------
 {const _setVB=setVB;setVB=function(v){_setVB(v);paintMe()}}
@@ -3041,7 +3028,7 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
   salida(o){OMODE=o;if(!TR)oApply()},tengo(t){TENGO={...t};mqTengo();oApply()},
   duermo(x){if(x.al)ALOJ=x.al,lsSet("vc-aloj",ALOJ);if(x.home)HOME=x.home,HOMEPT=null,lsSet("vc-casa",HOME),lsSet("vc-aloj-pt",null);if(x.pt){HOMEPT=x.pt;HOME=mqNear(x.pt)[0];lsSet("vc-aloj-pt",HOMEPT);lsSet("vc-casa",HOME)}oApply();return HOME},
   visto(id){VIS.has(id)?VIS.delete(id):VIS.add(id);save();return VIS.size},ev(n){try{window.vcEv&&vcEv(n)}catch(e){}},
-opina(){opOpen()},_sim(){simGo()},_paso(){return TR?[TR.ph,TR.li,(stage()||{}).k].join(" "):""},alojado(){return {al:ALOJ,home:HOME,pt:!!HOMEPT,n:mqAl()[2],q:mqAl()[1]}},cerca(ll){return mqNear(ll)[0]},  info(id){const b=BACK(id);return {mapa:townMap(id),paseo:WALK[id]||"",probar:TASTE[id]||"",fiestas:FEST[id]||"",combina:CMB[id]||"",past:(PAST[id]||[]).map(([n,d])=>[n,d,/^Ruta/.test(n)?"":gmap(n+(/pastis|confiter|bombons/i.test(n)?"":" pastisseria")+", "+ST[id][0])]),dormir:SLEEP[id]||null,noche:PLAN[id]=="noche",vuelta:b,visto:VIS.has(id),vistos:VIS.size,total:D.length}}
+opina(){opOpen()},alojado(){return {al:ALOJ,home:HOME,pt:!!HOMEPT,n:mqAl()[2],q:mqAl()[1]}},cerca(ll){return mqNear(ll)[0]},  info(id){const b=BACK(id);return {mapa:townMap(id),paseo:WALK[id]||"",probar:TASTE[id]||"",fiestas:FEST[id]||"",combina:CMB[id]||"",past:(PAST[id]||[]).map(([n,d])=>[n,d,/^Ruta/.test(n)?"":gmap(n+(/pastis|confiter|bombons/i.test(n)?"":" pastisseria")+", "+ST[id][0])]),dormir:SLEEP[id]||null,noche:PLAN[id]=="noche",vuelta:b,visto:VIS.has(id),vistos:VIS.size,total:D.length}}
  });cuenta();
 })();
 }
