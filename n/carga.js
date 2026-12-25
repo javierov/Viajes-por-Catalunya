@@ -7,6 +7,7 @@ function medir() { // a pantalla completa: la imagen llena el ancho y se apoya a
   const s = todoE.style; s.setProperty('--w', w + 'px'); s.setProperty('--h', h + 'px'); s.setProperty('--t', t + 'px'); s.setProperty('--y', H * .29 + 'px'); s.setProperty('--m', t > 1 ? '14%' : '0%');
 }
 medir(); new ResizeObserver(medir).observe(todoE);
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ya')));
 $('escena').style.setProperty('--mini', `url(${window.VCMINI[Luz.base === 'atardecer' ? '' : Luz.base + '/']})`);
 const guion = (s, m) => new Promise((ok, no) => { const e = document.createElement('script'); if (m) e.type = 'module'; e.src = 'n/' + s; e.onload = ok; e.onerror = () => { e.remove(); no(s); }; document.head.append(e); });
 const foto = () => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode?.() || Promise.resolve()).catch(() => 0).then(ok); i.onerror = no; i.src = Luz.url('costa.jpg'); }).then(() => { fija.src = Luz.url('costa.jpg'); fija.classList.add('ya'); if (!todoE.classList.contains('dentro')) setTimeout(Titulo.sale, 150); });
