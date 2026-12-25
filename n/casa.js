@@ -250,7 +250,7 @@ window.Mapa = { toma() { const h = hueco; hueco = false; return h; }, D, O, V, X
 let tm = []; window.Casa = {
   get quieta() { return marV === 1 && todo.classList.contains('mapa'); },
   prepara() { if (!hijos.length) { $('desdeN').textContent = ori.n; llena(); } tierra = 0; marV = 0; elige(null); vuelo = null; const L = O.find(o => o.id === 'badalona'); cam.k = 6; cam.x = L.x + 26; cam.y = L.y + 34; },
-  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) Motor.muestra(); else Motor.pastilla(); $('casa').inert = false; mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
+  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) setTimeout(() => Motor.viaje && Motor.muestra(), 900); else Motor.pastilla(); $('casa').inert = false; mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
   sale() { tm.forEach(clearTimeout); window.Viaje?.para(true); $('aviso').classList.remove('si'); while (pila.length) cierra(true); todo.classList.remove('mapa', 'lista'); $('casa').inert = true; }
 };
 })();

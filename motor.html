@@ -1953,7 +1953,7 @@ let NXID=null,NXN=null;
 async function lmInit(){
  if(LM)return;try{await loadML()}catch(e){document.getElementById("lmoff").hidden=false;return}if(LM)return;
  const el=document.getElementById("lm");THEME=isDark();
- LM=new maplibregl.Map({container:el,style:await mlStyle(),center:[2.2488,41.4456],zoom:13,attributionControl:false,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,
+ LM=new maplibregl.Map({container:el,style:await mlStyle(),center:[2.2488,41.4456],zoom:13,attributionControl:false,cooperativeGestures:!window.__n,dragRotate:false,pitchWithRotate:false,
   locale:{"CooperativeGesturesHandler.WindowsHelpText":"Usa Ctrl + rueda para el zoom","CooperativeGesturesHandler.MacHelpText":"Usa ⌘ + rueda para el zoom","CooperativeGesturesHandler.MobileHelpText":"Usa dos dedos para mover el mapa"}});
  LM.touchZoomRotate.disableRotation();
  LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Rutas a pie: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Mejorar el mapa</a>'}),"bottom-right");
@@ -3026,14 +3026,14 @@ function sceneTio(out,T){/* Caga tió (Javier, 9 dic): tronco pequeño con carit
 
 /* pasarela con la portada */
 if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hojas=()=>[...document.querySelectorAll(".ths")].some(h=>!h.hidden)||!!$("updBox");
- const cuenta=()=>{try{P()&&P().estado(TR?{id:TR.id,ph:TR.ph,t:gobLabel()}:null)}catch(e){}};
+ const hueco=()=>{if(LM&&LMREADY){const h=$("trip").hidden?0:$("trip").offsetHeight;if(hueco.h!==h){hueco.h=h;LM.setPadding({top:70,bottom:h,left:0,right:0});if(TR)lmFit()}}};
+ const cuenta=()=>{try{hueco();P()&&P().estado(TR?{id:TR.id,ph:TR.ph,t:gobLabel()}:null)}catch(e){}};
  {const _r=tripRender;tripRender=async function(){const x=await _r.apply(this,arguments);cuenta();return x}}
  {const _e=tripEnd;tripEnd=function(){_e.apply(this,arguments);cuenta()}}
  {const _t=toast;toast=function(t,b){if(P()&&P().modo)return _t(t,b);if(!document.hidden)P()&&P().aviso(t)}}
  // «Pueblos»: se esconde el viaje y sigue en marcha
  const m=$("tpmap");m.textContent="Pueblos";m.onclick=()=>P().esconde();
  let vis=false;new MutationObserver(()=>{const h=hojas();if(h===vis)return;vis=h;h?P().conHoja():P().sinHojas()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
- VIEW="gps";
  const L=(t,x)=>x?`<h3>${t}</h3><p>${x}</p>`:"";
  parent.__motorListo({
   empieza(id){if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},
@@ -3041,7 +3041,7 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
   salida(o){OMODE=o;if(!TR)oApply()},tengo(t){TENGO={...t};mqTengo();oApply()},
   duermo(x){if(x.al)ALOJ=x.al,lsSet("vc-aloj",ALOJ);if(x.home)HOME=x.home,HOMEPT=null,lsSet("vc-casa",HOME),lsSet("vc-aloj-pt",null);if(x.pt){HOMEPT=x.pt;HOME=mqNear(x.pt)[0];lsSet("vc-aloj-pt",HOMEPT);lsSet("vc-casa",HOME)}oApply();return HOME},
   visto(id){VIS.has(id)?VIS.delete(id):VIS.add(id);save();return VIS.size},ev(n){try{window.vcEv&&vcEv(n)}catch(e){}},
-opina(){opOpen()},alojado(){return {al:ALOJ,home:HOME,pt:!!HOMEPT,n:mqAl()[2],q:mqAl()[1]}},cerca(ll){return mqNear(ll)[0]},  info(id){const b=BACK(id);return {mapa:townMap(id),paseo:WALK[id]||"",probar:TASTE[id]||"",fiestas:FEST[id]||"",combina:CMB[id]||"",past:(PAST[id]||[]).map(([n,d])=>[n,d,/^Ruta/.test(n)?"":gmap(n+(/pastis|confiter|bombons/i.test(n)?"":" pastisseria")+", "+ST[id][0])]),dormir:SLEEP[id]||null,noche:PLAN[id]=="noche",vuelta:b,visto:VIS.has(id),vistos:VIS.size,total:D.length}}
+opina(){opOpen()},_sim(){simGo()},_paso(){return TR?[TR.ph,TR.li,(stage()||{}).k].join(" "):""},alojado(){return {al:ALOJ,home:HOME,pt:!!HOMEPT,n:mqAl()[2],q:mqAl()[1]}},cerca(ll){return mqNear(ll)[0]},  info(id){const b=BACK(id);return {mapa:townMap(id),paseo:WALK[id]||"",probar:TASTE[id]||"",fiestas:FEST[id]||"",combina:CMB[id]||"",past:(PAST[id]||[]).map(([n,d])=>[n,d,/^Ruta/.test(n)?"":gmap(n+(/pastis|confiter|bombons/i.test(n)?"":" pastisseria")+", "+ST[id][0])]),dormir:SLEEP[id]||null,noche:PLAN[id]=="noche",vuelta:b,visto:VIS.has(id),vistos:VIS.size,total:D.length}}
  });cuenta();
 })();
 }

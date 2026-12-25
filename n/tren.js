@@ -13,7 +13,7 @@ const calmado = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- lectura del mp4: tamaños, claves y configuración del códec
 async function abrir(n) {
-  const b = await (await Luz.trae(n + '.mp4')).arrayBuffer(), v = new DataView(b), r = { datos: new Uint8Array(b), tam: [], clave: new Set(), pos: [] };
+  const resp = await Luz.trae(n + '.mp4'); if (!resp.ok) throw 0; const b = await resp.arrayBuffer(), v = new DataView(b), r = { datos: new Uint8Array(b), tam: [], clave: new Set(), pos: [] };
   let ini = 0;
   const anda = (a, z) => {
     while (a < z - 8) {
@@ -133,7 +133,8 @@ entrar.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasa
 (async () => {
   if (calmado.matches || !Luz.hay || !('VideoDecoder' in window)) return fijo();
   try {
-    const a = await pide('A'); const s = await VideoDecoder.isConfigSupported({ codec: a.codec, description: a.desc, codedWidth: 720, codedHeight: 1280 }); if (!s.supported) return fijo();
+    let a; try { a = await pide('A'); } catch (e) { if (!Luz.baja()) throw e; delete carga.A; fija.src = Luz.url('costa.jpg'); a = await pide('A'); } // sin conexión con los vídeos de fuera: el atardecer va dentro de la app
+    const s = await VideoDecoder.isConfigSupported({ codec: a.codec, description: a.desc, codedWidth: 720, codedHeight: 1280 }); if (!s.supported) return fijo();
     P = new Pista(); Q = new Pista(); anda(); for (const n of ['E1', 'M', 'B', 'B1', 'B2', 'B3', 'C', 'E2', 'D']) await pide(n);
   } catch (e) { console.warn(e); fijo(); }
 })();

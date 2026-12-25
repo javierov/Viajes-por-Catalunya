@@ -16,6 +16,7 @@ function anima(t) { const dt = u ? Math.min(60, t - u) : 16; u = t; ve += (meta 
 requestAnimationFrame(anima); meta = 6; const lento = setTimeout(() => { if (!listo) { pista.textContent = 'La conexión va lenta, un momento'; pista.classList.remove('no'); } }, 7000);
 b.addEventListener('pointerdown', () => { if (!listo) quiere = true; });
 async function todo() {
+  if (Motor.pendiente()) { quiere = true; Motor.carga(); } // con un viaje en marcha se abre directamente el viaje
   await Luz.mira(); Luz.decide(); $('escena').style.setProperty('--mini', `url(${window.VCMINI[Luz.base === 'atardecer' ? '' : Luz.base + '/']})`);
   await Promise.all([foto().then(hecho(26)), letra.then(hecho(10)), guion('datos.js').then(hecho(28)), guion('extra.js').then(hecho(10))]);
   await guion('servicios.js'); await guion('casa.js'); hecho(10)(); await guion('viaje.js'); await guion('tren.js', true); guion('lluvia.js'); hecho(10)(); clearTimeout(lento); pista.textContent = 'Toca el tren'; setTimeout(() => Luz.repasa().then(Luz.precarga), 6000); Motor.carga();
