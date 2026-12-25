@@ -219,3 +219,5 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 .plegado .lug .dul{right:auto;left:48px;top:auto;bottom:-4px;width:34px;height:34px;border-width:2px}
 #zonas button i{display:inline-block;width:26px;height:26px;margin-right:7px;border-radius:50%;vertical-align:-7px;background:50% 60%/120%}
 @media (max-height:640px){.lista:not(.plegado) .lug .dul{top:72px}}
+/* ya cargado, el filete es un borde normal: en WebView antiguos el anillo de carga no se ajusta al nuevo ancho del botón */
+#entrar:not(.cargando) svg{display:none}#entrar:not(.cargando)::before{content:"";position:absolute;inset:0;border-radius:22px;border:1.2px solid #fff4e6c8}
