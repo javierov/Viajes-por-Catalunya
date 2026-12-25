@@ -13,7 +13,7 @@ $('sigueV').onclick = () => ver('viaje');
 return {
   carga: arranca, muestra: () => ver('viaje'), get viaje() { return viaje; }, get modo() { return modo; }, get listo() { return !!M; }, pastilla,
   empieza(id) { arranca().then(() => { ver('viaje'); M.empieza(id); }); }, casa() { arranca().then(() => { ver('hoja'); M.casa(); }); },
-  calles(id) { arranca().then(() => { ver('calles'); M.calles(id); Motor.ev('calles y GPS'); }); }, tablero: () => arranca().then(m => m.tablero()),
+  calles(id) { arranca().then(() => { ver('calles'); M.calles(id); Motor.ev('calles y GPS'); }); },
   salida: o => M && M.salida(o), tengo: t => M && M.tengo(t), duermo: x => arranca().then(m => m.duermo(x)), visto: id => M ? M.visto(id) : 0, info: id => arranca().then(m => m.info(id)), alojado: () => arranca().then(m => m.alojado()), opina() { arranca().then(() => { ver('hoja'); M.opina(); }); }, ev: (...a) => pide('ev', ...a),
   // lo que avisa el motor
   estado(v) { const habia = !!viaje; viaje = v; if (!v && modo === 'viaje') cierra(); if (v && !habia && !modo && todo.classList.contains('mapa')) ver('viaje'); pastilla(); },

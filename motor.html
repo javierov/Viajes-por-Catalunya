@@ -3027,15 +3027,13 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
  const m=$("tpmap");m.textContent="Pueblos";m.onclick=()=>P().esconde();
  let vis=false;new MutationObserver(()=>{const h=hojas();if(h===vis)return;vis=h;h?P().conHoja():P().sinHojas()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
  const L=(t,x)=>x?`<h3>${t}</h3><p>${x}</p>`:"";
- // la pantalla de puntos también vive en el mapa de la portada
- {const _p=ledPaint;ledPaint=function(b){const T=parent.Tablero;if(P().modo)return _p(b);if(T&&T.ve)T.pinta(b)};const _i=idleData;idleData=function(){_i();const x=parent.Tablero&&parent.Tablero.idea();IDLE.sug=x||null}}
- ledReq=function(){if(LED.pend)return;LED.pend=parent.requestAnimationFrame(()=>{LED.pend=0;LED.last=performance.now();ledTick(LED.last)})};ledCancel=function(){if(LED.pend){parent.cancelAnimationFrame(LED.pend);LED.pend=0}};
+ // el tablero de puntos no va en el diseño nuevo (Javier, 25 dic)
+ ledSync=function(){LED.on=false;ledCancel();const b=$("led");if(b)b.hidden=true};ledSync();
  {const b=document.createElement("div");b.className="cab";b.innerHTML='<button type="button" id="cbX">Cerrar</button><button type="button" id="cbY">Dónde estoy</button><button type="button" id="cbR">Ver la ruta</button>';$("lm").parentNode.appendChild(b);
   $("cbX").onclick=()=>P().esconde();$("cbR").onclick=()=>lmFit();$("cbY").onclick=()=>{gpsOn();if(ME&&LM)LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:15,duration:600});else P().aviso("Buscando dónde estás…"),toast("Buscando dónde estás…")}}
  parent.__motorListo({
   modo(m){document.body.classList.toggle("calles",m=="calles")},
   calles(id){if(TR){P().muestra();return}sel=id||null;$("cbR").hidden=!id;setView("gps");if(LM&&LMREADY){LM.resize();LM.setPadding({top:70,bottom:20,left:0,right:0});hueco.h=-1;lmRoute();setTimeout(lmFit,60)}if(!navigator.onLine)toast("Sin conexión: las calles pueden no cargar")},
-  tablero(){const i=LED.sc?LED.sc.i:0,s=SCN[i];return {viaje:!!TR,zona:s===sceneCake?"dulces":"hoy",id:!TR&&s===sceneSug&&IDLE.sug?IDLE.sug.id:null}},
   empieza(id){if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},
   casa(){const f=TR?OR():OBASE();mqHome(f,"busy");mqWhere((k,how)=>mqHome(k||f,k?how:"err"))},cierraHojas(){document.querySelectorAll(".ths").forEach(h=>h.hidden=true)},
   salida(o){OMODE=o;if(!TR)oApply()},tengo(t){TENGO={...t};mqTengo();oApply()},
