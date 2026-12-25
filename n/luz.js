@@ -8,7 +8,7 @@ function altura(t = Date.now(), la = 41.45, lo = 2.25) { // altura del sol en gr
 }
 const moja = c => (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95;
 // El atardecer va dentro de la app. Las demás portadas están en Cloudflare: se bajan una vez y quedan guardadas.
-const NUBE = window.__vcNube || 'https://portada-trenes.viajesdisenadosamano.workers.dev/p1/', CLIPS = 'A E1 M B B1 B2 B3 C E2 D'.split(' '), CAJA = 'portada-1', TODAS = ['dia', 'atardecer', 'noche', 'lluvia', 'lluvia-noche'];
+const NUBE = 'https://portada-trenes.viajesdisenadosamano.workers.dev/p1/', CLIPS = 'A E1 M B B1 B2 B3 C E2 D'.split(' '), CAJA = 'portada-1', TODAS = ['dia', 'atardecer', 'noche', 'lluvia', 'lluvia-noche'];
 const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, dato = (k, d) => { try { return JSON.parse(lee(k)) ?? d; } catch { return d; } };
 const sitio = () => dato('vc-n-sitio', [41.4456, 2.2488]), pocos = () => { const r = navigator.connection; return !navigator.onLine || !!r?.saveData || r?.type === 'cellular'; }; // con datos móviles no se bajan vídeos
 const tiempo = () => { const a = dato('vc-n-ahora'), p = sitio(); return a && Date.now() - a.t < 36e5 && a.p[0] === p[0] && a.p[1] === p[1] ? a : null; };

@@ -18,6 +18,6 @@ return {
   // lo que avisa el motor
   estado(v) { const habia = !!viaje; viaje = v; if (!v && modo === 'viaje') cierra(); if (v && !habia && !modo && todo.classList.contains('mapa')) ver('viaje'); pastilla(); },
   sinHojas() { if (modo === 'hoja') cierra(); }, conHoja() { if (!modo && todo.classList.contains('mapa')) ver('hoja'); }, esconde: cierra, aviso(t) { window.Mapa?.avisa(t); },
-  __p: n => M?.[n]?.(), pendiente: () => !!lee('vc-viaje', null)
+  pendiente: () => !!lee('vc-viaje', null)
 };
 })();

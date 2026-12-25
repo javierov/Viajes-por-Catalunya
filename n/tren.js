@@ -69,20 +69,20 @@ function decir(c, i) {
   const p = c === 'A' && !toque && sig.c === 'A' ? 'Toca el tren' : c === 'C' && !toque && sig.c === 'C' ? 'Toca otra vez y sale' : ''; if (p) pista.textContent = p; pista.classList.toggle('no', !p);
   if (t !== avisado) { estado.textContent = avisado = t; escena.setAttribute('aria-label', t); }
 }
-let t0 = 0, dados = 0, raf = 0, ver = { c: '', i: -1 }, fallos = 0, saltados = 0; const historia = [];
+let t0 = 0, dados = 0, raf = 0, ver = { c: '', i: -1 }, fallos = 0;
 function cuadro(t) {
   raf = requestAnimationFrame(cuadro);
   const alto = P.cola.length ? 8 : 10; while (P.llena < alto && avanza());
   if (!t0) { if (P.cola.length < 5) { if (despide.length > 5) { const q = despide.shift(); g.drawImage(q, 0, 0, 720, 1280); q.close(); } return; } t0 = t; dados = 0; } // mientras llega la subida, el tren sigue andando
   if (t - t0 < dados * 1000 / FPS - 6) return; // margen: la pantalla no marca el paso exacto
   if (!P.cola.length) { t0 = t - dados * 1000 / FPS; return; } // si la red o el móvil se atrasan, espera: nunca salta
-  while (t - t0 > (dados + 1.6) * 1000 / FPS && P.cola.length > 2 && P.cola[0].m.mz === null && P.cola[1].m.mz === null) { const q = P.cola.shift(); q.f.close(); historia.push(q.m.c + ':' + q.m.i); dados++; saltados++; } // si el móvil se retrasa, recupera el paso
+  while (t - t0 > (dados + 1.6) * 1000 / FPS && P.cola.length > 2 && P.cola[0].m.mz === null && P.cola[1].m.mz === null) { const q = P.cola.shift(); q.f.close(); dados++; } // si el móvil se retrasa, recupera el paso
   if (t - t0 > (dados + 12) * 1000 / FPS) t0 = t - dados * 1000 / FPS;
   const { f, m } = P.cola.shift(); dados++; g.globalAlpha = 1; g.drawImage(f, 0, 0, 720, 1280); f.close();
   if (despide.length) { g.globalAlpha = 1 - ++fk / 13; g.drawImage(despide[0], 0, 0, 720, 1280); g.globalAlpha = 1; if (despide.length > 1) despide.shift().close(); if (fk >= 12) limpiaDespide(); }
   if (m.mz !== null) { while (Q.cola.length && Q.cola[0].m.tira) Q.cola.shift().f.close(); if (Q.cola.length) { const q = Q.cola.shift(); g.globalAlpha = 1 - (m.mz + 1) / (FUNDE + 1); g.drawImage(q.f, 0, 0, 720, 1280); q.f.close(); g.globalAlpha = 1; } }
   else if (Q.cola.length) Q.vacia();
-  ver = m; if (m.c[0] === 'E' && m.i === 78) Casa.entra(); historia.push(m.c + ':' + m.i); if (historia.length > 4000) historia.shift(); decir(m.c, m.i);
+  ver = m; if (m.c[0] === 'E' && m.i === 78) Casa.entra();  decir(m.c, m.i);
   if (lienzo.hidden) { lienzo.hidden = false; fija.style.opacity = 0; }
 }
 window.Portada = { descansa: () => dentro && para(), get ver() { return quieto ? { c: enEst ? 'C' : 'A', i: 0, quieto } : ver; }, get dentro() { return dentro; }, pasar }; // con el mar del mapa a la vista, el vídeo se para y no gasta batería
@@ -139,4 +139,3 @@ entrar.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasa
   } catch (e) { console.warn(e); fijo(); }
 })();
 calmado.addEventListener('change', () => calmado.matches ? fijo() : location.reload());
-window.__tren = { get saltados() { return saltados; }, get ver() { return ver; }, historia, get sig() { return sig; }, get toque() { return toque; } };
