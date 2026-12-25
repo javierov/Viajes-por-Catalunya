@@ -11,17 +11,25 @@ for (let v = 0; v < 6; v++) for (const s of S) if (s.t === null) { let m = null,
 for (const s of S) { if (s.t === null) s.t = 1.2; s.d = Math.max(.22, s.L / V); }
 const LET = 1.35, FIN = Math.max(...S.map(s => s.t + s.d), LET + .06 * T.L.length + .4) + .25;
 const suave = x => 1 - (1 - x) ** 3, bota = x => x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; // la estación se pasa un poco de tamaño y vuelve
-function tramo(s, l) { const q = s.q; g.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) { if (q[i][2] <= l) { g.lineTo(q[i][0], q[i][1]); continue; } const a = q[i - 1], b = q[i], k = (l - a[2]) / (b[2] - a[2] || 1), p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; g.lineTo(...p); return p; } return q.at(-1); }
+// Para no frenar el vídeo, cada fotograma pinta solo el trozo nuevo de línea en dos capas que se guardan: B = línea blanca, M = por dónde se ve la sombra. La sombra entera (O) y las letras se dibujan una sola vez.
+const capa = () => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.setTransform(u, 0, 0, u, -X0 * u, -Y0 * u); x.lineCap = x.lineJoin = 'round'; return x; };
+let B, M, O, LT = [], hecho = [], ult = 0;
+function capas() { B = capa(); M = capa(); O = capa(); hecho = S.map(() => -1); ult = 0; O.strokeStyle = 'rgb(14 30 62 / .052)'; O.beginPath(); for (const s of S) s.q.forEach((q, i) => i ? O.lineTo(q[0], q[1]) : O.moveTo(q[0], q[1])); for (let w = 84; w > 26; w -= 8) { O.lineWidth = w; O.stroke(); }
+  LT = letras.map(p => { const x = capa(); x.strokeStyle = 'rgb(14 30 62 / .07)'; for (let w = 40; w > 3; w -= 8) { x.lineWidth = w; x.stroke(p); } x.fillStyle = '#fff'; x.fill(p); return x.canvas; }); }
+function limpia() { for (const x of [B, M]) x.clearRect(X0, Y0, AN, AL); hecho.fill(-1); }
+function punto(q, l) { for (let i = 1; i < q.length; i++) if (q[i][2] >= l) { const a = q[i - 1], b = q[i], k = (l - a[2]) / (b[2] - a[2] || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; } return q.at(-1); }
+function trozo(q, a, b) { for (const [x, w] of [[M, 92], [B, 25]]) { x.beginPath(); x.moveTo(...punto(q, a)); for (const p of q) if (p[2] > a && p[2] < b) x.lineTo(p[0], p[1]); x.lineTo(...punto(q, b)); x.lineWidth = w; x.strokeStyle = '#fff'; x.stroke(); } }
+const pon = k => g.drawImage(k, X0, Y0, AN, AL);
 function pinta(t) {
-  g.setTransform(u, 0, 0, u, -X0 * u, -Y0 * u); g.clearRect(X0, Y0, AN, AL); g.lineCap = g.lineJoin = 'round'; const luz = [];
-  g.beginPath(); for (const s of S) { const k = (t - s.t) / s.d; if (k <= 0) continue; const p = tramo(s, s.L * (k >= 1 ? 1 : suave(k))); if (k < 1) luz.push([p, 1]); else if (k < 1.5) luz.push([p, 1 - (k - 1) * 2]); }
-  g.strokeStyle = 'rgb(14 30 62 / .052)'; for (let w = 84; w > 26; w -= 8) { g.lineWidth = w; g.stroke(); } // sombra suave: se lee también sobre las nubes
-  g.lineWidth = 25; g.strokeStyle = '#fff'; g.stroke();
+  if (!B || B.canvas.width !== c.width) capas(); if (t < ult) limpia(); ult = t; const luz = [];
+  S.forEach((s, i) => { const k = (t - s.t) / s.d; if (k <= 0) return; const l = s.L * (k >= 1 ? 1 : suave(k)); if (l > hecho[i]) { trozo(s.q, Math.max(0, hecho[i] - 6), l); hecho[i] = l; } if (k < 1.5) luz.push([punto(s.q, l), k < 1 ? 1 : 1 - (k - 1) * 2]); });
+  g.setTransform(u, 0, 0, u, -X0 * u, -Y0 * u); g.clearRect(X0, Y0, AN, AL); pon(M.canvas); g.globalCompositeOperation = 'source-in'; pon(O.canvas); g.globalCompositeOperation = 'source-over'; pon(B.canvas);
   T.D.forEach(([x, y], i) => { const k = (t - sale[i]) / .42; if (k <= 0) return; if (k < 1.6) { g.beginPath(); g.arc(x, y, 26 + 62 * suave(Math.min(1, k / 1.6)), 0, 7); g.lineWidth = 6; g.strokeStyle = `rgb(255 255 255 / ${.75 * (1 - k / 1.6)})`; g.stroke(); } g.beginPath(); g.arc(x, y, Math.max(0, 27.5 * bota(k)), 0, 7); g.fillStyle = '#f5842b'; g.fill(); });
-  for (const [[x, y], o] of luz) { const r = g.createRadialGradient(x, y, 0, x, y, 62); r.addColorStop(0, `rgb(255 214 150 / ${.95 * o})`); r.addColorStop(.28, `rgb(255 150 60 / ${.55 * o})`); r.addColorStop(1, 'rgb(255 122 43 / 0)'); g.fillStyle = r; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); g.fillStyle = `rgb(255 255 255 / ${o})`; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); }
-  letras.forEach((p, i) => { const k = Math.min(1, (t - LET - i * .06) / .38); if (k <= 0) return; g.save(); g.globalAlpha = suave(k); g.translate(0, 22 * (1 - suave(k))); g.lineJoin = 'round'; g.strokeStyle = 'rgb(14 30 62 / .07)'; for (let w = 40; w > 3; w -= 8) { g.lineWidth = w; g.stroke(p); } g.fillStyle = '#fff'; g.fill(p); g.restore(); });
+  for (const [[x, y], o] of luz) { g.globalAlpha = o; g.drawImage(brillo, x - 62, y - 62, 124, 124); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); }
+  LT.forEach((k, i) => { const v = Math.min(1, (t - LET - i * .06) / .38); if (v <= 0) return; g.globalAlpha = suave(v); g.drawImage(k, X0, Y0 + 22 * (1 - suave(v)), AN, AL); }); g.globalAlpha = 1;
 }
-function cuadro(t) { raf = 0; t0 ||= t; const s = (t - t0) / 1000; pinta(Math.min(s, FIN + 1)); if (s < FIN + .3) raf = requestAnimationFrame(cuadro); else fin = 1; }
+const brillo = document.createElement('canvas'); { brillo.width = brillo.height = 64; const x = brillo.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgb(255 214 150 / .95)'); r.addColorStop(.28, 'rgb(255 150 60 / .55)'); r.addColorStop(1, 'rgb(255 122 43 / 0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }
+function cuadro(t) { raf = 0; t0 ||= t; const s = (t - t0) / 1000; pinta(Math.min(s, FIN + 1)); if (s < FIN + .3) raf = requestAnimationFrame(cuadro); else { fin = 1; B = M = O = null; LT = []; } }
 function mide() { const w = Math.round(c.clientWidth * Math.min(3, devicePixelRatio || 1)); if (!w || w === c.width) return; c.width = w; c.height = Math.round(w * AL / AN); u = w / AN; if (fin) pinta(1e3); }
 new ResizeObserver(mide).observe(c);
 return { FIN, sale() { cancelAnimationFrame(raf); raf = t0 = 0; mide(); if (calmado.matches) { fin = 1; return pinta(1e3); } fin = 0; pinta(0); raf = requestAnimationFrame(cuadro); }, borra() { cancelAnimationFrame(raf); raf = 0; fin = 0; pinta(0); }, pinta(t) { mide(); pinta(t); } };
