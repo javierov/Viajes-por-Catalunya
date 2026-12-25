@@ -13,10 +13,10 @@ function arma() { // tramos con sus paradas y la distancia recorrida hasta cada 
     p[0].n = V.ST[t.a]; p.at(-1).n = V.ST[t.z]; let c = 0; p.forEach((o, i) => { [o.x, o.y] = aM(o.la, o.lo); if (i) c += km([p[i - 1].la, p[i - 1].lo], [o.la, o.lo]); o.c = c; }); t.p = p; t.L = c; }
 }
 const tramo = () => T[vj.li], tren = t => t.k === 'train', linea = t => V.LN[t.ln][0], subir = t => t.k === 'walk' ? 'Ya he llegado' : tren(t) ? 'Ya estoy en el tren' : t.k === 'metro' ? 'Ya estoy en el metro' : t.k === 'taxi' ? 'Ya estoy en el taxi' : 'Ya estoy en el bus';
-const guarda = () => K.guarda('vc-prueba-viaje', vj && !demo ? JSON.stringify({ d: vj.d.id, v: vj.v, li: vj.li, on: vj.on, i: vj.i, fin: vj.fin, o: K.ori.id, t: Date.now() }) : '');
+const guarda = () => 0 && K.guarda('', vj && !demo ? JSON.stringify({ d: vj.d.id, v: vj.v, li: vj.li, on: vj.on, i: vj.i, fin: vj.fin, o: K.ori.id, t: Date.now() }) : '');
 
 function empieza(d, v = false, est) {
-  para(true); vj = { d, v: !!v, li: 0, on: false, i: 1, fin: false, ...est }; arma(); clave = ''; pos = null; yo = null; todo.classList.add('viaje'); $('viaje').hidden = false; pinta(); guarda(); escucha(); camara(900);
+  para(true); vj = { d, v: !!v, li: 0, on: false, i: 1, fin: false, ...est }; arma(); clave = ''; pos = null; yo = null; todo.classList.add('viaje'); $('viaje').hidden = false; pinta(); camara(900);
 }
 function para(calla) { if (gps != null) navigator.geolocation.clearWatch(gps); gps = null; demo = null; if (!vj) return; vj = null; todo.classList.remove('viaje'); $('viaje').hidden = true; if (!calla) { guarda(); K.mide(); K.general(); } K.pide(); }
 
@@ -66,7 +66,7 @@ const esc = s => s.replace(/</g, '&lt;');
 function pinta() {
   if (!vj) return; const t = tramo(), c = [vj.li, vj.on, vj.i, vj.fin, vj.sin, !!demo, vj.v].join(); const lejos = !vj.on && yo ? km(yo, [t.p[0].la, t.p[0].lo]) : null; if (c === clave && lejos === null) return; const nuevo = c !== clave; clave = c;
   const caja = $('viaje'), n = t.p.length - 1, q = n - vj.i, z = esc(t.p[n].n), ult = vj.on && tren(t) && q === 0; let h, s = '', b = '', alerta = false;
-  if (vj.fin) { h = vj.v ? 'Ya estás en casa' : `Has llegado a ${esc(vj.d.n)}`; s = vj.v ? `Fin del viaje en ${z}.` : '<span id="vUlt">Cuando quieras volver, te guío igual que a la ida.</span>'; b = vj.v ? '' : '<button class="enmapa pri" data-a="vuelta" type="button">Empezar la vuelta</button>'; }
+  if (vj.fin) { h = vj.v ? 'Ya estás en casa' : `Has llegado a ${esc(vj.d.n)}`; s = vj.v ? `Fin del viaje en ${z}.` : '<span id="vUlt">Cuando quieras volver, te guío igual que a la ida.</span>'; if (demo) s = 'Así funciona. En un viaje de verdad, el GPS lo avanza solo, incluso con el móvil bloqueado.'; b = '<button class="enmapa pri" data-a="ya" type="button">Empezar viaje</button>'; }
   else if (vj.on) { alerta = ult && n > 1; h = !tren(t) ? `Vas a ${z}` : alerta ? `Bájate en la próxima: ${z}` : `Próxima parada: ${esc(t.p[vj.i].n)}`; s = !tren(t) ? `${linea(t)}, unos ${K.dura(t.m)}.` : ult ? 'Prepárate y acércate a la puerta.' : `Te bajas en ${z}, ${q === 1 ? 'la siguiente' : q + ' paradas después'}.`; b = demo ? '' : (yo || !tren(t) || q === 0 ? '' : '<button class="enmapa" data-a="sig" type="button">Siguiente parada</button>') + `<button class="enmapa ${ult || !tren(t) ? 'pri' : ''}" data-a="baja" type="button">Ya he bajado</button>`; }
   else { const a = esc(t.p[0].n), ve = lejos !== null && lejos > .4; h = t.k === 'walk' ? `Camina hasta ${z}` : ve ? `Ve a la estación de ${a}` : `${vj.li ? 'Cambia al' : 'Coge el'} ${tren(t) ? 'tren ' : t.k === 'metro' ? 'metro ' : ''}${linea(t)} a ${z}`; s = ve ? `Estás a ${metros(lejos)}${lejos < 4 ? `, unos ${Math.max(1, Math.round(lejos * 16.5))} min a pie` : ''}.` : t.k === 'walk' ? `Unos ${K.dura(t.m)}.` : `<span id="vSal">${tren(t) ? 'Desde ' + a : `Sale de ${a}, unos ${K.dura(t.m)}`}.</span>`; b = demo ? '' : `<button class="enmapa pri" data-a="${t.k === 'walk' ? 'baja' : 'sube'}" type="button">${subir(t)}</button>`; }
   const puntos = vj.on && tren(t) ? `<div class="linea" aria-hidden="true">${t.p.map((o, i) => `<i class="${i < vj.i ? 'ya' : i === vj.i ? 'es' : ''}${i === n ? ' fin' : ''}"></i>`).join('')}</div>` : '';
@@ -75,7 +75,7 @@ function pinta() {
   if ($('vSal') && tren(t)) S.salidas(t.a, t.z).then(r => { const o = r?.L.find(x => !x.x), e = $('vSal'); if (!o || !e || !vj || tramo() !== t) return; const mm = S.min(o.h) + o.r; e.textContent = r.vivo ? `Sale a las ${S.hora(mm)}${o.a ? ` por el andén ${o.a}` : ''}${o.r ? `, con ${o.r} min de retraso` : ', puntual'}. Tren a ${o.dst}.` : `Desde ${t.p[0].n}, en el tren a ${o.dst}${o.a ? `, andén ${o.a}` : ''}.`; });
   if ($('vUlt')) { const w = [...T].reverse().find(x => tren(x)); if (w) S.ultimo(w.z, w.a).then(u => { const e = $('vUlt'); if (u && e) e.innerHTML = `El último tren de vuelta sale a las <strong>${u}</strong>.`; }); }
 }
-$('viaje').addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; if (a === 'sube') { vj.on = true; vj.i = 1; guarda(); pinta(); camara(900); } else if (a === 'sig') { vj.i = Math.min(vj.i + 1, tramo().p.length - 1); guarda(); pinta(); camara(700); } else if (a === 'baja') baja(); else if (a === 'demo') ejemplo(); else if (a === 'vuelta') empieza(vj.d, true); else para(); });
-function retoma() { try { const g = JSON.parse(K.lee('vc-prueba-viaje') || 'null'); if (!g || Date.now() - g.t > 6 * 36e5 || g.fin || g.o !== K.ori.id) return; const d = K.D.find(d => d.id === g.d); if (d) empieza(d, g.v, { li: g.li, on: g.on, i: g.i }); } catch { } }
-return { get vivo() { return vj; }, empieza, para, paso, pinta: dibuja, retoma, get demo() { return demo; } };
+$('viaje').addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; if (a === 'sube') { vj.on = true; vj.i = 1; guarda(); pinta(); camara(900); } else if (a === 'sig') { vj.i = Math.min(vj.i + 1, tramo().p.length - 1); guarda(); pinta(); camara(700); } else if (a === 'baja') baja(); else if (a === 'demo') ejemplo(); else if (a === 'ya') { const d = vj.d; para(); Motor.empieza(d.id); } else para(); });
+function muestra(d) { empieza(d); ejemplo(); } // «Ver un ejemplo»
+return { get vivo() { return vj; }, empieza, para, muestra, paso, pinta: dibuja, get demo() { return demo; } };
 })();

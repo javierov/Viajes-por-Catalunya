@@ -51,3 +51,7 @@ html.n .steps{--card:var(--bg)}html.n .steps h4{font-family:Texto,sans-serif}
 html.n .vtoast{background:var(--cap);color:var(--ink);border-radius:16px;top:calc(12px + env(safe-area-inset-top))}html.n .vtoast b{font:740 1.25rem/1.1 Cond,sans-serif}
 html.n #updBox{background:var(--cap)!important;color:var(--ink)!important;font-family:Texto,sans-serif!important}html.n #updBox b{font-family:Cond,sans-serif!important}html.n #updBox span{color:var(--ink)!important}
 html.n :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.n .vtoast:not(.on){visibility:hidden}html.n .vtoast{transition:transform .3s,visibility .3s}
+html.n #mapbox>button,html.n .mapbox .full,html.n .fs{display:none!important}
+html.n .trip #tpb h3{font:760 1.9rem/1.08 Cond,"Arial Narrow",sans-serif}
+html.n .thx svg{width:20px;height:20px}

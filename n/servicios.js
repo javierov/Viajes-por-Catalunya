@@ -55,5 +55,5 @@ function pagas(T, t = ten) { // T: tramos {ln,k,a,z}
   return o.map(q => q.z ? { n: `Rodalies, ${V.ST[q.ini]} – ${V.ST[q.fin]}`, p: q.z <= 6 ? eur(ZP[q.z]) : 'según trayecto' } : q);
 }
 const entra = T => !pagas(T).length;
-return { lee, guarda, min, hora, fecha, clima, get cl() { return cl; }, cual, dia, nota, CIELO, deLluvia, pintaClima, salidas, ultimo, avisos, filaTren, pieTren, pagas, entra, get ten() { return ten; }, set ten(v) { ten = v; guarda('vc-tengo', v); } };
+return { lee, guarda, min, hora, fecha, clima, get cl() { return cl; }, cual, dia, nota, CIELO, deLluvia, pintaClima, salidas, ultimo, avisos, filaTren, pieTren, pagas, entra, get ten() { return ten; }, set ten(v) { ten = v; guarda('vc-tengo', v); Motor.tengo(v); } };
 })();

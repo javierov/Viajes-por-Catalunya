@@ -9,7 +9,7 @@ const eseDia = d => [...V.EV.agenda.filter(a => a[0] === d.id && a[1] <= clave &
 const eseMes = d => V.EV.mes.filter(m => m[0] === DIA.getMonth() + 1 && m[3] === d.id && !(m[1] && m[1] < DIA.getDate() - 3)).map(m => m[4].replace(' · ', ', '));
 const plan = d => { const r = V.R[ori.id][d.i]; if (!r) return null; const ar = SALGO + r[0], lv = VUELVO - r[0]; return d.plan !== 'noche' && lv - ar >= (d.plan === 'largo' ? 300 : d.z === 'c' ? 90 : 150) ? { ar, lv, est: lv - ar } : null; };
 const GL = V.GL.map((g, i) => ({ ...g, i, dulce: true })), DT = new Set(GL.flatMap(g => g.tw)); // glosario pastelero
-const ZONAS = [['todos', 'Todos', () => 1], ['hoy', MAN ? 'Mañana' : 'Hoy', d => plan(d)], ['sol', 'Buen tiempo', d => ruta(d) && S.cl], ['abono', 'Con mi abono', d => ruta(d) && S.entra(tramos(d))], ['dulces', 'Dulces', d => DT.has(d.id)], ['n', 'Costa norte', d => d.z === 'n'], ['s', 'Costa sur', d => d.z === 's'], ['med', 'Medievales', d => d.med], ['pas', 'Ruta pastelera', d => d.pas], ['i', 'Interior', d => d.z === 'i'], ['c', 'Cerca de Barcelona', d => d.z === 'c']];
+const ZONAS = [['todos', 'Todos', () => 1], ['hoy', MAN ? 'Mañana' : 'Hoy', d => plan(d)], ['sol', 'Buen tiempo', d => ruta(d) && S.cl], ['abono', 'Con mi abono', d => ruta(d) && S.entra(tramos(d))], ['corto', 'Menos de 1 h 30', d => ruta(d) && ruta(d)[0] <= 90], ['dulces', 'Dulces', d => DT.has(d.id)], ['n', 'Costa norte', d => d.z === 'n'], ['s', 'Costa sur', d => d.z === 's'], ['med', 'Medievales', d => d.med], ['pas', 'Ruta pastelera', d => d.pas], ['i', 'Interior', d => d.z === 'i'], ['c', 'Cerca de Barcelona', d => d.z === 'c']];
 const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch { } }, lee = k => { try { return localStorage.getItem(k); } catch { } };
 let ori = O.find(o => o.id === S.lee('vc-orig')), sinOri = !ori, zona = 'todos', sel = null, dul = null, foco = new Set(), vuelta = false, dpr = 1, W = 1, H = 1; ori ||= O[0];
 const ruta = d => V.R[ori.id][d.i], tramos = d => { const r = ruta(d), T = []; if (r) for (let i = 0; i < r[3].length; i += 2) { const s = V.S[r[3][i]]; T.push({ s: r[3][i], a: s[0], z: s[1], ln: s[2], k: s[3], m: r[3][i + 1] }); } return T; }, diaT = d => { const j = S.cual(clave); return S.cl && j >= 0 ? S.dia(d.i, j) : null; }, dura = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
@@ -125,7 +125,7 @@ let espera; carril.addEventListener('scroll', () => { if (performance.now() < mu
 carril.addEventListener('click', e => { const h = e.target.closest('.lug'); if (!h) return; const d = de(h.dataset.id); if (d.dulce) { if (dul !== d) elige(d); return fichaD(d); } if (sel !== d) return elige(d); ficha(d); });
 
 // ---------- zonas
-$('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.setAttribute('aria-pressed', k === zona); b.onclick = () => { if (zona === k) return; zona = k; for (const h of $('zonas').children) h.setAttribute('aria-pressed', h.dataset.k === k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmado.matches ? 'auto' : 'smooth' }); llena(); }; return b; }));
+$('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.k = k; b.setAttribute('aria-pressed', k === zona); b.onclick = () => { if (zona === k) return; zona = k; Motor.ev('zona: ' + n); for (const h of $('zonas').children) h.setAttribute('aria-pressed', h.dataset.k === k); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmado.matches ? 'auto' : 'smooth' }); llena(); }; return b; }));
 
 // ---------- ficha
 const cruz = '<svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg>'; let volverA = null, pila = [], ignora = 0, hueco = false;
@@ -141,13 +141,26 @@ function pasos(d, r, alreves) { // cada parada lleva el color de la línea que s
 }
 function ficha(d, casa) {
   const r = ruta(d), T = tramos(d), f = $('ficha'), otro = GL.some(g => g.tw.includes(d.id) && g.a !== 'fava'); if (casa) T.reverse().forEach(t => [t.a, t.z] = [t.z, t.a]);
-  f.innerHTML = `<button class="cerrar" type="button" aria-label="Volver al mapa">${cruz}</button><figure><img src="img/p/${d.id}.jpg" alt=""></figure><div class="cuerpo"><h2 id="fN"></h2><p class="dur"></p>${r ? `<div class="dos"><button class="enmapa pri" id="fIr" type="button">${casa ? 'Empezar la vuelta' : 'Empezar viaje'}</button><button class="enmapa" id="fMapa" type="button">Ver en el mapa</button></div>` : ''}${casa ? '' : `<p>${d.des}</p><p class="cur">${d.cur || ''}</p>` + [...eseDia(d).map(t => (MAN ? 'Mañana: ' : 'Hoy: ') + t), ...eseMes(d).map(t => 'Este mes: ' + t)].map(t => `<p class="ev">${t}</p>`).join('')}<div id="fAv"></div>${r ? '<section id="fTren" hidden></section>' : ''}${r ? `<h3>${casa ? 'La vuelta, paso a paso' : 'Cómo llegar'}</h3>` + pasos(d, r, casa) + '<section id="fPaga"></section>' : ''}${casa ? '' : '<section id="fClima" hidden></section>'}${!casa && otro ? '<h3>Dulces de aquí</h3><div class="reja pu dz"></div>' : ''}</div>`;
+  f.innerHTML = `<button class="cerrar" type="button" aria-label="Volver al mapa">${cruz}</button><figure><img src="img/p/${d.id}.jpg" alt=""></figure><div class="cuerpo"><h2 id="fN"></h2><p class="dur"></p>${r ? `<div class="dos"><button class="enmapa pri" id="fIr" type="button">${casa ? 'Empezar la vuelta' : 'Empezar viaje'}</button><button class="enmapa" id="fMapa" type="button">Ver en el mapa</button><button class="enmapa" id="fEj" type="button">Ver un ejemplo</button></div>` : ''}${casa ? '' : `<p>${d.des}</p><p class="cur">${d.cur || ''}</p>` + [...eseDia(d).map(t => (MAN ? 'Mañana: ' : 'Hoy: ') + t), ...eseMes(d).map(t => 'Este mes: ' + t)].map(t => `<p class="ev">${t}</p>`).join('')}<div id="fAv"></div>${r ? '<section id="fTren" hidden></section>' : ''}${r ? `<h3>${casa ? 'La vuelta, paso a paso' : 'Cómo llegar'}</h3>` + pasos(d, r, casa) + '<section id="fPaga"></section>' : ''}${casa ? '' : '<section id="fClima" hidden></section>'}${!casa && otro ? '<h3>Dulces de aquí</h3><div class="reja pu dz"></div>' : ''}<section id="fMas"></section></div>`; Motor.ev('pueblo: ' + d.n);
   const q = s => f.querySelector(s); q('h2').textContent = casa ? `De ${d.n} a ${ori.n}` : d.n; q('.dur').textContent = r ? dura(r[0]) + ', ' + trans(r) : 'Sales desde aquí mismo';
   q('.dz')?.append(...GL.filter(g => g.tw.includes(d.id) && g.a !== 'fava').map(g => { const b = tarjetaD(g); b.children[2].textContent = g.t; b.onclick = () => { cierra(false, true); cambiaZona('dulces'); elige(g); fichaD(g); }; return b; }));
-  q('.cerrar').onclick = () => cierra(); if (r) { q('#fMapa').onclick = () => { cierra(); if (sel !== d) { cambiaZona('todos'); elige(d); } dib = 0; dibT = 0; general(); }; q('#fIr').onclick = () => { cierra(); window.Viaje.empieza(d, casa); }; paga(T); }
+  q('.cerrar').onclick = () => cierra(); if (r) { q('#fMapa').onclick = () => { cierra(); if (sel !== d) { cambiaZona('todos'); elige(d); } dib = 0; dibT = 0; general(); }; q('#fIr').onclick = () => { cierra(false, true); Motor.ev('empezó un viaje a ' + d.n); Motor.empieza(d.id); }; q('#fEj').onclick = () => { cierra(); window.Viaje.muestra(d); }; paga(T); }
   abre(f); const id = f.dataset.v = d.id + (casa ? '-v' : '') + ori.id, mia = () => f.dataset.v === id && !f.hidden;
+  if (!casa) Motor.info(d.id).then(x => mia() && mas(q('#fMas'), d, x));
   if (!casa) S.clima().then(c => { if (c && mia()) { q('#fClima').hidden = false; S.pintaClima(q('#fClima'), d.i, d.n); } });
   if (r) { trenes(T, casa, mia); S.avisos(T).then(A => { if (A.length && mia()) q('#fAv').innerHTML = `<details class="av"><summary>${A.length === 1 ? 'Aviso' : A.length + ' avisos'} de Rodalies en esta ruta</summary>${A.map(a => '<p>' + a[1].replace(/</g, '&lt;') + '</p>').join('')}</details>`; }); }
+}
+// lo que ya contaba la app de cada pueblo: paseo, fiestas, pastelerías, vuelta, dónde dormir y visitados
+const fuera = (n, u, c = 'enlace') => u ? `<a class="${c}" href="${u.replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${n}</a>` : '';
+function mas(c, d, x) {
+  const p = (t, v) => v ? `<h3>${t}</h3><p>${v}</p>` : '', v = x.vuelta;
+  c.innerHTML = p('Paseo a pie', x.paseo) + p('Para probar', x.probar) + p('Mercados y fiestas', x.fiestas) + p('Combínalo con', x.combina)
+    + (x.past.length ? `<h3>Pastelerías para visitar</h3><ul class="past">${x.past.map(([n, t, u]) => `<li><b>${n}</b><span>${t}</span>${fuera('Ver en Google Maps', u)}</li>`).join('')}</ul><p class="pie">Mira el horario antes de ir: muchas cierran por la tarde o algún día de la semana.</p>` : '')
+    + (v && ruta(d) ? `<h3>${['La vuelta', 'Ojo con la vuelta', 'Planifica bien la vuelta'][v.w]}</h3><p>${v.t}</p><p class="enl">${v.l.map(([n, u]) => fuera(n, u)).join('')}</p>` : '')
+    + (x.dormir ? `<h3>${x.noche ? 'Dónde dormir' : 'Si quieres quedarte a dormir'}</h3><p>${x.dormir.t}</p><p class="enl">${x.dormir.l.map(([n, u]) => fuera(n, u)).join('')}</p>` : '')
+    + `<div class="dos">${fuera('Abrir en Google Maps', x.mapa, 'enmapa')}<button class="enmapa" id="fVis" type="button" aria-pressed="${x.visto}"></button></div>`;
+  const b = c.querySelector('#fVis'); let si = x.visto, n = x.vistos; const pon = () => { b.textContent = si ? `Visitado, llevas ${n} de ${x.total}` : 'Marcar como visitado'; b.setAttribute('aria-pressed', si); }; pon();
+  b.onclick = () => { n = Motor.visto(d.id); si = !si; pon(); if (si) Motor.ev('marcó el pueblo como visitado'); };
 }
 function paga(T) { const c = $('fPaga'), P = S.pagas(T); c.innerHTML = `<h3>Qué pagas</h3>${P.length ? `<ul class="paga">${P.map(p => `<li><span>${p.n}</span><b>${p.p}</b></li>`).join('')}</ul><p class="pie">Ida, por persona. Precios aproximados: compruébalos al comprar.</p>` : '<p>Nada: todo el viaje entra en lo que tienes.</p>'}<button class="enmapa" type="button">Mis abonos</button>`; c.querySelector('button').onclick = () => abonos(() => paga(T)); }
 async function trenes(T, casa, mia) { // próximos trenes del primer tramo en tren, de ida y de vuelta
@@ -170,7 +183,7 @@ function fichaD(g) {
   f.querySelector('.cerrar').onclick = () => cierra(); f.querySelector('.enmapa').onclick = () => cierra(); abre(f);
 }
 const cambiaZona = k => { zona = k; for (const h of $('zonas').children) { h.setAttribute('aria-pressed', h.dataset.k === k); if (h.dataset.k === k) h.scrollIntoView({ inline: 'center', block: 'nearest' }); } llena(); };
-$('volver').onclick = () => sel && ruta(sel) && ficha(sel, true);
+$('volver').onclick = () => Motor.casa();
 
 // ---------- buscar y cambiar la salida
 const limpia = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -181,8 +194,28 @@ function lista(tipo, primera) {
     if (est) { const A = O.filter(o => limpia(o.n).includes(q)); caja.className = ''; caja.replaceChildren(...A.map(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'esta'; b.innerHTML = '<b></b>'; b.firstChild.textContent = o.n; if (o === ori) b.setAttribute('aria-current', 'true'); b.onclick = () => salida(o); return b; })); }
     else { const A = [...D].sort((a, b) => a.n.localeCompare(b.n, 'es')).filter(d => limpia(d.n).includes(q)); const B = q ? GL.filter(g => limpia(g.n + ' ' + g.t + ' ' + donde(g)).includes(q)) : []; caja.className = 'reja'; caja.replaceChildren(...A.map(d => { const b = tarjeta(d); b.onclick = () => { cierra(); if (!orden().includes(d)) { zona = 'todos'; for (const h of $('zonas').children) h.setAttribute('aria-pressed', h.dataset.k === 'todos'); llena(); } elige(d); }; return b; }), ...B.map(g => { const b = tarjetaD(g); b.onclick = () => { cierra(false, true); cambiaZona('dulces'); elige(g); fichaD(g); }; return b; })); }
     if (!caja.children.length) { caja.className = 'nada'; caja.textContent = est ? 'No hay ninguna estación con ese nombre. Prueba con otra cercana.' : 'No hay ningún pueblo ni dulce con ese nombre. Prueba con menos letras.'; } };
-  if (est && !primera) { const b = document.createElement('button'); b.type = 'button'; b.className = 'enmapa ancho'; b.textContent = 'Mis abonos'; b.onclick = () => { cierra(false, true); abonos(); }; l.querySelector('.barra').after(b); }
+  if (est && !primera) { const c = document.createElement('div'); c.className = 'dos ajustes'; for (const [n, f] of [['Mis abonos', () => abonos()], ['Dónde duermes', () => duermes()], ['Ayuda y fuentes', () => ayuda()]]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'enmapa'; b.textContent = n; b.onclick = () => { cierra(false, true); f(); }; c.append(b); } l.querySelector('.barra').after(c); }
   inp.oninput = ver; ver(); const x = l.querySelector('.cerrar'); if (x) x.onclick = () => cierra(); abre(l);
+}
+const hoja = h => { const l = $('lista'), abierta = pila.includes(l); l.innerHTML = `<div class="barra"><button class="cerrar" type="button" aria-label="Volver">${cruz}</button></div><div class="hola">${h}</div>`; l.querySelector('.cerrar').onclick = () => cierra(); if (!abierta) abre(l); return l; };
+const TIPOS = [['casa', 'Casa'], ['hotel', 'Hotel'], ['apto', 'Apartamento'], ['camping', 'Camping'], ['otro', 'Otro']];
+async function duermes() { // a dónde te lleva «Volver a casa»
+  const a = await Motor.alojado(), en = (O.find(o => o.id === a.home) || {}).n || V.ST[a.home] || 'Badalona';
+  const l = hoja(`<h2>¿Dónde duermes?</h2><p>«${a.n}» te lleva allí con trenes en vivo, desde donde estés. Ahora: junto a <strong>${en}</strong>${a.pt ? ', en el punto que marcaste' : ''}.</p><div class="tipos" role="group" aria-label="Tipo de alojamiento">${TIPOS.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === a.al}">${n}</button>`).join('')}</div><button class="enmapa cerca" type="button">Estoy ahí ahora</button><h3>O elige su estación</h3><input type="search" autocomplete="off" placeholder="Buscar estación" aria-label="Buscar la estación de tu alojamiento"><div class="ests"></div>`);
+  l.querySelectorAll('.tipos button').forEach(b => b.onclick = async () => { await Motor.duermo({ al: b.dataset.k }); casaN(); duermes(); });
+  l.querySelector('.cerca').onclick = e => { const b = e.currentTarget; b.textContent = 'Buscando dónde estás…'; navigator.geolocation?.getCurrentPosition(async p => { await Motor.duermo({ pt: [p.coords.latitude, p.coords.longitude] }); avisa('Guardado: te llevaré hasta aquí'); duermes(); }, () => { b.textContent = 'No tengo tu ubicación. Elige la estación'; }, { enableHighAccuracy: true, timeout: 10000 }); };
+  const i = l.querySelector('input'), c = l.querySelector('.ests'), ver = () => { const q = limpia(i.value.trim()); c.replaceChildren(...O.filter(o => limpia(o.n).includes(q)).map(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'esta'; b.innerHTML = '<b></b>'; b.firstChild.textContent = o.n; if (o.id === a.home) b.setAttribute('aria-current', 'true'); b.onclick = async () => { await Motor.duermo({ home: o.id }); avisa(`Guardado: junto a ${o.n}`); cierra(); }; return b; })); }; i.oninput = ver; ver();
+}
+const casaN = () => Motor.alojado().then(a => { $('volver').textContent = a.n; });
+function ayuda() {
+  const no = lee('vc-nostats') === '1', l = hoja(`<h2>Ayuda</h2>
+<h3>Cómo funciona</h3><p>Toca una foto o un pueblo del mapa y verás la ruta desde tu estación. Tócalo otra vez para abrir su ficha: trenes, precio, tiempo y qué hacer.</p><p>«Empezar viaje» te guía con el GPS: qué tren coger, en qué andén, cuándo bajar y cuándo volver. Sigue avisando con la pantalla bloqueada.</p><p>Si cambias de idea durante el viaje, usa «Algo cambió»: puedes bajarte en otra parada, cambiar de tren o volver.</p><p>Los tiempos son aproximados. Mira siempre la hora de vuelta antes de salir. La R3 tiene un tramo cortado antes de La Garriga por obras, previstas hasta enero de 2027; ese tramo se hace en bus de Renfe.</p>
+<h3>Fuentes oficiales</h3><p>Los horarios, avisos y tarifas de tren vienen de estas webs. Consúltalas antes de viajar.</p><p class="enl">${fuera('Rodalies de Catalunya', 'https://rodalies.gencat.cat')}${fuera('Renfe', 'https://www.renfe.com')}${fuera('FGC', 'https://www.fgc.cat')}${fuera('ATM, tarifas', 'https://www.atm.cat')}</p>
+<h3>App independiente</h3><p>Esta app no representa a ninguna entidad pública ni está asociada a la Generalitat de Catalunya, Renfe, Rodalies, FGC ni ATM.</p>
+<h3>Tu opinión</h3><p>¿Algo falla o falta un pueblo? Cuéntalo en un minuto.</p><button class="enmapa" id="yOp" type="button">Dar mi opinión</button>
+<h3>Privacidad</h3><button class="tengo" id="yEs" type="button" role="switch" aria-checked="${!no}"><span><b>Estadísticas anónimas</b><small>Qué pantallas y botones se usan. Sin nombre, sin cuenta y sin tu ubicación exacta.</small></span><i></i></button>
+<h3>Créditos</h3><p>Tiempo: ${fuera('Open-Meteo.com', 'https://open-meteo.com/')} (CC BY 4.0). Mapa de calles: ${fuera('OpenFreeMap', 'https://openfreemap.org/')}, ${fuera('© OpenMapTiles', 'https://openmaptiles.org/')} y ${fuera('© colaboradores de OpenStreetMap', 'https://www.openstreetmap.org/copyright')}. Rutas a pie: ${fuera('FOSSGIS', 'https://routing.openstreetmap.de/about.html')}. Icono de la casa: Lucide (ISC).</p><p class="pie">Viajes por Catalunya ${window.VCV}, una app de Lápiz Eléctrico. Precios comprobados en noviembre de 2026.</p>`);
+  l.querySelector('#yOp').onclick = () => { cierra(false, true); Motor.opina(); }; l.querySelector('#yEs').onclick = e => { const b = e.currentTarget, si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', si); try { si ? localStorage.removeItem('vc-nostats') : localStorage.setItem('vc-nostats', '1'); } catch { } };
 }
 function salida(o) { ori = o; sinOri = false; if (pila.includes($('lista'))) cierra(); S.guarda('vc-orig', o.id); Luz.sitio(o.la, o.lo); Motor.salida(o.id); $('desdeN').textContent = o.n; llena(true); if (sel) { dib = 0; dibT = 0; } }
 $('desde').onclick = () => lista('salida'); $('lupa').onclick = () => lista('pueblo');
@@ -212,12 +245,12 @@ new ResizeObserver(() => { const w = todo.clientWidth, h = todo.clientHeight; if
 document.fonts?.ready.then(() => { mide(); pide(); });
 
 S.clima().then(() => { if (zona === 'sol') llena(); });
-window.Mapa = { D, O, V, X, S, C, cam, tramos, dura, vuela, pide, avisa, ficha, elige, general, guarda, lee, pila, get ori() { return ori; }, set ori(o) { salida(o); }, get W() { return W; }, get H() { return H; }, set alto(v) { arribaDe = v; }, mide, encaja, calmado };
+window.Mapa = { toma() { const h = hueco; hueco = false; return h; }, D, O, V, X, S, C, cam, tramos, dura, vuela, pide, avisa, ficha, elige, general, guarda, lee, pila, get ori() { return ori; }, set ori(o) { salida(o); }, get W() { return W; }, get H() { return H; }, set alto(v) { arribaDe = v; }, mide, encaja, calmado };
 // ---------- lo que usa la portada
 let tm = []; window.Casa = {
   get quieta() { return marV === 1 && todo.classList.contains('mapa'); },
   prepara() { if (!hijos.length) { $('desdeN').textContent = ori.n; llena(); } tierra = 0; marV = 0; elige(null); vuelo = null; const L = O.find(o => o.id === 'badalona'); cam.k = 6; cam.x = L.x + 26; cam.y = L.y + 34; },
-  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); $('casa').inert = false; mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), setTimeout(() => !sinOri && window.Viaje?.retoma(), 1500), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
+  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) Motor.muestra(); else Motor.pastilla(); $('casa').inert = false; mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
   sale() { tm.forEach(clearTimeout); window.Viaje?.para(true); $('aviso').classList.remove('si'); while (pila.length) cierra(true); todo.classList.remove('mapa', 'lista'); $('casa').inert = true; }
 };
 })();
