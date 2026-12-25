@@ -1614,8 +1614,13 @@ const BEYOND={"79606":["79607"]};
 const notBeyond=(i,l)=>!((BEYOND[RK[l[2]]]||[]).includes(i)||(BEYOND[RK[l[3]]]||[]).includes(i));
 // ordena las paradas en cadena (siempre la más cercana a la anterior), así una costa que gira no se desordena
 function chainSort(arr,A){const out=[];let cur=A,left=arr.slice();while(left.length){let bi=0,bd=1e12;left.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}arr.splice(0,arr.length,...out);return arr}
+// la R4 da la vuelta en Barcelona y sube por el Vallès: la distancia no sirve para ordenarla, va con su orden real (Sant Vicenç de Calders → Manresa)
+// 78609 y 78610 son la misma estación (Viladecavalls): solo se cuenta una
+const R4O="71600 72201 72202 72203 72204 72205 72206 72207 72208 72209 72210 72211 72300 72301 72302 72303 72305 71801 78805 78804 78806 78802 78801 78800 78708 78707 78706 78705 78703 78704 78709 78710 78700 78610 78607 78606 78605 78604 78600".split(" ");
 function legLL(l){const k=l.slice(0,4).join("|");if(LLC[k])return LLC[k];let r=null;
- if(l[0]=="train"&&RK[l[2]]&&RK[l[3]]){const lines=realLines(l);if(lines.length){const A=kLL(l[2]),B=kLL(l[3]),ab=hav(A,B),EF=lines.includes("R1")?1.32:1.18;
+ if(l[0]=="train"&&RK[l[2]]&&RK[l[3]]){const lines=realLines(l),i4=lines.includes("R4")?R4O.indexOf(RK[l[2]]):-1,j4=i4<0?-1:R4O.indexOf(RK[l[3]]);
+ if(i4>=0&&j4>=0&&i4!=j4){const ids=i4<j4?R4O.slice(i4+1,j4):R4O.slice(j4+1,i4).reverse();LSC[k]=ids;r=[kLL(l[2]),...ids.map(i=>[RS[i][1],RS[i][2]]),kLL(l[3])]}
+ else if(lines.length){const A=kLL(l[2]),B=kLL(l[3]),ab=hav(A,B),EF=lines.includes("R1")?1.32:1.18;
   const mid=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).map(i=>{const p=[RS[i][1],RS[i][2]];return {p,da:hav(A,p),db:hav(p,B)}}).filter(o=>o.da+o.db<ab*EF+800&&o.da<ab+300&&o.db<ab+300).sort((x,y)=>x.da-y.da).map(o=>o.p);chainSort(mid,A);
   const ids=Object.keys(RS).filter(i=>i!=RK[l[2]]&&i!=RK[l[3]]&&notBeyond(i,l)&&RS[i][3].some(x=>lines.includes(x))).filter(i=>{const p=[RS[i][1],RS[i][2]];const da=hav(A,p),db=hav(p,B);return da+db<ab*EF+800&&da<ab+300&&db<ab+300});LSC[k]=ids;
   if(mid.length)r=[A,...mid,B]}}
