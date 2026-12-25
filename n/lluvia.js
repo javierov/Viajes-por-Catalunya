@@ -9,20 +9,40 @@ function camara(c, i) {
   const q = R[c]; if (!q) return false; const n = q.length / 7 - 1, t = c === 'C' ? 0 : Math.min(n, i / 6), a = Math.min(n, t | 0), b = Math.min(n, a + 1), salto = Math.abs(q[a * 7] - q[b * 7]) > 800, w = salto ? Math.round(t - a) : t - a, v = k => q[a * 7 + k] + (q[b * 7 + k] - q[a * 7 + k]) * w;
   C = [v(0) / 100, v(1) / 100, v(2) / 100]; const d = [v(3), v(4), v(5)], l = Math.hypot(...d); D = d.map(x => x / l); N = v(6) / 100; const h = Math.hypot(D[0], D[1]); U = [D[1] / h, -D[0] / h]; V = [-D[2] * D[0] / h, -D[2] * D[1] / h, h]; return true;
 }
+// velocidad real, de 0 a 1: la de la cámara inclina la lluvia; la del tren mueve el agua del cristal
+let pico = 0, cl = ''; function ritmo(c, i) {
+  const q = R[c]; if (!q || c === 'C') return { cam: 0, tren: 0 }; const n = q.length / 7 - 1, a = Math.max(0, Math.min(n - 1, i / 6 | 0)), fija = c === 'A' || c === 'E1'; let j = a * 7, k = j + 7;
+  if (Math.abs(q[j] - q[k]) > 800 || Math.abs(q[j + 6] - q[k + 6]) > 800) { j += 7; k += 7; } const nx = fija ? -260 : q[k + 6] - q[j + 6], v = Math.hypot(nx + q[k] - q[j], q[k + 1] - q[j + 1], q[k + 2] - q[j + 2]) / 260;
+  if (cl !== c) { cl = c; pico = 0; } if (c === 'D') v < 1.2 && (pico = Math.max(pico, v)); return { cam: Math.min(1, c === 'D' ? pico : v), tren: Math.min(1, Math.abs(nx) / 260) };
+}
 function pon(x, y, z) { const a = x - C[0], b = y - C[1], c = z - C[2], w = a * D[0] + b * D[1] + c * D[2]; if (w < .6) return null; const f = 1072.2 / w; return [ox + (360 + f * (a * U[0] + b * U[1])) * esc, oy + (780 - f * (a * V[0] + b * V[1] + c * V[2])) * esc, f * esc]; }
-function tapado(x, y, z) { // detrás del cartel o de la marquesina del andén
-  const X = x + N, A = C[0] + N; let t = (2.75 - A) / (X - A); if (t > 0 && t < 1) { const b = C[1] + (y - C[1]) * t, c = C[2] + (z - C[2]) * t; if (b > -8.3 && b < -5.2 && c > 3 && c < 4.2) return true; }
-  t = (-5.2 - C[1]) / (y - C[1]); if (t > 0 && t < 1) { const a = A + (X - A) * t, c = C[2] + (z - C[2]) * t; if (a > 2.3 && a < 28.5 && c > 3.85 && c < 4.2) return true; }
-  t = (4.05 - C[2]) / (z - C[2]); if (t > 0 && t < 1) { const a = A + (X - A) * t, b = C[1] + (y - C[1]) * t; if (a > 2.3 && a < 28.5 && b > -8.9 && b < -5.2) return true; } return false;
+const CAJAS = [[2.7, 2.8, -8.3, -5.2, 3, 4.2], [2.3, 28.5, -5.24, -5.16, 3.85, 4.2], [-2.45, -.35, -7.65, -6.85, .97, 1.95], [1.8, 2.3, -7.65, -7.15, .97, 1.75]]; // cartel, canto de la marquesina, banco y papelera
+function oculto(X, y, z) { // ¿algo del andén tapa ese punto?
+  const o = [C[0] + N, C[1], C[2]], d = [X - o[0], y - o[1], z - o[2]];
+  for (const b of CAJAS) { let t0 = 0, t1 = .995; for (let k = 0; k < 3 && t0 < t1; k++) { const p = (b[k * 2] - o[k]) / d[k], q = (b[k * 2 + 1] - o[k]) / d[k]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); } if (t0 < t1) return true; }
+  const t = (4.05 - o[2]) / d[2]; if (t > 0 && t < .995) { const a = o[0] + d[0] * t, b = o[1] + d[1] * t; if (a > 2.3 && a < 28.5 && b > -8.9 && b < -5.2) return true; } return false;
+}
+const tapado = (x, y, z) => oculto(x + N, y, z);
+// anillos de las gotas en el suelo mojado: pegados al andén (y a la chapa de la marquesina, vista desde arriba) desde que se ve el primer trozo
+const O = []; let debeO = 0;
+function charco() { if (N > 900) return null; const cx = C[0] + N; let x, y, z = .955;
+  if (Math.random() < .5) { x = cx + AZAR(-1, 24); y = AZAR(-4.6, -1.86); } // junto al tren
+  else { const a = (AZAR(-20, 740) - 360) / 1072.2, b = (780 - AZAR(620, 1290)) / 1072.2, d = [D[0] + U[0] * a + V[0] * b, D[1] + U[1] * a + V[1] * b, D[2] + V[2] * b]; if (d[2] > -.02) return null;
+    let t = (4.1 - C[2]) / d[2]; x = cx + d[0] * t; y = C[1] + d[1] * t; if (t > 0 && x > 2.4 && x < 28.4 && y > -8.85 && y < -5.25) return [x, y, 4.12, 0]; t = (z - C[2]) / d[2]; x = cx + d[0] * t; y = C[1] + d[1] * t; if (t > 45) return null; }
+  if (x < -33.9 || x > 95.9 || y > -1.8 || y < -15.9 || (x > 2.4 && x < 28.4 && y < -5.2 && y > -8.9) || oculto(x, y, z)) return null; return [x, y, z, 0]; } // bajo la marquesina no llueve
+function anillos(g, dt, vis, cam) {
+  for (debeO += dt * 170; debeO > 1; debeO--) { const p = charco(); if (p) O.push([...p, p[1] > -4.7 ? AZAR(.14, .3) : AZAR(.09, .21), AZAR(.75, 1.15)]); }
+  g.strokeStyle = '#e4eef4'; for (let i = O.length; i--;) { const o = O[i]; o[3] += dt * 2.3 * o[5]; if (o[3] > 1) { O.splice(i, 1); continue; } const r = o[4] * (.15 + .85 * Math.sqrt(o[3])), x = o[0] - N, m = pon(x, o[1], o[2]); if (!m || m[2] * r < .5) continue;
+    g.globalAlpha = .56 * (1 - o[3]) * (1 - .3 * cam) * Math.min(1, m[2] / 26) * vis; g.lineWidth = Math.max(.75, Math.min(1.2, m[2] * .021)); g.beginPath(); for (let k = 0; k < 14; k++) { const a = k * .4488, p = pon(x + Math.cos(a) * r, o[1] + Math.sin(a) * r, o[2]); if (p) g.lineTo(p[0], p[1]); } g.closePath(); g.stroke(); }
 }
 function techo() { const k = Math.random() * 10, i = k | 0, f = k - i, a = PER[i], b = PER[i + 1] || a, y = -(a[0] + (b[0] - a[0]) * f), z = a[1] + (b[1] - a[1]) * f, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ny = -(b[1] - a[1]) / l, nz = (a[0] - b[0]) / l, u = Math.random(), x = 2.2 + 42 * u ** 1.9; if ((C[1] - y) * ny + (C[2] - z) * nz < -.5) return null; return [x, y, z, 0, ny, nz]; }
 function luna() { const z = AZAR(1.98, 3.2), y = AZAR(-1.36, 1.36), x = frente(y, z), e = .02, a = (frente(y + e, z) - x) / e, b = (frente(y, z + e) - x) / e, l = Math.hypot(1, a, b), n = [-1 / l, a / l, b / l]; if ((C[0] - x) * n[0] + (C[1] - y) * n[1] + (C[2] - z) * n[2] < .4) return null; return [x, y, z, ...n]; }
 // una mota de agua ya difuminada: se estampa a distintos tamaños (más barato que desenfocar en cada fotograma)
 const mota = document.createElement('canvas'); { mota.width = mota.height = 48; const c = mota.getContext('2d'), d = c.createRadialGradient(24, 24, 0, 24, 24, 24); for (const [p, a] of [[0, .8], [.25, .6], [.5, .28], [.75, .08], [1, 0]]) d.addColorStop(p, `rgba(196,212,222,${a})`); c.fillStyle = d; c.fillRect(0, 0, 48, 48); }
 let debeT = 0, debeL = 0, debeH = 0, cuenta = 0;
-function pinta(g, dt, vis, v, vel, caja) {
-  if (!v || v.quieto || !camara(v.c, v.i)) { G.length = H.length = 0; return; }
-  esc = caja.offsetWidth / 720; ox = caja.offsetLeft; oy = caja.offsetTop;
+function pinta(g, dt, vis, v, caja) {
+  if (!v || v.quieto || !camara(v.c, v.i)) { G.length = H.length = O.length = 0; return 0; }
+  esc = caja.offsetWidth / 720; ox = caja.offsetLeft; oy = caja.offsetTop; const { cam, tren: vel } = ritmo(v.c, v.i); anillos(g, dt, vis, cam);
   const nace = (p, n, f) => { if (!p || tapado(p[0], p[1], p[2])) return; cuenta++; G.push([p[0], p[1], p[2], p[3] * .12, p[4] * .12, p[5] * .12, 0, AZAR(.45, .8), AZAR(.05, .085), f * .5, 0]); for (let k = 0; k < n; k++) { const s = AZAR(.35, .8); G.push([p[0], p[1], p[2], p[3] * s + AZAR(-.45, .45), p[4] * s + AZAR(-.45, .45), p[5] * s * .8 + AZAR(.2, .6), 0, AZAR(.24, .4), AZAR(.022, .034), f * .32, 1]); } };
   for (debeT += dt * 26; debeT > 1; debeT--) nace(techo(), 1, .5); for (debeL += dt * 58; debeL > 1; debeL--) nace(luna(), 1, 1);
   for (debeH += dt * 46; debeH > 1; debeH--) { const p = luna(); if (p) H.push([p[1], p[2], 0, AZAR(.9, 2), AZAR(.45, 1)]); }
@@ -36,26 +56,25 @@ function pinta(g, dt, vis, v, vel, caja) {
     const z = p[1] - Math.sign(s) * Math.min(.3, Math.abs(s) * p[2] * .5), a = pon(frente(p[0], p[1]), p[0], p[1]), b = pon(frente(p[0], z), p[0], z); if (!a || !b) continue;
 const w = Math.max(1.5, Math.min(3.2, a[2] * .036)), l = Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.35 + w; g.globalAlpha = FUERZA * .62 * Math.sin(Math.PI * p[2] / p[3]) * vis; g.save(); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); g.rotate(Math.atan2(a[1] - b[1], a[0] - b[0])); g.drawImage(mota, -l / 2, -w / 2, l, w); g.restore();
   }
+  return cam;
 }
 const FUERZA = Luz.hora === 'noche' ? .68 : .9;
-return { pinta, get cuenta() { return cuenta; }, get vivas() { return G.map(p => pon(p[0], p[1], p[2])); } };
+return { pinta, ritmo, get anillos() { return O.map(o => pon(o[0] - N, o[1], o[2])); }, get cuenta() { return cuenta; }, get vivas() { return G.map(p => pon(p[0], p[1], p[2])); } };
 })();
 // Lluvia sobre la portada. Cae inclinada cuando el tren corre (la cámara va con él) y recta cuando está parado.
 (() => {
 if (!Luz.llueve || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 const cv = document.createElement('canvas'), g = cv.getContext('2d'), caja = document.getElementById('escena'), todo = document.getElementById('todo'); cv.id = 'gotas'; caja.after(cv);
 let W = 1, H = 1, k = 1; new ResizeObserver(() => { W = todo.clientWidth; H = todo.clientHeight; k = Math.min(2, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; }).observe(todo);
-const N = [[136, .62, .8, .20], [64, 1, 1.15, .27], [13, 1.9, 1.9, .16]].map(([n, v, w, a]) => ({ v, w, a, p: Array.from({ length: n }, () => [Math.random() * 1.2 - .1, Math.random() * 1.2 - .12, .75 + Math.random() * .5]) })), O = [];
-const vel = () => { const v = window.Portada?.ver; if (!v || v.quieto) return 0; const s = v.i / 60, r = (a, b) => { const u = Math.max(0, Math.min(1, (s - a) / (b - a))); return u * u * (3 - 2 * u); }; return v.c === 'A' || v.c === 'E1' ? 1 : v.c[0] === 'B' ? 1 - r(0, 9) : v.c === 'D' ? r(1.5, 9) : 0; };
+const N = [[136, .62, .8, .20], [64, 1, 1.15, .27], [13, 1.9, 1.9, .16]].map(([n, v, w, a]) => ({ v, w, a, p: Array.from({ length: n }, () => [Math.random() * 1.2 - .1, Math.random() * 1.2 - .12, .75 + Math.random() * .5]) }));
+// caída: recta con la cámara quieta y más inclinada cuanto más corre
 let u = 0, inc = .1, vis = 1;
 function cae(t) {
   requestAnimationFrame(cae); const dt = Math.min(.05, (t - u) / 1000 || .016); u = t; if (document.hidden) return; const d = todo.classList.contains('dentro'); vis = Math.max(0, Math.min(1, vis + (d ? -dt * .8 : dt * 1.5))); if (!vis) { if (cv.width) g.clearRect(0, 0, cv.width, cv.height); return; }
-  inc += ((.07 + vel() * .34) - inc) * dt * 3; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.strokeStyle = '#e4eef4';
+  { const v = window.Portada?.ver, m = v && !v.quieto ? Salpica.ritmo(v.c, v.i).cam : 0; inc += ((.015 + m ** 1.8 * .395) - inc) * Math.min(1, dt * 6); } g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.strokeStyle = '#e4eef4';
   for (const c of N) { g.globalAlpha = c.a * vis; g.lineWidth = c.w; g.beginPath(); for (const p of c.p) { const v = c.v * p[2]; p[1] += v * dt * 1.55; p[0] += v * dt * 1.55 * inc * H / W; if (p[1] > 1.08) { p[1] = -.1 - Math.random() * .1; p[0] = Math.random() * 1.2 - .1; } if (p[0] > 1.1) p[0] -= 1.2; /* la que sale por la derecha entra por la izquierda: llueve igual en toda la pantalla */ const l = H * .036 * v, x = p[0] * W, y = p[1] * H; g.moveTo(x, y); g.lineTo(x - l * inc, y - l); } g.stroke(); }
-  Salpica.pinta(g, dt, vis, window.Portada?.ver, vel(), caja); g.strokeStyle = '#e4eef4';
-  if (window.Portada?.ver?.c === 'C') { if (Math.random() < dt * 26) O.push([Math.random() * W, H * (.86 + Math.random() * .14), 0]); } // ondas en los charcos del andén
-  g.lineWidth = 1; for (let i = O.length; i--;) { const o = O[i]; o[2] += dt * 2.4; if (o[2] > 1) { O.splice(i, 1); continue; } g.globalAlpha = .34 * (1 - o[2]) * vis; g.beginPath(); g.ellipse(o[0], o[1], 2 + o[2] * 13, 1 + o[2] * 4, 0, 0, 7); g.stroke(); }
+  Salpica.pinta(g, dt, vis, window.Portada?.ver, caja); g.strokeStyle = '#e4eef4';
   g.globalAlpha = 1;
 }
-requestAnimationFrame(cae);
+window.__inc = () => inc; requestAnimationFrame(cae);
 })();
