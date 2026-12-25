@@ -116,7 +116,7 @@ escena.addEventListener('contextmenu', e => e.preventDefault());
 const entrar = $('entrar'); let despide = [], fk = 0;
 function limpiaDespide() { for (const q of despide) q.close(); despide = []; fk = 0; }
 function pasar(si) {
-  if (dentro === si) return; dentro = si; toque = false; funde = null; if (si) Casa.prepara(); todo.classList.toggle('dentro', si); limpiaDespide();
+  if (dentro === si) return; dentro = si; toque = false; funde = null; if (si) Casa.prepara(); todo.classList.toggle('dentro', si); if (!si) setTimeout(() => dentro || Titulo.sale(), 450); limpiaDespide();
   if (si) {
     const { c, i } = ver, est = c === 'C' || (c === 'B' && i > 7.5 * FPS) || (c === 'D' && i < 5 * FPS), n = est ? 'E2' : 'E1';
     if (quieto || !P || !clips[n] || !clips.M) { para(); if (Luz.hay) fija.src = Luz.url('mar.jpg'); fija.style.opacity = 1; lienzo.style.transition = 'opacity .6s'; lienzo.style.opacity = 0; setTimeout(() => dentro && Casa.entra(), 250); return; }

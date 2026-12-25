@@ -9,7 +9,7 @@ function medir() { // a pantalla completa: la imagen llena el ancho y se apoya a
 medir(); new ResizeObserver(medir).observe(todoE);
 $('escena').style.setProperty('--mini', `url(${window.VCMINI[Luz.base === 'atardecer' ? '' : Luz.base + '/']})`);
 const guion = (s, m) => new Promise((ok, no) => { const e = document.createElement('script'); if (m) e.type = 'module'; e.src = 'n/' + s; e.onload = ok; e.onerror = () => { e.remove(); no(s); }; document.head.append(e); });
-const foto = () => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode?.() || Promise.resolve()).catch(() => 0).then(ok); i.onerror = no; i.src = Luz.url('costa.jpg'); }).then(() => { fija.src = Luz.url('costa.jpg'); fija.classList.add('ya'); });
+const foto = () => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode?.() || Promise.resolve()).catch(() => 0).then(ok); i.onerror = no; i.src = Luz.url('costa.jpg'); }).then(() => { fija.src = Luz.url('costa.jpg'); fija.classList.add('ya'); if (!todoE.classList.contains('dentro')) setTimeout(Titulo.sale, 150); });
 const letra = Promise.all(['Cond', 'Texto'].map(f => document.fonts.load(`700 20px ${f}`))).catch(() => 0);
 const hecho = p => r => { meta += p; return r; };
 function anima(t) { const dt = u ? Math.min(60, t - u) : 16; u = t; ve += (meta - ve) * (1 - Math.exp(-dt / 130)); if (meta >= 100 && ve > 99) ve = 100; anillo.style.strokeDashoffset = 100 - ve; if (ve < 100) return requestAnimationFrame(anima); listo = true; b.classList.remove('cargando'); b.removeAttribute('aria-busy'); txt.textContent = 'Entrar'; pista.classList.remove('no'); if (quiere) window.Portada.pasar(true); }
