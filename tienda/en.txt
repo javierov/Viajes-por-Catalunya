@@ -1,0 +1,34 @@
+Day trips in Catalunya
+Train day trips across Catalonia: step-by-step GPS guide and live timetables
+Day trips in Catalunya brings together 67 towns and cities you can visit in a day by train, from Barcelona or from whichever station you choose (or the nearest one to you, using GPS): from short trips close by to full-day outings.
+
+Pick a place and the app tells you how to get there, what to see, what to eat and how much it costs, without getting lost in timetables and train lines. In English, Spanish and Catalan.
+
+WHAT YOU CAN DO
+• Leave from any train station: search for it by name or let the GPS find the nearest one.
+• Guided trip: tap “Start trip” and the app goes with you step by step. First to the station, then onto the right train, along the journey, and finally around your destination and back.
+• Take me home, or back to your hotel: a button always at hand with the next trains, the last one of the day and directions to where you're staying.
+• On the train: spoken next stop, minutes to go and an alert so you don't miss your stop.
+• Real-time Rodalies (local train) times: delays, cancellations and engineering works, with the actual arrival time.
+• My travel passes: tick the passes and cards you have (Rodalies, Abono Único, T-usual…) and the app shows which parts of the trip they cover and what's left to pay.
+• Change of plans: get off at another stop, switch trains at a connection or head back from wherever you are.
+• Route map and street map with your position, and a saved map you can see without signal.
+• 7-day weather for each town, with the best day to go and what to bring.
+• Pastry route and an illustrated glossary of Catalan sweets.
+
+MADE FOR REAL TRIPS
+The app saves your trip on your phone and stays on the same version while you travel, so nothing changes halfway.
+
+PERMISSIONS
+• Location: to show where you are, find your nearest station and alert you to your stop, even with the screen locked during a trip.
+• Internet: for live timetables and weather.
+
+OFFICIAL SOURCES
+Train timetables, service notices and fares:
+• Rodalies de Catalunya: https://rodalies.gencat.cat
+• Renfe: https://www.renfe.com
+• FGC: https://www.fgc.cat
+• Integrated fares (ATM): https://www.atm.cat
+Live service notices appear in the language in which the operator publishes them.
+
+PLEASE NOTE: This is an independent app. It does not represent any public body and is not affiliated with the Generalitat de Catalunya, Renfe, Rodalies, FGC or ATM. Times and prices are a guide only: always check them with the official sources before you travel.

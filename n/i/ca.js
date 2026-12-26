@@ -237,6 +237,7 @@ __idioma({
 "Política de privacidad": "Política de privacitat",
 "Banderas:": "Banderes:",
 "Mañana": "Demà",
+"y": "i",
 "Créditos": "Crèdits",
 "Tiempo:": "Temps:",
 "Mapa de calles:": "Mapa de carrers:",

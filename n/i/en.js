@@ -258,6 +258,7 @@ __idioma({
 "Política de privacidad": "Privacy policy",
 "Banderas:": "Flags:",
 "Mañana": "Tomorrow",
+"y": "and",
 "Créditos": "Credits",
 "Tiempo:": "Weather:",
 "Mapa de calles:": "Street map:",

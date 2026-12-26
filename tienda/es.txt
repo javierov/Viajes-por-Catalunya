@@ -1,0 +1,33 @@
+Viajes por Catalunya
+Excursiones en tren por Cataluña, con guía GPS paso a paso y horarios en vivo
+Viajes por Catalunya reúne 67 pueblos y ciudades para visitar en un día en tren, saliendo desde la estación que tú elijas (o la más cercana a ti, con el GPS): desde escapadas cortas muy cerca hasta excursiones de un día entero.
+
+Elige un destino y la app te dice cómo llegar, qué ver, qué comer y cuánto cuesta, sin perderte entre horarios y líneas. En castellano, catalán e inglés.
+
+QUÉ PUEDES HACER
+• Sal desde cualquier estación con tren: búscala por su nombre o deja que el GPS elija la más cercana.
+• Modo viaje guiado: pulsa «Empezar viaje» y la app te acompaña paso a paso. Primero a la estación, luego al tren, después el trayecto y por último el destino y la vuelta.
+• Volver a casa o al hotel: un botón siempre a mano con los próximos trenes, el último del día y la guía hasta tu alojamiento.
+• En el tren: próxima parada con voz, minutos que faltan y aviso para que no te pases de parada.
+• Horarios en tiempo real de Rodalies: retrasos, cancelaciones y obras, con la hora real de llegada.
+• Lo que tengo: marca tus abonos y tarjetas (Rodalies, Abono Único, T-usual…) y la app te dice qué tramos te cubren y cuánto te falta pagar.
+• Cambios de plan: bájate en otra parada, cambia de tren en un transbordo o vuelve desde donde estés.
+• Mapa de rutas y de calles con tu posición, y mapa guardado para verlo sin señal.
+• El tiempo de cada pueblo a 7 días, con el mejor día para ir y qué llevar.
+• Ruta pastelera y glosario de dulces catalanes, con foto.
+
+PENSADA PARA EL DÍA A DÍA
+La app guarda tu viaje en el teléfono y se mantiene en la misma versión mientras viajas, para que nada cambie a mitad de camino.
+
+PERMISOS
+• Ubicación: para decirte dónde estás, elegir tu estación más cercana y avisarte de tu parada, también con la pantalla bloqueada durante un viaje.
+• Internet: para los horarios en vivo y el tiempo.
+
+FUENTES OFICIALES
+Horarios, avisos y tarifas de tren:
+• Rodalies de Catalunya: https://rodalies.gencat.cat
+• Renfe: https://www.renfe.com
+• FGC: https://www.fgc.cat
+• Tarifas integradas (ATM): https://www.atm.cat
+
+AVISO: Esta app es independiente. No representa a ninguna entidad pública ni está asociada a la Generalitat de Catalunya, Renfe, Rodalies, FGC ni ATM. Los horarios y los precios son orientativos: compruébalos siempre en las fuentes oficiales antes de viajar.
