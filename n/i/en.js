@@ -256,6 +256,7 @@ __idioma({
 "Qué pantallas y botones se usan.": "Which screens and buttons are used.",
 "Sin nombre, sin cuenta y sin tu ubicación exacta.": "No name, no account and never your exact location.",
 "Política de privacidad": "Privacy policy",
+"Banderas:": "Flags:",
 "Créditos": "Credits",
 "Tiempo:": "Weather:",
 "Mapa de calles:": "Street map:",

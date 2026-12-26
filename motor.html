@@ -1654,13 +1654,16 @@ try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
 const nTTS=()=>nPl("TextToSpeech");
 // voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
-let NV=[],NCA=null;try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NV=all.filter(v=>v.l.toLowerCase().startsWith(Idioma.id));setTimeout(vozCfg,0);NV=NV.sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
-function say(t,force){if(!force&&(!TR||TR.voz===false))return;t=Idioma.t(t);
- const N=nTTS();if(N){const o={text:t,lang:Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
+let NV=[],NTODAS=[],NCA=null;const nvPon=()=>{NV=NTODAS.filter(v=>v.l.toLowerCase().startsWith(Idioma.id)).sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n))};addEventListener("idioma",()=>{nvPon();try{vozCfg()}catch(e){}if(TR)tripRender(true)});
+// si el teléfono no tiene voz en catalán, los avisos se dicen en castellano en vez de quedarse callados
+const sinCa=()=>{if(Idioma.id!=="ca")return false;if(nTTS())return NTODAS.length>0&&!NCA;try{return speechSynthesis.getVoices().length>0&&!esVoices().length}catch(e){return false}};
+try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NTODAS=all;nvPon();setTimeout(vozCfg,0);if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+function say(t,force){if(!force&&(!TR||TR.voz===false))return;const cas=sinCa();if(!cas)t=Idioma.t(t);
+ const N=nTTS();if(N){const o={text:t,lang:cas?"es-ES":Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
   // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
   const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
-  Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t)}catch(e){}});return}
- sayWeb(t)}
+  Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t,cas)}catch(e){}});return}
+ sayWeb(t,cas)}
 let CAN=null;function caSplit(t){if(!CAN){const set=new Set();try{Object.values(ST).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}try{Object.values(RS).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}
   CAN=[...set].filter(n=>n.length>2&&n!=="Badalona").sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));CAN=CAN.length?new RegExp("("+CAN.join("|")+")","g"):/$^/}
  const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>p[0].trim())}
@@ -1675,7 +1678,7 @@ function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto 
 document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
 document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
 setTimeout(vozCfg,800);
-function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=Idioma.loc;u.rate=.92;u.pitch=1.05;
+function sayWeb(t,cas){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=cas?"es-ES":Idioma.loc;u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
 function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet("vc-voz",""));
   return `<label class="tpw tpvs">Voz: <select id="tpvs"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}

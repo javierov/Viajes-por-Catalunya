@@ -221,3 +221,18 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 @media (max-height:640px){.lista:not(.plegado) .lug .dul{top:72px}}
 /* ya cargado, el filete es un borde normal: en WebView antiguos el anillo de carga no se ajusta al nuevo ancho del botón */
 #entrar:not(.cargando) svg{display:none}#entrar:not(.cargando)::before{content:"";position:absolute;inset:0;border-radius:22px;border:1.2px solid #fff4e6c8}
+
+/* idioma: un círculo que se separa en tres (n/lengua.js) */
+#lengua{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));width:48px;height:48px;z-index:4;transition:opacity .3s}
+#lengua button{position:absolute;inset:0;width:48px;height:48px;display:grid;place-items:center;z-index:1;opacity:0;pointer-events:none;transform:translateX(0) scale(.7);transition:transform .42s cubic-bezier(.3,1.45,.5,1),opacity .2s}
+#lengua button[aria-pressed=true]{z-index:2;opacity:1;pointer-events:auto;transform:none}
+#lengua img{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px #fff4e6d9,0 2px 9px #1d1c3a66;transition:width .3s,height .3s;display:block}
+#lengua span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#lengua.ab button{opacity:1;pointer-events:auto;transform:translateX(calc(var(--i)*-52px));transition-delay:calc(var(--i)*35ms)}
+#lengua.ab img{width:34px;height:34px}
+.dentro #lengua{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.lenguas{display:flex;gap:8px;margin:0 0 14px}
+.lenguas button{flex:1 1 0;min-width:0;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px;border:1px solid color-mix(in srgb,var(--raya) 22%,transparent);font-size:.94rem;font-weight:560;padding:0 6px}
+.lenguas img{width:26px;height:26px;flex:none}
+.lenguas button[aria-pressed=true]{border-color:var(--sol);box-shadow:inset 0 0 0 1px var(--sol);color:var(--sol)}
+.cuerpo p:empty{display:none}

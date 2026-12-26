@@ -5,6 +5,7 @@ const $ = i => document.getElementById(i), f = $('motor'), todo = $('todo'), col
 const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const pide = (n, ...a) => M ? M[n](...a) : (cola.push([n, a]), arranca()); // lo que se pide antes de tiempo se hace al cargar
 function arranca() { return carga ||= new Promise(ok => { window.__motorListo = m => { M = m; for (const [n, a] of cola.splice(0)) M[n](...a); ok(m); }; f.src = 'motor.html'; }); }
+addEventListener('idioma', () => { try { f.contentWindow.Idioma?.pon(Idioma.id); } catch { } });
 function ver(m) { if (modo === m) return; const antes = modo; modo = m; f.hidden = !m; f.className = m; M?.modo?.(m); f.style.pointerEvents = m ? 'auto' : 'none'; $('casa').inert = !!m || !todo.classList.contains('mapa'); if (m && !antes) try { history[window.Mapa?.toma() ? 'replaceState' : 'pushState']({ motor: 1 }, ''); } catch { } if (m) f.contentWindow.focus(); pastilla(); }
 let ignora = 0; function cierra() { if (!modo) return; ver(''); if (history.state?.motor) { ignora++; history.back(); } window.Mapa?.pide(); }
 addEventListener('popstate', e => { if (ignora) { ignora--; e.stopImmediatePropagation(); return; } if (modo) { e.stopImmediatePropagation(); if (modo === 'hoja') M?.cierraHojas(); ver(''); window.Mapa?.pide(); } }, true);
