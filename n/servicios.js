@@ -41,7 +41,7 @@ async function ultimo(a, z) { const o = X.RK[a], d = X.RK[z]; if (!o || !d) retu
 async function avisos(tr) { // solo los que afectan a los tramos de este viaje
   const j = await pideT('?a=av', 6e5), A = j?.avisos ? j.avisos.map(a => [a.f, a.t, a.l]) : G.av; return A.filter(a => tr.some(t => { const c = X.LS[X.L[t.s]].split(' ').filter(Boolean); return c.length && c.every(x => a[2].includes(x)); }));
 }
-const filaTren = t => `<li class="${t.x ? 'no' : ''}"><b>${t.r && !t.x ? hora(min(t.h) + t.r) : t.h}</b><div><span>${t.l} a ${t.dst}${t.a ? `, andén ${t.a}` : ''}</span><small>${t.x ? 'Suprimido' : (t.r ? `<strong>${t.r} min tarde</strong> (era a las ${t.h}). ` : 'Puntual. ') + `Llega a las ${hora(min(t.ll) + (t.r || 0))}`}</small></div></li>`;
+const filaTren = t => `<li class="${t.x ? 'no' : ''}"><b>${t.r && !t.x ? hora(min(t.h) + t.r) : t.h}</b><div><span>${t.l} ${Idioma.t('a')} ${t.dst}${t.a ? `, ${Idioma.t('andén')} ${t.a}` : ''}</span><small>${t.x ? 'Suprimido' : (t.r ? `<strong>${t.r} min tarde</strong> (era a las ${t.h}). ` : 'Puntual. ') + `Llega a las ${hora(min(t.ll) + (t.r || 0))}`}</small></div></li>`;
 const pieTren = q => `<p class="pie">${q.vivo ? 'En vivo.' : `Trenes reales guardados el ${new Date(q.t).toLocaleString(Idioma.loc, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}. En la app son en vivo.`}</p>`;
 
 // ---------- abonos y billetes
