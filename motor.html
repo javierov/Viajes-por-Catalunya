@@ -8,7 +8,10 @@ if(parent!==window){document.documentElement.classList.add("n");window.__n=1;if(
 else if(!/[?&]solo\b/.test(location.search))location.replace("./"+location.hash);
 </script>
 <script src="n/idioma.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style>
+<script>/* dos dedos agrandan solo el mapa, nunca la página (también si el navegador tiene activado «forzar zoom») */
+for(const t of["touchstart","touchmove"])document.addEventListener(t,e=>{if(e.touches.length>1&&e.cancelable&&!e.target.closest?.(".maplibregl-map"))e.preventDefault()},{passive:false,capture:true});</script>
 <title>Viajes por Catalunya</title>
 <style>
 /* VOICE: a friendly day-trip planner, clear like a station map, warm like a travel poster
