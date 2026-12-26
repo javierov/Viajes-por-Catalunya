@@ -7,6 +7,7 @@
 if(parent!==window){document.documentElement.classList.add("n");window.__n=1;if(parent.Capacitor)window.Capacitor=parent.Capacitor;document.documentElement.dataset.luz=parent.document.documentElement.dataset.luz||"noche";document.write('<link rel="stylesheet" href="n/motor.css">')}
 else if(!/[?&]solo\b/.test(location.search))location.replace("./"+location.hash);
 </script>
+<script src="n/idioma.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viajes por Catalunya</title>
 <style>
@@ -1640,7 +1641,7 @@ function nextStop(l){const st=legStops(l);if(!st||!ME)return null;const ch=legLL
  const at=i>0&&i<st.length-1&&Math.abs(st[i].cum-pr)<=tol&&hav(ME.ll,st[i].ll)<450?i:-1;
  return {st,i,at,pr}}
 let VOZ=null;
-const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
+const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(Idioma.id)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
 function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 // voz nativa en la app de Android (desde la 1.0.10): el navegador interno de Android no trae la voz del navegador
@@ -1653,9 +1654,9 @@ try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
 const nTTS=()=>nPl("TextToSpeech");
 // voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
-let NV=[],NCA=null;try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NV=all.filter(v=>/^es/i.test(v.l));setTimeout(vozCfg,0);NV=NV.sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
-function say(t,force){if(!force&&(!TR||TR.voz===false))return;
- const N=nTTS();if(N){const o={text:t,lang:"es-ES",rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
+let NV=[],NCA=null;try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NV=all.filter(v=>v.l.toLowerCase().startsWith(Idioma.id));setTimeout(vozCfg,0);NV=NV.sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n));if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+function say(t,force){if(!force&&(!TR||TR.voz===false))return;t=Idioma.t(t);
+ const N=nTTS();if(N){const o={text:t,lang:Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
   // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
   const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
   Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t)}catch(e){}});return}
@@ -1674,7 +1675,7 @@ function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto 
 document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
 document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
 setTimeout(vozCfg,800);
-function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.92;u.pitch=1.05;
+function sayWeb(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=Idioma.loc;u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
 function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet("vc-voz",""));
   return `<label class="tpw tpvs">Voz: <select id="tpvs"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
@@ -1793,9 +1794,9 @@ let ME=null,WID=null,GERR=null,prevPos=null;
 let BGW=null,BGDF=15;
 /* en destino el GPS en segundo plano avisa cada 60 m (en el tren, cada 15 m); el vigilante solo se recrea con la app a la vista */
 function bgRe(){if(!TR||document.hidden||!BGW||BGW==="…"||!BGFIX)return;const want=TR.ph=="dest"?60:15;if(want==BGDF)return;const B=nPl("BackgroundGeolocation");if(!B)return;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
-let BGHID="",BGFIX=0,BGTRY=0,BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.",BGMS=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
+let BGHID="",BGFIX=0,BGTRY=0,BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.",BGMS=0;const bgSt=t=>{lsSet("vc-bgst",t+" · "+new Date().toLocaleTimeString(Idioma.loc,{hour:"2-digit",minute:"2-digit"}));const x=document.getElementById("bgdiag");if(x)x.textContent="GPS en segundo plano: "+lsGet("vc-bgst","")};
 function bgOn(){const B=nPl("BackgroundGeolocation");if(!B)return false;if(BGW)return true;BGW="…";
- Promise.resolve().then(()=>B.addWatcher({backgroundTitle:"Viaje en curso",backgroundMessage:BGLAST,requestPermissions:true,stale:false,distanceFilter:(BGDF=TR&&TR.ph=="dest"?60:15)},(l,e)=>{
+ Promise.resolve().then(()=>B.addWatcher({backgroundTitle:Idioma.t("Viaje en curso"),backgroundMessage:Idioma.t(BGLAST),requestPermissions:true,stale:false,distanceFilter:(BGDF=TR&&TR.ph=="dest"?60:15)},(l,e)=>{
   if(e){bgSt("error "+(e.code||e.message||e));if(e.code==="NOT_AUTHORIZED")GERR="Permite la ubicación para esta app en los ajustes del teléfono.";paintMe();if(TR)tripRender();return}
   if(!l)return;
   /* la primera vez que llega una posición, el permiso ya está dado: se vuelve a crear el vigilante para que Android muestre el aviso fijo «Viaje en curso» */
@@ -1817,7 +1818,7 @@ function bgText(){if(!TR)return "";if(TR.ph=="dest")return `Estás en ${ST[TR.id
 function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("BackgroundGeolocation");if(!B)return;let t="";try{t=bgText()}catch(e){}
  /* 1.0.15: en segundo plano NO se recrea el vigilante (Android no deja volver a arrancar el servicio desde atrás y se perdían el aviso fijo y el GPS);
     la parada se anuncia con un aviso propio que se reemplaza a sí mismo (mismo id) */
- if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:"Viaje en curso",body:t,group:"viaje"}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t)}catch(e){}}return}
+ if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:Idioma.t("Viaje en curso"),body:Idioma.t(t),group:"viaje"}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t)}catch(e){}}return}
  if(!t||t===BGLAST||Date.now()-BGMS<25000)return;
  BGMS=Date.now();BGLAST=t;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
 function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
@@ -2201,8 +2202,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    así llegan aunque el teléfono esté bloqueado y la app dormida */
 function schedBack(target,leave,st0,dist0){const L=nPl("LocalNotifications");if(!L||!TR)return {};const key=target+"|"+leave;if(TR.nat===key)return TR.natS||{};
  const at=m=>{const d=new Date();d.setHours(0,0,0,0);return new Date(d.getTime()+m*6e4)},now=Date.now(),N=[];
- if(at(leave-20).getTime()>now+3e4)N.push({id:7101,title:"En 20 min ve a la estación",body:`Tu tren de las ${target} sale de ${ST[st0][0]}.`,schedule:{at:at(leave-20),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
- if(at(leave).getTime()>now+3e4)N.push({id:7102,title:"Es hora de ir a la estación",body:`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`,schedule:{at:at(leave),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
+ if(at(leave-20).getTime()>now+3e4)N.push({id:7101,title:Idioma.t("En 20 min ve a la estación"),body:Idioma.t(`Tu tren de las ${target} sale de ${ST[st0][0]}.`),schedule:{at:at(leave-20),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
+ if(at(leave).getTime()>now+3e4)N.push({id:7102,title:Idioma.t("Es hora de ir a la estación"),body:Idioma.t(`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`),schedule:{at:at(leave),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
  TR.nat=key;TR.natS={a1:N.some(x=>x.id==7101),a2:N.some(x=>x.id==7102)};Promise.resolve().then(()=>L.cancel({notifications:[{id:7101},{id:7102}]})).catch(()=>{}).then(()=>N.length&&L.schedule({notifications:N})).catch(()=>{TR.nat=null;TR.natS={}});return TR.natS}
 async function backCheck(){
  if(!TR||TR.ph!="dest")return;const nm=nowMin();
@@ -2234,8 +2235,8 @@ let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAu
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
 async function nfy(t,b,tag,nat){missLog(t,b);toast(t,b);say(t);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}beep();
  /* nat: ya hay un aviso programado en el sistema para esta hora (no se repite) */
- const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:t,body:b||"",group:"viaje"}]});return}catch(e){}}
- try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b||"",tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(t,{body:b||"",tag})}}catch(e){}}
+ const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje"}]});return}catch(e){}}
+ try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(Idioma.t(t),{body:Idioma.t(b||""),tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(Idioma.t(t),{body:Idioma.t(b||""),tag})}}catch(e){}}
 /* 1.0.15 (fallos 15 y 22): en destino la pantalla no se mantiene encendida (gastaba batería y calentaba el móvil) */
 let WLK=null;async function wakeOn(){if(!TR||!TR.wl||TR.ph=="dest"||TR.ph=="fin")return;try{WLK=await navigator.wakeLock.request("screen")}catch(e){}}
 function wakeOff(){try{WLK&&WLK.release()}catch(e){}WLK=null}
@@ -2625,8 +2626,8 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
  const TOWNS=D.map(d=>[d[0],ST[d[0]][0],ST[d[0]][1],ST[d[0]][2]]),IDX={};TOWNS.forEach((t,i)=>IDX[t[0]]=i);
  let DATA=null,DAY=0,ERR="",P=null,ON=lsGet(KON,true)!==false;
  const WC=c=>c==0?["☀️","despejado"]:c==1?["🌤️","casi despejado"]:c==2?["⛅","parcialmente nublado"]:c==3?["☁️","nublado"]:(c==45||c==48)?["🌫️","niebla"]:(c>=51&&c<=57)?["🌦️","llovizna"]:(c>=61&&c<=67)?["🌧️","lluvia"]:(c>=71&&c<=77)?["🌨️","nieve"]:(c>=80&&c<=82)?["🌦️","chubascos"]:(c==85||c==86)?["🌨️","nevadas"]:c>=95?["⛈️","tormenta"]:["☁️","nublado"];
- const dayShort=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"}).replace(".","");
- const dayLong=t=>new Date(t+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+ const dayShort=t=>new Date(t+"T12:00:00").toLocaleDateString(Idioma.loc,{weekday:"short"}).replace(".","");
+ const dayLong=t=>new Date(t+"T12:00:00").toLocaleDateString(Idioma.loc,{weekday:"long",day:"numeric",month:"long"});
  function one(i,j){const d=DATA.res[i].daily;return {t:d.time[j],c:d.weather_code[j],mx:Math.round(d.temperature_2m_max[j]),mn:Math.round(d.temperature_2m_min[j]),p:d.precipitation_probability_max[j]==null?0:d.precipitation_probability_max[j],mm:d.precipitation_sum[j]||0,w:Math.round(d.wind_speed_10m_max[j]||0),sn:d.snowfall_sum[j]||0}}
  // cuanto mayor, mejor día para una excursión: sin lluvia, poco viento, ni helada ni calor
  const score=x=>100-x.p*.6-Math.min(x.mm,10)*4-Math.min(x.sn,10)*3-Math.max(0,x.w-20)*.8-Math.abs(x.mx-17)*1.5-(x.mn<0?10:0);
@@ -2748,7 +2749,7 @@ try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
   ${algo?`<p class="avalgo">${esc(algo)}</p>`:""}<div class="avtg">${tags}</div>
   <button type="button" class="avgo" data-avgo="${o.id}">Ver la ruta</button></div></article>`}
  function draw(){if(!PL)PL=plan();const P=PL,d=P.day;
-  sh.querySelector(".thh b").textContent=P.tom?"¿Adónde voy mañana?":"¿Adónde voy hoy?";sub.textContent=`Desde ${ONM()} · ${P.tom?"mañana, ":""}${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}`;
+  sh.querySelector(".thh b").textContent=P.tom?"¿Adónde voy mañana?":"¿Adónde voy hoy?";sub.textContent=`Desde ${ONM()} · ${P.tom?"mañana, ":""}${d.toLocaleDateString(Idioma.loc,{weekday:"long",day:"numeric",month:"long"})}`;
   const fest=P.wd==0||FESTIVOS.has(P.dk);
   if(!P.list.length){res.innerHTML=`<p class="avnone">No hay ningún pueblo al que te dé tiempo a ir y volver antes de las ${hm(P.back)} saliendo a las ${hm(P.dep)}. Prueba a volver más tarde o mira <b>mañana</b>.</p>`;return}
   const L=P.list,show=[0,1,2].map(k=>L[(OFF+k)%L.length]).filter((o,k,a)=>a.indexOf(o)==k);
