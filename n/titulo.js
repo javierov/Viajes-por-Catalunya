@@ -32,5 +32,5 @@ const brillo = document.createElement('canvas'); { brillo.width = brillo.height 
 function cuadro(t) { raf = 0; t0 ||= t; const s = (t - t0) / 1000; pinta(Math.min(s, FIN + 1)); if (s < FIN + .3) raf = requestAnimationFrame(cuadro); else { fin = 1; B = M = O = null; LT = []; } }
 function mide() { const w = Math.round(c.clientWidth * Math.min(3, devicePixelRatio || 1)); if (!w || w === c.width) return; c.width = w; c.height = Math.round(w * AL / AN); u = w / AN; if (fin) pinta(1e3); }
 new ResizeObserver(mide).observe(c);
-return { FIN, sale() { cancelAnimationFrame(raf); raf = t0 = 0; mide(); if (calmado.matches) { fin = 1; return pinta(1e3); } fin = 0; pinta(0); raf = requestAnimationFrame(cuadro); }, borra() { cancelAnimationFrame(raf); raf = 0; fin = 0; pinta(0); }, pinta(t) { mide(); pinta(t); } };
+return { FIN, sale() { cancelAnimationFrame(raf); raf = t0 = 0; mide(); if (calmado.matches) { fin = 1; return pinta(1e3); } fin = 0; pinta(0); raf = requestAnimationFrame(cuadro); }, borra() { cancelAnimationFrame(raf); raf = t0 = fin = 0; B = M = O = null; LT = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); }, pinta(t) { mide(); pinta(t); } };
 })();
