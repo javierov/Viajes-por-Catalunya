@@ -257,6 +257,7 @@ __idioma({
 "Sin nombre, sin cuenta y sin tu ubicación exacta.": "No name, no account and never your exact location.",
 "Política de privacidad": "Privacy policy",
 "Banderas:": "Flags:",
+"Mañana": "Tomorrow",
 "Créditos": "Credits",
 "Tiempo:": "Weather:",
 "Mapa de calles:": "Street map:",

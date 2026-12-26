@@ -236,6 +236,7 @@ __idioma({
 "Sin nombre, sin cuenta y sin tu ubicación exacta.": "Sense nom, sense compte i sense la teva ubicació exacta.",
 "Política de privacidad": "Política de privacitat",
 "Banderas:": "Banderes:",
+"Mañana": "Demà",
 "Créditos": "Crèdits",
 "Tiempo:": "Temps:",
 "Mapa de calles:": "Mapa de carrers:",

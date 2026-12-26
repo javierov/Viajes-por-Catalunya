@@ -4,7 +4,9 @@
 window.Idioma = (() => {
 const LISTA = { es: ['Castellano', 'es-ES'], en: ['English', 'en-GB'], ca: ['Català', 'ca-ES'] }, q = new URLSearchParams((parent !== window && window.__n ? parent : window).location.search);
 const lee = () => { try { return localStorage.getItem('vc-idioma'); } catch { return null; } };
-let id = q.get('idioma'); if (LISTA[id]) { try { localStorage.setItem('vc-idioma', id); } catch { } } else id = lee(); if (!LISTA[id]) id = 'es';
+let id = q.get('idioma'); if (LISTA[id]) { try { localStorage.setItem('vc-idioma', id); } catch { } } else id = lee();
+// sin elegir todavía: el idioma del teléfono; si no es ninguno de los tres, inglés (gallego y euskera, castellano)
+if (!LISTA[id]) id = (navigator.languages?.length ? navigator.languages : [navigator.language || 'es']).map(l => l.slice(0, 2).toLowerCase()).map(l => l === 'gl' || l === 'eu' ? 'es' : l).find(l => LISTA[l]) || 'en';
 const yo = { id, LISTA, loc: LISTA[id][1], t: s => s, lista: a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a.at(-1) : a[0], };
 const faltan = q.has('faltan') ? (window.__faltan = new Set()) : null;
 let D = null, P = []; const DIC = {}; const mem = new Map(), hueco = /\{([\dAB])\}/g, NOMBRE = '([A-ZÀ-Ý\\d][^.:;]{0,45}?)', /* {A} y {B}: solo nombres propios */ HUECO = '((?:(?!(?<!\\bPl)[.!?] [A-ZÁÉÍÓÚÑ¿¡]).)+?)', /* un hueco no pasa de una frase a otra */ esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
