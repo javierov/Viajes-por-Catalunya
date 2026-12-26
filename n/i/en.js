@@ -1,5 +1,6 @@
 // Inglés. Clave: el texto en castellano, tal cual sale en la app. {0}, {1}… son huecos (nombres, horas, números).
 __idioma({
+"Viajes por Catalunya": "Day trips in Catalunya",
 // Portada y mapa
 "Tren de cercanías junto al mar.": "A commuter train by the sea.",
 "Tócalo para que pare en Badalona.": "Tap it to make it stop in Badalona.",
