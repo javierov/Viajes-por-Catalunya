@@ -36,13 +36,13 @@ main{position:relative;height:100vh;height:100dvh;max-width:min(620px,60vh);marg
 #casa{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .45s,visibility 0s .45s}
 .mapa #casa{visibility:visible;opacity:1;transition:opacity .9s}
 #mapa{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#arriba{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px 8px;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
+#arriba{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:grid;grid-template-columns:auto minmax(28px,1fr) 44px;gap:6px 8px;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
 #abajo{position:absolute;left:0;right:0;bottom:0;padding:26px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgb(var(--rgb) / 0.00),rgb(var(--rgb) / .88) 34%,var(--agua));opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
 .lista #arriba,.lista #abajo,.lista.fuera #volver{opacity:1;transform:none}
 #arriba::before{content:"";position:absolute;inset:-16px -14px -26px;background:linear-gradient(rgb(var(--rgb) / 0.82),rgb(var(--rgb) / 0.50) 55%,rgb(var(--rgb) / 0.00));pointer-events:none}
 #arriba>*{position:relative}
 .cuad{flex:none;width:44px;height:44px;border-radius:12px}
-#logo{height:44px;text-align:left;font:760 min(1.62rem,7.4vw)/1 Cond,"Arial Narrow",sans-serif;letter-spacing:-.008em;white-space:nowrap}
+#logo{height:44px;text-align:left;font:760 min(1.62rem,6.8vw)/1 Cond,"Arial Narrow",sans-serif;letter-spacing:-.008em;white-space:nowrap}
 #desde{min-width:0;height:44px;padding:0 14px;border-radius:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
 #desde span{color:var(--arena)}
 #desde b{font-weight:680;font-size:1.16rem}
@@ -225,7 +225,7 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 /* idioma: un círculo que se separa en tres (n/lengua.js) */
 .lengua{position:relative;width:48px;height:48px;z-index:4}
 #lengua{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));transition:opacity .3s}
-#logo{grid-column:1/3}#lenguaM{margin:-2px}
+#lenguaM{justify-self:center;margin:-2px -10px}#desde{grid-column:1/3}
 .lengua button{position:absolute;inset:0;width:48px;height:48px;display:grid;place-items:center;z-index:1;opacity:0;pointer-events:none;transform:translateX(0) scale(.7);transition:transform .42s cubic-bezier(.3,1.45,.5,1),opacity .2s}
 .lengua button[aria-pressed=true]{z-index:2;opacity:1;pointer-events:auto;transform:none}
 .lengua img{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px #fff4e6d9,0 2px 9px #1d1c3a66;transition:width .3s,height .3s;display:block}
