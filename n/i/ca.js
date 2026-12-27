@@ -1505,4 +1505,15 @@ __idioma({
 "Horarios de Autocorb": "Horaris d'Autocorb",
 "Esperando a que arranque.": "Esperant que arrenqui.",
 "Comprueba al subir que vaya en esa dirección.": "Comprova en pujar que vagi en aquesta direcció.",
+// voz
+"Voz de los avisos": "Veu dels avisos",
+"Probar voz": "Prova la veu",
+"La del teléfono": "La del telèfon",
+"Voz {0}": "Veu {0}",
+"Quitar la voz": "Treu la veu",
+"Poner la voz": "Posa la veu",
+"Tu teléfono no tiene voz en catalán, así que los avisos se dicen en castellano.": "El teu telèfon no té veu en català, així que els avisos es diuen en castellà.",
+"Puedes instalarla en los ajustes del teléfono, en «Texto a voz».": "La pots instal·lar als ajustos del telèfon, a «Text a veu».",
+"Este teléfono no tiene ninguna voz instalada.": "Aquest telèfon no té cap veu instal·lada.",
+"Puedes instalarla en sus ajustes, en «Texto a voz».": "En pots instal·lar una als ajustos, a «Text a veu».",
 });

@@ -1,10 +1,15 @@
-// «Ver un ejemplo»: recorre el viaje entero solo, a cámara rápida. El viaje de verdad (GPS, avisos, voz) lo lleva motor.html.
+// «Ver un ejemplo»: recorre el viaje entero solo, a cámara rápida, y lo cuenta en voz alta en los momentos clave. El viaje de verdad (GPS, avisos, voz) lo lleva motor.html.
 window.Viaje = (() => {
 const K = window.Mapa, { V, X, S, C, cam } = K, $ = i => document.getElementById(i), todo = $('todo'), R = Math.PI / 180;
 const aM = (la, lo) => [(lo - 1.8) * R * 1e4, -(Math.log(Math.tan(Math.PI / 4 + la * R / 2)) - Math.log(Math.tan(Math.PI / 4 + 41.6 * R / 2))) * 1e4];
 const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * Math.cos(a[0] * R));
 const corta = n => n.replace(/^Barcelona-/, '').replace('Estació del Nord', 'Nord').replace(' / Vallbona', '').replace(/ de Mont$/, '');
 let alto = 0; new ResizeObserver(() => { const h = document.getElementById('viaje').offsetHeight; if (vj && Math.abs(h - alto) > 8) { alto = h; camara(500); } }).observe(document.getElementById('viaje'));
+let voz = localStorage.getItem('vc-ej-voz') !== '0', hablando = 0, turno = 0;
+// una frase cada vez: mientras habla, el ejemplo no pasa al siguiente aviso. Con un viaje de verdad en marcha, calla.
+function di(t) { if (!voz || !demo || Motor.viaje) return; const yo = ++turno, fin = () => { if (yo === turno) hablando = 0; }; hablando = yo; const tope = setTimeout(fin, 1800 + t.length * 110); Motor.di(t).then(() => { clearTimeout(tope); setTimeout(fin, 250); }, fin); }
+function calla() { if (hablando) Motor.calla(); turno++; hablando = 0; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 let vj = null, T = [], demo = null, clave = '', pos = null;
 
 function arma() { // tramos con sus paradas y la distancia recorrida hasta cada una
@@ -17,16 +22,17 @@ const tramo = () => T[vj.li], tren = t => t.k === 'train', linea = t => V.LN[t.l
 function empieza(d) {
   para(true); vj = { d, li: 0, on: false, i: 1, fin: false }; arma(); clave = ''; pos = null; todo.classList.add('viaje'); $('viaje').hidden = false;
 }
-function para(calla) { demo = null; if (!vj) return; vj = null; todo.classList.remove('viaje'); $('viaje').hidden = true; if (!calla) { K.mide(); K.general(); } K.pide(); }
+function para(sinMover) { calla(); demo = null; if (!vj) return; vj = null; todo.classList.remove('viaje'); $('viaje').hidden = true; if (!sinMover) { K.mide(); K.general(); } K.pide(); }
 
 function baja() { vj.li++; vj.on = false; vj.i = 1; if (vj.li >= T.length) { vj.li = T.length - 1; vj.fin = true; } pinta(); camara(900); }
 
 // ---------- ejemplo: recorre el viaje entero a cámara rápida
-function ejemplo() { demo = { t0: 0 }; clave = ''; pos = [T[0].p[0].x, T[0].p[0].y]; pinta(); camara(900); K.pide(); }
+function ejemplo() { demo = { t0: 0 }; clave = hoy = ''; pos = [T[0].p[0].x, T[0].p[0].y]; pinta(); camara(900); K.pide(); }
 function paso(t) {
   if (!demo || !vj || vj.fin || K.pila.length || document.hidden) { if (demo) demo.u = 0; return false; } demo.u ||= t; const dt = Math.min(60, t - demo.u) * (K.calmado.matches ? 3 : 1); demo.u = t; demo.t0 += dt; const q = tramo();
-  if (!vj.on) { if (demo.t0 > 3200) { vj.on = true; vj.i = 1; demo.t0 = 0; pinta(); camara(1100); } return true; }
+  if (!vj.on) { if (demo.t0 > 3200 && !hablando) { vj.on = true; vj.i = 1; demo.t0 = 0; pinta(); camara(1100); } return true; }
   const n = q.p.length - 1, h = Math.max(620, Math.min(1500, 15000 / n)), e = tren(q) ? 260 : 0, k = Math.min(n - 1, Math.floor(demo.t0 / (h + e))), u = Math.min(1, (demo.t0 - k * (h + e)) / h), s = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, a = q.p[k], b = q.p[k + 1];
+  if (hablando && (vj.i !== k + 1 ? k === n - 1 : u >= 1 && k === n - 1)) { demo.t0 -= dt; return true; } // espera a que acabe la frase
   pos = [a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s]; if (vj.i !== k + 1) { vj.i = k + 1; pinta(); }
   if (u >= 1 && k === n - 1) { demo.t0 = 0; baja(); } else sigue(dt); return true;
 }
@@ -49,18 +55,20 @@ function dibuja(g, P, al) {
 
 // ---------- panel
 const esc = s => s.replace(/</g, '&lt;');
+let hoy = ''; // lo último que se ha dicho
 function pinta() {
-  if (!vj) return; const t = tramo(), c = [vj.li, vj.on, vj.i, vj.fin].join(); if (c === clave) return; clave = c;
+  if (!vj) return; const t = tramo(), c = [vj.li, vj.on, vj.i, vj.fin, +voz].join(); if (c === clave) return; clave = c;
   const caja = $('viaje'), n = t.p.length - 1, q = n - vj.i, z = esc(t.p[n].n), ult = vj.on && tren(t) && q === 0; let h, s = '', b = '', alerta = false;
   if (vj.fin) { h = `Has llegado a ${esc(vj.d.n)}`; s = 'Así funciona. En un viaje de verdad, el GPS lo avanza solo, incluso con el móvil bloqueado.'; b = '<button class="enmapa pri" data-a="ya" type="button">Empezar viaje</button>'; }
   else if (vj.on) { alerta = ult && n > 1; h = !tren(t) ? `Vas a ${z}` : alerta ? `Bájate en la próxima: ${z}` : `Próxima parada: ${esc(t.p[vj.i].n)}`; s = !tren(t) ? `${linea(t)}, unos ${K.dura(t.m)}.` : ult ? 'Prepárate y acércate a la puerta.' : `Te bajas en ${z}, ${q === 1 ? 'la siguiente' : q + ' paradas después'}.`; }
   else { const a = esc(t.p[0].n); h = t.k === 'walk' ? `Camina hasta ${z}` : `${vj.li ? 'Cambia al' : 'Coge el'} ${tren(t) ? 'tren ' : t.k === 'metro' ? 'metro ' : ''}${linea(t)} a ${z}`; s = t.k === 'walk' ? `Unos ${K.dura(t.m)}.` : `<span id="vSal">${tren(t) ? 'Desde ' + a : `Sale de ${a}, unos ${K.dura(t.m)}`}.</span>`; }
+  const dicho = !vj.on || vj.fin || alerta || (tren(t) && vj.i === 1 && n > 2); if (dicho && hoy !== clave.replace(/,[01]$/, '')) { hoy = clave.replace(/,[01]$/, ''); const e = document.createElement('i'); e.innerHTML = h; di(e.textContent + '.'); }
   const puntos = vj.on && tren(t) ? `<div class="linea" aria-hidden="true">${t.p.map((o, i) => `<i class="${i < vj.i ? 'ya' : i === vj.i ? 'es' : ''}${i === n ? ' fin' : ''}"></i>`).join('')}</div>` : '';
-  caja.classList.toggle('alerta', alerta); caja.innerHTML = `<p class="vt">${esc(`De ${K.ori.n} a ${vj.d.n}`)}, ejemplo</p><h2>${h}</h2>${puntos}<p>${s}</p><div class="dos">${b}<button class="enmapa" data-a="fin" type="button">${vj.fin ? 'Cerrar' : 'Terminar'}</button></div>`;
+  caja.classList.toggle('alerta', alerta); caja.innerHTML = `<p class="vt">${esc(`De ${K.ori.n} a ${vj.d.n}`)}, ejemplo</p><h2>${h}</h2>${puntos}<p>${s}</p><div class="dos">${b}<button class="enmapa" data-a="fin" type="button">${vj.fin ? 'Cerrar' : 'Terminar'}</button>${vj.fin || Motor.viaje ? '' : `<button class="enmapa" data-a="voz" type="button" aria-pressed="${voz}">${voz ? 'Quitar la voz' : 'Poner la voz'}</button>`}</div>`;
   $('estado').textContent = caja.querySelector('h2').textContent; K.alto = caja.offsetHeight;
   if ($('vSal') && tren(t)) S.salidas(t.a, t.z).then(r => { const o = r?.L.find(x => !x.x), e = $('vSal'); if (!o || !e || !vj || tramo() !== t) return; const mm = S.min(o.h) + o.r; e.textContent = r.vivo ? `Sale a las ${S.hora(mm)}${o.a ? ` por el andén ${o.a}` : ''}${o.r ? `, con ${o.r} min de retraso` : ', puntual'}. Tren a ${o.dst}.` : `Desde ${t.p[0].n}, en el tren a ${o.dst}${o.a ? `, andén ${o.a}` : ''}.`; });
 }
-$('viaje').addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; if (a === 'ya') { const d = vj.d; para(); Motor.empieza(d.id); } else para(); });
+$('viaje').addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; if (a === 'voz') { voz = !voz; try { localStorage.setItem('vc-ej-voz', voz ? '1' : '0'); } catch { } if (voz) { hoy = ''; } else calla(); pinta(); return; } if (a === 'ya') { const d = vj.d; para(); Motor.empieza(d.id); } else para(); });
 function muestra(d) { empieza(d); ejemplo(); } // «Ver un ejemplo»
 return { get vivo() { return vj; }, para, muestra, paso, pinta: dibuja };
 })();

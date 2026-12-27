@@ -1655,9 +1655,10 @@ function nextStop(l){const st=legStops(l);if(!st||!ME)return null;const ch=legLL
  if(TR.nsk!==k){TR.nsk=k;TR.ns=0}if(i<TR.ns)i=TR.ns;
  const at=i>0&&i<st.length-1&&Math.abs(st[i].cum-pr)<=tol&&hav(ME.ll,st[i].ll)<450?i:-1;
  return {st,i,at,pr}}
+const VK=()=>Idioma.id=="es"?"vc-voz":"vc-voz-"+Idioma.id; // la voz elegida se guarda aparte para cada idioma
 let VOZ=null;
 const esVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(Idioma.id)).sort((a,b)=>(/ES/i.test(b.lang)-/ES/i.test(a.lang))||(/natural|neural|google|online|enhanced|premium/i.test(b.name)-/natural|neural|google|online|enhanced|premium/i.test(a.name)))}catch(e){return []}};
-function pickVoice(){const vs=esVoices(),n=lsGet("vc-voz","");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
+function pickVoice(){const vs=esVoices(),n=lsGet(VK(),"");VOZ=vs.find(v=>v.name==n)||vs[0]||null;return VOZ}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 // voz nativa en la app de Android (desde la 1.0.10): el navegador interno de Android no trae la voz del navegador
 /* La app de Android trae el puente nativo de Capacitor pero no su librería web, que es la que define registerPlugin.
@@ -1669,33 +1670,42 @@ try{speechSynthesis.onvoiceschanged=()=>{pickVoice();0}}catch(e){}
 const nPl=n=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;const k="__vcP"+n;return window[k]||(window[k]=C.registerPlugin(n))}catch(e){return null}};
 const nTTS=()=>nPl("TextToSpeech");
 // voces del teléfono (desde la 1.0.11): las españolas, para elegir en «Voz»
-let NV=[],NTODAS=[],NCA=null;const nvPon=()=>{NV=NTODAS.filter(v=>v.l.toLowerCase().startsWith(Idioma.id)).sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n))};addEventListener("idioma",()=>{nvPon();try{vozCfg()}catch(e){}if(TR)tripRender(true)});
+let NV=[],NTODAS=[],NCA=null,NLISTA=Promise.resolve();const nvPon=()=>{NV=NTODAS.filter(v=>v.l.toLowerCase().startsWith(Idioma.id)).sort((a,b)=>(/ES/.test(b.l)-/ES/.test(a.l))||a.n.localeCompare(b.n))};addEventListener("idioma",()=>{nvPon();try{vozCfg()}catch(e){}if(TR)tripRender(true)});
 // si el teléfono no tiene voz en catalán, los avisos se dicen en castellano en vez de quedarse callados
 const sinCa=()=>{if(Idioma.id!=="ca")return false;if(nTTS())return NTODAS.length>0&&!NCA;try{return speechSynthesis.getVoices().length>0&&!esVoices().length}catch(e){return false}};
-try{const N=nTTS();if(N)N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NTODAS=all;nvPon();setTimeout(vozCfg,0);if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
-function say(t,force){if(!force&&(!TR||TR.voz===false))return;const cas=sinCa();if(!cas)t=Idioma.t(t);
- const N=nTTS();if(N){const o={text:t,lang:cas?"es-ES":Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet("vc-voz","")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
+try{const N=nTTS();if(N)NLISTA=N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NTODAS=all;nvPon();setTimeout(vozCfg,0);if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+// devuelve una promesa que acaba cuando termina de hablar (la usa «Ver un ejemplo»)
+function say(t,force){if(!force&&(!TR||TR.voz===false))return Promise.resolve();const cas=sinCa();if(!cas)t=Idioma.t(t);
+ const N=nTTS();if(N){const o={text:t,lang:cas?"es-ES":Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet(VK(),"")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
   // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
   const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
-  Promise.resolve().then(()=>{parts.forEach(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}N.speak(q).catch(()=>{})})}).catch(()=>{try{sayWeb(t,cas)}catch(e){}});return}
- sayWeb(t,cas)}
+  return Promise.resolve().then(()=>Promise.all(parts.map(([x,ca],j)=>{const q=Object.assign({},o,{text:x,queueStrategy:j?1:0});if(ca){q.voice=NCA.i;q.lang=NCA.l||"ca-ES";q.rate=.92}return Promise.resolve(N.speak(q)).catch(()=>{})}))).catch(()=>sayWeb(t,cas))}
+ return sayWeb(t,cas)}
 let CAN=null;function caSplit(t){if(!CAN){const set=new Set();try{Object.values(ST).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}try{Object.values(RS).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}
   CAN=[...set].filter(n=>n.length>2&&n!=="Badalona").sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));CAN=CAN.length?new RegExp("("+CAN.join("|")+")","g"):/$^/}
  const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>p[0].trim())}
 // elegir la voz en «Instrucciones» (app de Android, desde la 1.0.11)
 function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto > div");if(!hw)return;let box=document.getElementById("vozCfg");
  if(!box){hw.insertAdjacentHTML("beforeend",'<div class="gcs" id="vozCfg" style="margin-top:14px"></div>');box=document.getElementById("vozCfg")}
- const cur=String(lsGet("vc-voz",""));
+ const cur=String(lsGet(VK(),""));
  box.innerHTML=`<label class="tpw tpvs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Voz de los avisos:</b> <select id="cfgvoz"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label>`+
   (NCA?`<label class="sw" style="margin-top:8px"><input type="checkbox" role="switch" id="cfgca"${lsGet("vc-vozca",1)?" checked":""}><span class="tr"></span><span>Nombres de estaciones en catalán</span></label>`:"")+
   `<p style="margin:6px 0 0"><button type="button" class="tab" id="cfgprueba">Probar voz</button></p><p style="margin:4px 0 0;color:var(--mut)">Las voces son las de tu teléfono. Si no ves voces en español de España o en catalán, instálalas en Ajustes › Idioma › Texto a voz (Google).</p>`+(nPl("BackgroundGeolocation")?`<p id="bgdiag" style="margin:4px 0 0;color:var(--mut);font-size:12px">GPS en segundo plano: ${lsGet("vc-bgst","sin usar todavía")}</p>`:"");
  }catch(e){}}
-document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
+document.addEventListener("change",e=>{if(e.target.id=="cfgvoz"){lsSet(VK(),e.target.value);VOZ=null;say("Próxima parada: Arenys de Mar",1)}if(e.target.id=="cfgca"){lsSet("vc-vozca",e.target.checked?1:0);say("Próxima parada: Sant Pol de Mar",1)}});
 document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Próxima parada: Caldes d'Estrac. Prepárate: te bajas en Arenys de Mar",1)});
 setTimeout(vozCfg,800);
-function sayWeb(t,cas){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=cas?"es-ES":Idioma.loc;u.rate=.92;u.pitch=1.05;
- pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}speechSynthesis.speak(u)}catch(e){}}
-function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet("vc-voz",""));
+function sayWeb(t,cas){return new Promise(ok=>{if(!window.speechSynthesis)return ok();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=cas?"es-ES":Idioma.loc;u.rate=.92;u.pitch=1.05;
+ pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})}
+function calla(){try{const N=nTTS();if(N)Promise.resolve(N.stop()).catch(()=>{});else window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+// las voces del idioma activo, con nombres que se entienden: «Voz 1 · España»
+async function voces(){await NLISTA;const nat=!!nTTS();if(!nat&&window.speechSynthesis&&!speechSynthesis.getVoices().length)await new Promise(r=>{speechSynthesis.addEventListener("voiceschanged",r,{once:true});setTimeout(r,900)});
+ let L=nat?NV.map(v=>({v:"n:"+v.i,n:v.n,l:v.l})):esVoices().map(v=>({v:v.name,n:v.name,l:v.lang}));
+ if(nat){const loc=L.filter(x=>!/network/i.test(x.n));if(loc.length)L=loc} // las «network» necesitan internet y en el tren falla
+ let pais=null;try{pais=new Intl.DisplayNames([Idioma.id],{type:"region"})}catch(e){}
+ const reg=l=>{const m=String(l).split(/[-_]/).slice(1).find(x=>/^[A-Za-z]{2}$/.test(x));try{return m&&pais?pais.of(m.toUpperCase()):""}catch(e){return ""}};
+ const cur=String(lsGet(VK(),""));return {hay:nat?NTODAS.length>0:!!window.speechSynthesis&&speechSynthesis.getVoices().length>0,sin:Idioma.id=="ca"&&sinCa(),cur:L.some(x=>x.v==cur)?cur:"",L:L.map((x,i)=>({v:x.v,k:i+1,p:reg(x.l)}))}}
+function voiceSel(){const vs=esVoices();if(vs.length<1&&nTTS()){if(!NV.length)return '<button data-a="vtest">Probar voz</button>';const cur=String(lsGet(VK(),""));
   return `<label class="tpw tpvs">Voz: <select id="tpvs"><option value="">La del teléfono</option>${NV.map(v=>`<option value="n:${v.i}"${cur=="n:"+v.i?" selected":""}>${esc(v.n.replace(/^(es[-_][a-z]{2}[-_]?)/i,"").replace(/[-_#]/g," ").replace(/\s+/g," ").trim()||v.n)} · ${esc(v.l)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
  if(vs.length<1)return "";const cur=(pickVoice()||{}).name;
  return `<label class="tpw tpvs">Voz: <select id="tpvs">${vs.map(v=>`<option value="${esc(v.name)}"${v.name==cur?" selected":""}>${esc(v.name.replace(/^(Microsoft|Google|Samsung)\s*/i,"").replace(/\s*\(.*?\)\s*/g," ").trim()||v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label><button data-a="vtest">Probar voz</button>`}
@@ -2448,7 +2458,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#
  else if(a=="vtest"){say("Próxima parada: Badalona",1);return}
  else if(a=="stops"){SHOWST=!SHOWST;tripRender(true);return}
  save2();tripTick();tripRender(true)});
-document.addEventListener("change",e=>{if(!TR)return;if(e.target.id=="tpbh"||e.target.id=="tpbm"){e.target.blur();const h=(document.getElementById("tpbh")||{}).value,m=(document.getElementById("tpbm")||{}).value||"00";TR.back=h?h+":"+m:null;TR.leave=null;save2();backCheck();tripRender(true)}if(e.target.id=="tpvs"){e.target.blur();lsSet("vc-voz",e.target.value);VOZ=null;say("Próxima parada: Badalona",1)}if(e.target.id=="tpvz"){TR.voz=e.target.checked;save2();if(TR.voz)say("Voz activada");else try{speechSynthesis.cancel()}catch(x){}}if(e.target.id=="tpwl"){TR.wl=e.target.checked;save2();TR.wl?wakeOn():wakeOff()}});
+document.addEventListener("change",e=>{if(!TR)return;if(e.target.id=="tpbh"||e.target.id=="tpbm"){e.target.blur();const h=(document.getElementById("tpbh")||{}).value,m=(document.getElementById("tpbm")||{}).value||"00";TR.back=h?h+":"+m:null;TR.leave=null;save2();backCheck();tripRender(true)}if(e.target.id=="tpvs"){e.target.blur();lsSet(VK(),e.target.value);VOZ=null;say("Próxima parada: Badalona",1)}if(e.target.id=="tpvz"){TR.voz=e.target.checked;save2();if(TR.voz)say("Voz activada");else try{speechSynthesis.cancel()}catch(x){}}if(e.target.id=="tpwl"){TR.wl=e.target.checked;save2();TR.wl?wakeOn():wakeOff()}});
 
 function vueltaSteps(){const ol=document.querySelector("#p ol.steps");if(!ol)return;const legs=tripLegs(sel,"vuelta"),FI=fareInfo(legs);
  let o=legs.map((l,k)=>{const ln=LN[l[1]],c=ln.c;return `<li class="step${c=="var(--reg)"?" rg":""}" style="--c:${c}"><div class="ic">${IC[l[0]]}</div><div><h4>${l[0]=="walk"?`Camina desde ${ST[l[2]][0]}`:`${verb[l[0]]} <span class="badge${c=="#f2b300"?" dk":c=="var(--reg)"?" rg":""}">${ln.n}</span> en ${ST[l[2]][0]}`}</h4>
@@ -3051,6 +3061,7 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
  {const b=document.createElement("div");b.className="cab";b.innerHTML='<button type="button" id="cbX">Cerrar</button><button type="button" id="cbY">Dónde estoy</button><button type="button" id="cbR">Ver la ruta</button>';$("lm").parentNode.appendChild(b);
   $("cbX").onclick=()=>P().esconde();$("cbR").onclick=()=>lmFit();$("cbY").onclick=()=>{gpsOn();if(ME&&LM)LM.easeTo({center:[ME.ll[1],ME.ll[0]],zoom:15,duration:600});else P().aviso("Buscando dónde estás…"),toast("Buscando dónde estás…")}}
  parent.__motorListo({
+  di:t=>say(t,1),calla,voces,vozPon(v){lsSet(VK(),v);VOZ=null},
   modo(m){document.body.classList.toggle("calles",m=="calles")},
   calles(id){if(TR){P().muestra();return}sel=id||null;$("cbR").hidden=!id;setView("gps");if(LM&&LMREADY){LM.resize();LM.setPadding({top:70,bottom:20,left:0,right:0});hueco.h=-1;lmRoute();setTimeout(lmFit,60)}if(!navigator.onLine)toast("Sin conexión: las calles pueden no cargar")},
   empieza(id){if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},

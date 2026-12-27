@@ -239,3 +239,5 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 .lenguas img{width:26px;height:26px;flex:none}
 .lenguas button[aria-pressed=true]{border-color:var(--sol);box-shadow:inset 0 0 0 1px var(--sol);color:var(--sol)}
 .cuerpo p:empty{display:none}
+.vozA{margin:0 0 16px}.vozA label{display:block;font-weight:640;font-size:1.06rem;margin-bottom:8px}.vozA>div{display:flex;gap:8px}.vozA .enmapa{margin:0;flex:none;padding:0 16px}
+.vozA select{flex:1 1 0;min-width:0;height:46px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--raya) 44%,transparent);background:var(--agua);color:inherit;font:inherit;text-overflow:ellipsis}.vozA select:disabled{opacity:.7}.vozA .pie{margin-top:8px}

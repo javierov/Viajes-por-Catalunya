@@ -1515,4 +1515,15 @@ __idioma({
 "Bus Autocorb": "Autocorb bus",
 "Esperando a que arranque.": "Waiting to set off.",
 "Comprueba al subir que vaya en esa dirección.": "Check as you board that it's going that way.",
+// voz
+"Voz de los avisos": "Voice for alerts",
+"Probar voz": "Try the voice",
+"La del teléfono": "Phone default",
+"Voz {0}": "Voice {0}",
+"Quitar la voz": "Turn voice off",
+"Poner la voz": "Turn voice on",
+"Tu teléfono no tiene voz en catalán, así que los avisos se dicen en castellano.": "Your phone has no Catalan voice, so alerts are spoken in Spanish.",
+"Puedes instalarla en los ajustes del teléfono, en «Texto a voz».": "You can install it in your phone's settings, under “Text-to-speech”.",
+"Este teléfono no tiene ninguna voz instalada.": "This phone has no voice installed.",
+"Puedes instalarla en sus ajustes, en «Texto a voz».": "You can install one in its settings, under “Text-to-speech”.",
 });
