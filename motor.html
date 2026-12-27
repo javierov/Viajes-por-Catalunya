@@ -1683,7 +1683,7 @@ function say(t,force){if(!force&&(!TR||TR.voz===false))return Promise.resolve();
  return sayWeb(t,cas)}
 let CAN=null;function caSplit(t){if(!CAN){const set=new Set();try{Object.values(ST).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}try{Object.values(RS).forEach(v=>v&&v[0]&&set.add(v[0]))}catch(e){}
   CAN=[...set].filter(n=>n.length>2&&n!=="Badalona").sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));CAN=CAN.length?new RegExp("("+CAN.join("|")+")","g"):/$^/}
- const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>p[0].trim())}
+ const out=[];let i=0;t.replace(CAN,(m,_,at)=>{if(at>i)out.push([t.slice(i,at),0]);out.push([m,1]);i=at+m.length;return m});if(i<t.length)out.push([t.slice(i),0]);return out.filter(p=>/[\p{L}\d]/u.test(p[0]))}
 // elegir la voz en «Instrucciones» (app de Android, desde la 1.0.11)
 function vozCfg(){try{if(!nTTS())return;const hw=document.querySelector("#howto > div");if(!hw)return;let box=document.getElementById("vozCfg");
  if(!box){hw.insertAdjacentHTML("beforeend",'<div class="gcs" id="vozCfg" style="margin-top:14px"></div>');box=document.getElementById("vozCfg")}
