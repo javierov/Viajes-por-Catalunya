@@ -2268,7 +2268,7 @@ function nowLine(){if(!TR)return "";const w=TR.watch;if(w){let left=toMin(w.h)-n
   return left>=0?`Ahora: tu tren de las <b>${esc(w.h)}</b> a ${esc(w.dst)} sale en <b>${durTxt(left)}</b>${w.a?`, andén ${esc(w.a)}`:""}.`:`Ahora: tu tren de las <b>${esc(w.h)}</b> ya salió. Toca «Cambio de tren aquí» para ver el siguiente.`}
  const s=stage();return s&&s.k=="ride"?"Ahora: sigues en el tren; abajo tienes la próxima parada.":s&&s.k=="dest"?"Ahora: estás en destino; abajo tienes tu tren de vuelta.":""}
 function missHtml(){const m=TR&&TR.miss&&TR.miss.filter(x=>!x.lk||x.lk===TR.ph+":"+TR.li);if(!m||!m.length)return "";
- return `<div class="twbox miss"><b>Mientras no mirabas la app:</b><ul>${m.map(x=>`<li><b>${x.h}</b> · ${esc(x.t)}${x.b?` — ${esc(x.b)}`:""}</li>`).join("")}</ul>${nowLine()?`<p>${nowLine()}</p>`:""}<button class="tpsx" data-miss="ok">Entendido</button></div>`}
+ return `<div class="twbox miss"><b>Mientras no mirabas la app:</b><ul>${m.map(x=>`<li><b>${x.h}</b> · ${esc(Idioma.t(x.t))}${x.b?` — ${esc(Idioma.t(x.b))}`:""}</li>`).join("")}</ul>${nowLine()?`<p>${nowLine()}</p>`:""}<button class="tpsx" data-miss="ok">Entendido</button></div>`}
 /* 1.0.15: solo se cuentan los avisos del paso en el que va (al cambiar de tren se olvidan los del tramo anterior) y cada uno se lee en voz alta una sola vez */
 function missBack(){if(!TR||!TR.miss||!TR.miss.length)return;const lk=TR.ph+":"+TR.li;TR.miss=TR.miss.filter(m=>!m.lk||m.lk===lk);save2();if(!TR.miss.length){tripRender(true);return}
  tripRender(true);const l=TR.miss[TR.miss.length-1];if(l.said){return}l.said=1;save2();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
@@ -2281,7 +2281,7 @@ function watchHtml(){const w=TR&&TR.watch;if(!w)return "";const left=toMin(w.h)-
 function watchCheck(){const w=TR&&TR.watch;if(!w)return;let left=toMin(w.h)-nowMin();if(left<-720)left+=1440;
  if(left<-1&&!w.a3){w.a10=w.a3=1;missLog(`Tu tren de las ${w.h} ya salió`,`No te pude avisar: la app estaba cerrada o en segundo plano. Mira el siguiente en «Cambio de tren aquí».`,1)}
  if(left<=10&&!w.a10){w.a10=1;save2();nfy(`Tu tren sale en ${Math.max(left,0)} minutos`,`${w.l} de las ${w.h} a ${w.dst}${w.a?`, andén ${w.a}`:""}. Ve hacia el andén.`,"tw10");try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}beep()}
- if(left<=3&&!w.a3){w.a3=1;save2();nfy(`¡Tu tren sale ya!`,`${w.h} a ${w.dst}${w.a?`, andén ${w.a}`:""}.`,"tw3");try{navigator.vibrate&&navigator.vibrate([500,200,500])}catch(e){}beep()}
+ if(left<=3&&!w.a3){w.a3=1;save2();nfy(`¡Tu tren sale ya!`,`${w.h} ${Idioma.t("a")} ${w.dst}${w.a?`, ${Idioma.t("andén")} ${w.a}`:""}.`,"tw3");try{navigator.vibrate&&navigator.vibrate([500,200,500])}catch(e){}beep()}
  if(left<-5){TR.watch=null;save2();tripRender(true)}}
 setInterval(watchCheck,20e3);addEventListener("visibilitychange",()=>{if(!document.hidden)watchCheck()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tw],[data-twx]");if(!b||!TR)return;e.preventDefault();e.stopPropagation();
