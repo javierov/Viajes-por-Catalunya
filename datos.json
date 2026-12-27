@@ -49,6 +49,8 @@
     [12, 5, "t", "vic", "Mercat Medieval de Vic · 5–8 de diciembre"],
     [12, 0, "g", "neules", "Neules de Navidad"],
     [12, 0, "g", "torro", "Torró de Navidad"],
+    [12, 0, "t", "corbera", "Pessebre Vivent de Corbera, en días señalados y con entrada"],
+    [1, 0, "t", "corbera", "Pessebre Vivent de Corbera, en días señalados y con entrada"],
     [12, 0, "t", "rupit", "Pesebre viviente de Rupit"]
   ]
 }
