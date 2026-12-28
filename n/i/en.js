@@ -1550,5 +1550,6 @@ __idioma({
 "Horarios de la cripta": "Crypt opening times",
 "Festa del Modernisme de la Colònia Güell": "Festa del Modernisme de la Colònia Güell",
 "Foto de la Colònia Güell:": "Photo of Colònia Güell:",
-"(CC BY-SA 2.0), recortada.": "(CC BY-SA 2.0), cropped.",
+"(CC BY 4.0), retocada.": "(CC BY 4.0), edited.",
+"Versión {0}": "Version {0}",
 });

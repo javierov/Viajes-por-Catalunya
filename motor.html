@@ -729,7 +729,7 @@ body.tripon .mqhome{display:none}
  <li><b>Para no perderte</b>: elige un pueblo y toca <b>«▶ Empezar viaje»</b>. Con el GPS te dice en cada momento qué tren coger, en qué andén y con qué retraso, te avisa antes de bajar y, ya en el pueblo, te avisa cuando sea hora de volver a la estación. Con <b>«Calles y GPS»</b> ves el mapa de calles con tu punto azul (◎ te centra). Deja la app abierta durante el viaje para que los avisos lleguen.</li>
  <li><b>Marca los pueblos visitados</b> para llevar la cuenta. Se guardan en tu teléfono.</li>
  <li>Al final de la página tienes un <b>glosario pastelero</b> con buscador.</li>
- <li><b>Créditos</b>: el tiempo es de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>). El mapa de calles es de <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>, con <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> y datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a>. Foto de la Colònia Güell: <a href="https://commons.wikimedia.org/wiki/File:Cripta_de_la_Col%C3%B2nia_G%C3%BCell_(Santa_Coloma_de_Cervell%C3%B3)_-_13.jpg" target="_blank" rel="noopener">Maria Rosa Ferré</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/deed.es" target="_blank" rel="noopener">CC BY-SA 2.0</a>), recortada.</li>
+ <li><b>Créditos</b>: el tiempo es de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>). El mapa de calles es de <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>, con <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> y datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a>. Foto de la Colònia Güell: <a href="https://commons.wikimedia.org/wiki/File:Interior_of_Cripta_de_la_Col%C3%B2nia_G%C3%BCell_07.jpg" target="_blank" rel="noopener">Kent Wang</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>), retocada.</li>
  <li>Los tiempos son aproximados: <b>revisa la hora de vuelta</b> antes de salir. Abajo del mapa tienes <b>«Qué cubre mi abono»</b>.</li>
  <li><b>Fuentes oficiales</b>: los horarios, avisos y tarifas de tren vienen de <a href="https://rodalies.gencat.cat" target="_blank" rel="noopener">Rodalies de Catalunya</a>, <a href="https://www.renfe.com" target="_blank" rel="noopener">Renfe</a>, <a href="https://www.fgc.cat" target="_blank" rel="noopener">FGC</a> y <a href="https://www.atm.cat" target="_blank" rel="noopener">ATM</a> (tarifas integradas). Consúltalos siempre antes de viajar.</li>
  <li><b>Aviso</b>: esta app es independiente. No representa a ninguna entidad pública ni está asociada a la Generalitat de Catalunya, Renfe, Rodalies, FGC ni ATM.</li>
@@ -2056,7 +2056,7 @@ function tripLegs0(id,ph){let legs=legsOf(id);regCV();if(ph!="vuelta")return TR&
  if(TR&&TR.id==id&&TR.cv){const c=TR.cv;legs=legs.slice(0,c.j+1).map((l,i)=>i==c.j?[l[0],l[1],l[2],c.k,Math.max(5,Math.round(l[4]*c.f)),l[5],l[6]]:l)}
  return legs.slice().reverse().map(l=>[l[0],l[1],l[3],l[2],l[4],l[5],l[0]=="walk"?`A pie hasta ${ST[l[2]][0]}.`:l[0]=="metro"?`Metro ${LN[l[1]].n} de vuelta hasta ${ST[l[2]][0]}. Lo cubre tu T-usual.`:l[0]!="train"?`De vuelta hasta ${ST[l[2]][0]}. Comprueba al subir que vaya en esa dirección.`:`De vuelta hasta ${ST[l[2]][0]}. Mira en el tren o en la pantalla del andén que vaya en esa dirección.`])}
 const radius=l=>l[0]=="walk"?120:l[0]=="bus"||l[0]=="taxi"||l[0]=="metro"?250:400;
-function save2(){if(TR)TRP=null;else if(TRP)return;lsSet("vc-viaje",TR)}
+function save2(){if(TR){TRP=null;TR.ts=Date.now()}else if(TRP)return;lsSet("vc-viaje",TR)}
 // «Vuelvo a casa desde aquí»: la vuelta empieza en la estación donde está el viajero
 function homeHere(){if(!TR)return;if(!ME){toast("Necesito tu posición","Activa el GPS y vuelve a intentarlo.");return}
  const legs=legsOf(TR.id);let best=null;
@@ -3065,6 +3065,8 @@ function sceneTio(out,T){/* Caga tió (Javier, 9 dic): tronco pequeño con carit
 /* pasarela con la portada */
 if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hojas=()=>[...document.querySelectorAll(".ths")].some(h=>!h.hidden)||!!$("updBox");
  const hueco=()=>{if(LM&&LMREADY){const h=$("trip").hidden?0:$("trip").offsetHeight;if(hueco.h!==h){hueco.h=h;LM.setPadding({top:70,bottom:h,left:0,right:0});if(TR)lmFit()}}};
+ // si al volver ha pasado más tiempo del que dura el tramo, aquel tren ya llegó: se olvida y se muestran los próximos (el GPS vuelve a detectar si va en uno)
+ const viejo=()=>{const l=(TR.ph=="dest"?[]:tripLegs(TR.id,TR.ph)||[])[TR.li],t=Math.max(TR.ts||0,TR.onAt||0,TR.t0||0);if(!l||Date.now()-t<(l[4]+30)*6e4)return;TR.on=null;TR.onAt=null;TR.seen=null;TR.man=null;TR.tn=null;TR.watch=null;TR.chg=null;TR.stp=null;TR.prM=null;TR.al={};TR.ns=0;TR.nsk=null;TR.nsa=null;save2()};
  const cuenta=()=>{try{hueco();P()&&P().estado(TR?{id:TR.id,ph:TR.ph,t:gobLabel()}:null,TRP?{n:ST[TRP.id][0],home:!!TRP.home,t0:TRP.t0}:null)}catch(e){}};
  {const _r=tripRender;tripRender=async function(){const x=await _r.apply(this,arguments);cuenta();return x}}
  {const _e=tripEnd;tripEnd=function(){_e.apply(this,arguments);cuenta()}}
@@ -3081,7 +3083,7 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
   di:t=>say(t,1),calla,voces,vozPon(v){lsSet(VK(),v);VOZ=null},
   modo(m){document.body.classList.toggle("calles",m=="calles")},
   calles(id){if(TR){P().muestra();return}sel=id||null;$("cbR").hidden=!id;setView("gps");if(LM&&LMREADY){LM.resize();LM.setPadding({top:70,bottom:20,left:0,right:0});hueco.h=-1;lmRoute();setTimeout(lmFit,60)}if(!navigator.onLine)toast("Sin conexión: las calles pueden no cargar")},
-  sigue(){if(!TRP)return;TR=TRP;TRP=null;regCV();showTrip();gpsOn();wakeOn();exactCheck();if(!TR.home&&sel!=TR.id)pick(TR.id);lmRoute();setView("gps");tripRender(true);setTimeout(()=>{watchCheck();missBack()},300)},
+  sigue(){if(!TRP)return;TR=TRP;TRP=null;regCV();viejo();showTrip();gpsOn();wakeOn();exactCheck();if(!TR.home&&sel!=TR.id)pick(TR.id);lmRoute();setView("gps");tripRender(true);setTimeout(()=>{watchCheck();missBack()},300)},
   deja(){if(!TRP)return;TR=TRP;TRP=null;regCV();tripEnd()},
   empieza(id){TRP=null;if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},
   casa(){const f=TR?OR():OBASE();mqHome(f,"busy");mqWhere((k,how)=>mqHome(k||f,k?how:"err"))},cierraHojas(){document.querySelectorAll(".ths").forEach(h=>h.hidden=true)},
