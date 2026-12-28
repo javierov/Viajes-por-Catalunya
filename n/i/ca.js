@@ -1542,4 +1542,5 @@ __idioma({
 "Foto de la Colònia Güell:": "Foto de la Colònia Güell:",
 "(CC BY 4.0), retocada.": "(CC BY 4.0), retocada.",
 "Versión {0}": "Versió {0}",
+"Viajes por Catalunya, una app de Lápiz Eléctrico": "Viatges per Catalunya, una app de Lápiz Eléctrico",
 });

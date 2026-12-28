@@ -26,6 +26,7 @@ main{position:relative;height:100vh;height:100dvh;max-width:min(620px,60vh);marg
 #pista{color:#fff4e6;margin-top:.35em;font-size:1.06rem;font-weight:560;text-shadow:0 1px 10px #1d1c3acc;transition:opacity .35s}
 #pista.no{opacity:0}
 #entrar{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);min-height:44px;padding:0 24px;color:#fff4e6;border-radius:22px;font-weight:560;font-size:1rem;text-shadow:0 1px 8px #0009;transition:opacity .3s,background-color .1s}
+#nprueba{position:absolute;left:18px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));line-height:44px;color:#fff4e6;font-size:.92rem;font-weight:560;text-shadow:0 1px 8px #000c;pointer-events:none;transition:opacity .3s}#nprueba[hidden]{display:none}.dentro #nprueba{opacity:0}
 #entrar:active{background:#fff4e62e}
 .dentro .tit,.dentro #entrar{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .dentro #escena{pointer-events:none}
