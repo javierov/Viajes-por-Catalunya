@@ -51,7 +51,7 @@ const precio = (l, a, z) => X.PR[l + '|' + a + '|' + z] || X.PR[l + '|' + z + '|
 function pagas(T, t = ten) { // T: tramos {ln,k,a,z}
   const o = []; let g = null; for (const q of T) { if (q.k === 'walk') continue; const tr = V.ST[q.a] + ' – ' + V.ST[q.z];
     if (RODA.has(q.ln)) { if (t.rod || t.unico) continue; const z = Math.max(X.ZN[q.a] || 9, X.ZN[q.z] || 9); if (g) { g.z = Math.max(g.z, z); g.fin = q.z; } else o.push(g = { z, ini: q.a, fin: q.z }); continue; }
-    g = null; if (q.k === 'metro') { if (!t.tm) o.push({ n: 'Metro, ' + tr, p: '2,90 €' }); continue; } if (q.ln === 'BUSCOR' && t.tm) continue; /* bus metropolitano: entra en la T-usual */ if (REGI.has(q.ln) && t.unico) continue; o.push({ n: V.LN[q.ln][0] + ', ' + tr, p: precio(q.ln, q.a, q.z) || 'según trayecto' }); }
+    g = null; if (q.k === 'metro') { if (!t.tm) o.push({ n: 'Metro, ' + tr, p: '2,90 €' }); continue; } if (q.ln === 'FGS') { if (!t.tm) o.push({ n: 'FGC, ' + tr, p: '2,90 €' }); continue; } /* FGC del área metropolitana: como el metro */ if (q.ln === 'BUSCOR' && t.tm) continue; /* bus metropolitano: entra en la T-usual */ if (REGI.has(q.ln) && t.unico) continue; o.push({ n: V.LN[q.ln][0] + ', ' + tr, p: precio(q.ln, q.a, q.z) || 'según trayecto' }); }
   return o.map(q => q.z ? { n: `Rodalies, ${V.ST[q.ini]} – ${V.ST[q.fin]}`, p: q.z <= 6 ? eur(ZP[q.z]) : 'según trayecto' } : q);
 }
 const entra = T => !pagas(T).length;
