@@ -1674,8 +1674,14 @@ let NV=[],NTODAS=[],NCA=null,NLISTA=Promise.resolve();const nvPon=()=>{NV=NTODAS
 // si el teléfono no tiene voz en catalán, los avisos se dicen en castellano en vez de quedarse callados
 const sinCa=()=>{if(Idioma.id!=="ca")return false;if(nTTS())return NTODAS.length>0&&!NCA;try{return speechSynthesis.getVoices().length>0&&!esVoices().length}catch(e){return false}};
 try{const N=nTTS();if(N)NLISTA=N.getSupportedVoices().then(r=>{const all=(r&&r.voices||[]).map((v,i)=>({n:v.name||("Voz "+(i+1)),l:v.lang||"",i}));NCA=all.filter(v=>/^ca/i.test(v.l)).sort((a,b)=>(/local/i.test(a.n)-/local/i.test(b.n)))[0]||null;NTODAS=all;nvPon();setTimeout(vozCfg,0);if(TR)tripRender(true)}).catch(()=>{})}catch(e){}
+// voces grabadas (muestra, 1.2.1): si la frase está grabada en este idioma suena el archivo; si no, o si falla, la dice el teléfono
+const GRAB={es:{"próxima parada: montgat":"tren-1-montgat","próxima parada: montgat nord":"tren-2-montgat-nord","te bajas en el masnou":"tren-3-te-bajas","prepárate: te bajas en el masnou":"tren-4-preparate","llegaste a el masnou":"tren-5-llegaste"}};
+let AUD=null;function grabada(t){const f=(GRAB[Idioma.id]||{})[t.trim().replace(/[.\s]+$/,"").toLowerCase()];if(!f)return null;
+ return new Promise((ok,no)=>{const a=AUD=new Audio(`n/voz/${Idioma.id}/${f}.mp3`);let fin=0;const ya=k=>{if(fin)return;fin=1;clearTimeout(tp);if(AUD===a)AUD=null;k()},tp=setTimeout(()=>{if(!a.currentTime)ya(no)},2500);
+  a.onended=()=>ya(ok);a.onerror=()=>ya(no);a.corta=()=>{a.pause();ya(ok)};a.play().catch(()=>ya(no))})}
 // devuelve una promesa que acaba cuando termina de hablar (la usa «Ver un ejemplo»)
-function say(t,force){if(!force&&(!TR||TR.voz===false))return Promise.resolve();const cas=sinCa();if(!cas)t=Idioma.t(t);
+function say(t,force){if(!force&&(!TR||TR.voz===false))return Promise.resolve();if(AUD)AUD.corta();const g=grabada(t);if(g){callaTTS();return g.catch(()=>dice(t))}return dice(t)}
+function dice(t){const cas=sinCa();if(!cas)t=Idioma.t(t);
  const N=nTTS();if(N){const o={text:t,lang:cas?"es-ES":Idioma.loc,rate:.95,pitch:1.05,volume:1,queueStrategy:0},vz=String(lsGet(VK(),"")),m=vz.match(/^n:(\d+)$/);if(m&&NV.some(v=>v.i==+m[1])){o.voice=+m[1];const v=NV.find(v=>v.i==+m[1]);if(v.l)o.lang=v.l}
   // los nombres de las estaciones los dice la voz catalana, si el teléfono la tiene (desde la 1.0.11)
   const parts=NCA&&lsGet("vc-vozca",1)?caSplit(t):[[t,0]];
@@ -1697,7 +1703,8 @@ document.addEventListener("click",e=>{if(e.target.closest("#cfgprueba"))say("Pr�
 setTimeout(vozCfg,800);
 function sayWeb(t,cas){return new Promise(ok=>{if(!window.speechSynthesis)return ok();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=cas?"es-ES":Idioma.loc;u.rate=.92;u.pitch=1.05;
  pickVoice();if(VOZ){u.voice=VOZ;u.lang=VOZ.lang}u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})}
-function calla(){try{const N=nTTS();if(N)Promise.resolve(N.stop()).catch(()=>{});else window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function calla(){if(AUD)AUD.corta();callaTTS()}
+function callaTTS(){try{const N=nTTS();if(N)Promise.resolve(N.stop()).catch(()=>{});else window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 // las voces del idioma activo, con nombres que se entienden: «Voz 1 · España»
 async function voces(){await NLISTA;const nat=!!nTTS();if(!nat&&window.speechSynthesis&&!speechSynthesis.getVoices().length)await new Promise(r=>{speechSynthesis.addEventListener("voiceschanged",r,{once:true});setTimeout(r,900)});
  let L=nat?NV.map(v=>({v:"n:"+v.i,n:v.n,l:v.l})):esVoices().map(v=>({v:v.name,n:v.name,l:v.lang}));
