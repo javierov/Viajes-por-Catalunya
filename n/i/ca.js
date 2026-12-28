@@ -1525,4 +1525,5 @@ __idioma({
 "Viaje a {0}, sin terminar": "Viatge a {0}, sense acabar",
 "Volver a {0}, sin terminar": "Tornada a {0}, sense acabar",
 "Viaje sin terminar": "Viatge sense acabar",
+"Voz grabada: hecha con inteligencia artificial (Muse).": "Veu gravada: feta amb intel·ligència artificial (Muse).",
 });
