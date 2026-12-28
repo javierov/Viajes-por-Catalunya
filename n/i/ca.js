@@ -1261,7 +1261,7 @@ __idioma({
 "20 € al mes.": "20 € al mes.",
 "Casa": "Casa",
 "Hotel": "Hotel",
-"Viajes por Catalunya {0}, una app de Lápiz Eléctrico.": "Viajes por Catalunya {0}, una app de Lápiz Eléctrico.",
+"Viajes por Catalunya, una app de Lápiz Eléctrico.": "Viajes por Catalunya, una app de Lápiz Eléctrico.",
 "Vas a {0}": "Vas a {0}",
 "Tren a {0}.": "Tren a {0}.",
 "el tren": "el tren",
@@ -1542,5 +1542,4 @@ __idioma({
 "Foto de la Colònia Güell:": "Foto de la Colònia Güell:",
 "(CC BY 4.0), retocada.": "(CC BY 4.0), retocada.",
 "Versión {0}": "Versió {0}",
-"Viajes por Catalunya, una app de Lápiz Eléctrico": "Viatges per Catalunya, una app de Lápiz Eléctrico",
 });

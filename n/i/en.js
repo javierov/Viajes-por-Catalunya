@@ -270,7 +270,7 @@ __idioma({
 "y datos de": "and data from",
 "Datos de": "Data from",
 "Mejorar el mapa": "Improve the map",
-"Viajes por Catalunya {0}, una app de Lápiz Eléctrico.": "Viajes por Catalunya {0}, an app by Lápiz Eléctrico.",
+"Viajes por Catalunya, una app de Lápiz Eléctrico.": "Viajes por Catalunya, an app by Lápiz Eléctrico.",
 // Ejemplo
 "De {0} a {1}, ejemplo": "{0} to {1}, demo",
 "Coge el tren {0} a {1}": "Take the {0} train to {1}",
@@ -1552,5 +1552,4 @@ __idioma({
 "Foto de la Colònia Güell:": "Photo of Colònia Güell:",
 "(CC BY 4.0), retocada.": "(CC BY 4.0), edited.",
 "Versión {0}": "Version {0}",
-"Viajes por Catalunya, una app de Lápiz Eléctrico": "Day trips in Catalunya, an app by Lápiz Eléctrico",
 });
