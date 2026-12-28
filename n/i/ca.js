@@ -1516,4 +1516,13 @@ __idioma({
 "Puedes instalarla en los ajustes del teléfono, en «Texto a voz».": "La pots instal·lar als ajustos del telèfon, a «Text a veu».",
 "Este teléfono no tiene ninguna voz instalada.": "Aquest telèfon no té cap veu instal·lada.",
 "Puedes instalarla en sus ajustes, en «Texto a voz».": "En pots instal·lar una als ajustos, a «Text a veu».",
+"¿Sigues el viaje a {0}?": "Continues el viatge a {0}?",
+"¿Sigues la vuelta a {0}?": "Continues la tornada a {0}?",
+"Lo empezaste hoy a las {0} y quedó sin terminar.": "El vas començar avui a les {0} i va quedar sense acabar.",
+"Lo empezaste ayer a las {0} y quedó sin terminar.": "El vas començar ahir a les {0} i va quedar sense acabar.",
+"Seguir el viaje": "Continuar el viatge",
+"Terminarlo": "Acabar-lo",
+"Viaje a {0}, sin terminar": "Viatge a {0}, sense acabar",
+"Volver a {0}, sin terminar": "Tornada a {0}, sense acabar",
+"Viaje sin terminar": "Viatge sense acabar",
 });

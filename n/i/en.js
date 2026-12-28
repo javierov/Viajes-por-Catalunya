@@ -1526,4 +1526,13 @@ __idioma({
 "Puedes instalarla en los ajustes del teléfono, en «Texto a voz».": "You can install it in your phone's settings, under “Text-to-speech”.",
 "Este teléfono no tiene ninguna voz instalada.": "This phone has no voice installed.",
 "Puedes instalarla en sus ajustes, en «Texto a voz».": "You can install one in its settings, under “Text-to-speech”.",
+"¿Sigues el viaje a {0}?": "Carry on with your trip to {0}?",
+"¿Sigues la vuelta a {0}?": "Carry on with your journey back to {0}?",
+"Lo empezaste hoy a las {0} y quedó sin terminar.": "You started it today at {0} and it was left unfinished.",
+"Lo empezaste ayer a las {0} y quedó sin terminar.": "You started it yesterday at {0} and it was left unfinished.",
+"Seguir el viaje": "Carry on",
+"Terminarlo": "End it",
+"Viaje a {0}, sin terminar": "Trip to {0}, unfinished",
+"Volver a {0}, sin terminar": "Journey back to {0}, unfinished",
+"Viaje sin terminar": "Unfinished trip",
 });

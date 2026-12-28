@@ -2042,6 +2042,8 @@ function setView(v){
 
 // ---------- modo viaje ----------
 let TR=lsGet("vc-viaje",null);try{[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}catch(e){}if(TR&&(Date.now()-TR.t0>18*36e5||!(TR.home?ST[TR.id.slice(1)]:D.some(d=>d[0]==TR.id))))TR=null;if(TR&&TR.home&&!ST[TR.id])ST[TR.id]=ST[TR.id.slice(1)].slice();
+// un viaje sin terminar no se retoma solo al abrir la app: espera aquí, sin GPS, voz ni avisos, hasta que la portada pregunta y la persona contesta
+let TRP=null;if(window.__n&&TR){TRP=TR;TR=null}
 const PHN={ida:"Ida",dest:"En destino",vuelta:"Vuelta",fin:"Llegaste"};
 function regCV(){if(TR&&TR.home&&!ST[TR.id]&&ST[TR.id.slice(1)])ST[TR.id]=ST[TR.id.slice(1)].slice();[TR&&TR.cv,TR&&TR.ci,TR&&TR.ce].forEach(c=>{if(c&&!ST[c.k]){ST[c.k]=[c.n,c.ll[0],c.ll[1]];RK[c.k]=c.id}})}
 const cutLegs=(legs,c)=>legs.slice(0,c.j+1).map((l,i)=>i==c.j?[l[0],l[1],l[2],c.k,Math.max(3,Math.round(l[4]*(c.f||1))),l[5],l[6]]:l);
@@ -2050,7 +2052,7 @@ function tripLegs0(id,ph){let legs=legsOf(id);regCV();if(ph!="vuelta")return TR&
  if(TR&&TR.id==id&&TR.cv){const c=TR.cv;legs=legs.slice(0,c.j+1).map((l,i)=>i==c.j?[l[0],l[1],l[2],c.k,Math.max(5,Math.round(l[4]*c.f)),l[5],l[6]]:l)}
  return legs.slice().reverse().map(l=>[l[0],l[1],l[3],l[2],l[4],l[5],l[0]=="walk"?`A pie hasta ${ST[l[2]][0]}.`:l[0]=="metro"?`Metro ${LN[l[1]].n} de vuelta hasta ${ST[l[2]][0]}. Lo cubre tu T-usual.`:l[0]!="train"?`De vuelta hasta ${ST[l[2]][0]}. Comprueba al subir que vaya en esa dirección.`:`De vuelta hasta ${ST[l[2]][0]}. Mira en el tren o en la pantalla del andén que vaya en esa dirección.`])}
 const radius=l=>l[0]=="walk"?120:l[0]=="bus"||l[0]=="taxi"||l[0]=="metro"?250:400;
-function save2(){lsSet("vc-viaje",TR)}
+function save2(){if(TR)TRP=null;else if(TRP)return;lsSet("vc-viaje",TR)}
 // «Vuelvo a casa desde aquí»: la vuelta empieza en la estación donde está el viajero
 function homeHere(){if(!TR)return;if(!ME){toast("Necesito tu posición","Activa el GPS y vuelve a intentarlo.");return}
  const legs=legsOf(TR.id);let best=null;
@@ -2641,7 +2643,7 @@ function pinMsg(on){if(VC_NAT)on=0;try{const k=location.pathname.endsWith("/")?"
 {const _ts=tripStart;tripStart=function(id){_ts.apply(this,arguments);pinMsg(1);setTimeout(()=>precacheRoute(id),1500)}}
 {const _te=tripEnd;tripEnd=function(){_te.apply(this,arguments);pinMsg(0)}}
 if(VC_NAT)pinMsg(0);
-try{setTimeout(()=>pinMsg(!!TR),2000)}catch(e){}
+try{setTimeout(()=>pinMsg(!!(TR||TRP)),2000)}catch(e){}
 // ---------- estilo de la app (como las otras apps) ----------
 (function(){const K="vc-thm",DARK={noche:1,natura:1,atardecer:1,contraste:1,morado:1},TC={rodalies:"#e8730c",noche:"#0b0c0f",luminoso:"#f7f7f5",cobalto:"#f6f7fb",calido:"#f6efe3",natura:"#111d17",sepia:"#f3ead8",mar:"#f4f8fb",atardecer:"#1e1424",nordico:"#eef0f2",contraste:"#000000",rosa:"#fcf1f4",morado:"#17122a"};
  const R=document.documentElement;
@@ -3059,7 +3061,7 @@ function sceneTio(out,T){/* Caga tió (Javier, 9 dic): tronco pequeño con carit
 /* pasarela con la portada */
 if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hojas=()=>[...document.querySelectorAll(".ths")].some(h=>!h.hidden)||!!$("updBox");
  const hueco=()=>{if(LM&&LMREADY){const h=$("trip").hidden?0:$("trip").offsetHeight;if(hueco.h!==h){hueco.h=h;LM.setPadding({top:70,bottom:h,left:0,right:0});if(TR)lmFit()}}};
- const cuenta=()=>{try{hueco();P()&&P().estado(TR?{id:TR.id,ph:TR.ph,t:gobLabel()}:null)}catch(e){}};
+ const cuenta=()=>{try{hueco();P()&&P().estado(TR?{id:TR.id,ph:TR.ph,t:gobLabel()}:null,TRP?{n:ST[TRP.id][0],home:!!TRP.home,t0:TRP.t0}:null)}catch(e){}};
  {const _r=tripRender;tripRender=async function(){const x=await _r.apply(this,arguments);cuenta();return x}}
  {const _e=tripEnd;tripEnd=function(){_e.apply(this,arguments);cuenta()}}
  {const _t=toast;toast=function(t,b){if(P()&&P().modo)return _t(t,b);if(!document.hidden)P()&&P().aviso(t)}}
@@ -3075,7 +3077,9 @@ if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hoj
   di:t=>say(t,1),calla,voces,vozPon(v){lsSet(VK(),v);VOZ=null},
   modo(m){document.body.classList.toggle("calles",m=="calles")},
   calles(id){if(TR){P().muestra();return}sel=id||null;$("cbR").hidden=!id;setView("gps");if(LM&&LMREADY){LM.resize();LM.setPadding({top:70,bottom:20,left:0,right:0});hueco.h=-1;lmRoute();setTimeout(lmFit,60)}if(!navigator.onLine)toast("Sin conexión: las calles pueden no cargar")},
-  empieza(id){if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},
+  sigue(){if(!TRP)return;TR=TRP;TRP=null;regCV();showTrip();gpsOn();wakeOn();exactCheck();if(!TR.home&&sel!=TR.id)pick(TR.id);lmRoute();setView("gps");tripRender(true);setTimeout(()=>{watchCheck();missBack()},300)},
+  deja(){if(!TRP)return;TR=TRP;TRP=null;regCV();tripEnd()},
+  empieza(id){TRP=null;if(TR&&TR.id==id){showTrip();tripRender(true);return}if(TR)tripEnd();tripStart(id)},
   casa(){const f=TR?OR():OBASE();mqHome(f,"busy");mqWhere((k,how)=>mqHome(k||f,k?how:"err"))},cierraHojas(){document.querySelectorAll(".ths").forEach(h=>h.hidden=true)},
   salida(o){OMODE=o;if(!TR)oApply()},tengo(t){TENGO={...t};mqTengo();oApply()},
   duermo(x){if(x.al)ALOJ=x.al,lsSet("vc-aloj",ALOJ);if(x.home)HOME=x.home,HOMEPT=null,lsSet("vc-casa",HOME),lsSet("vc-aloj-pt",null);if(x.pt){HOMEPT=x.pt;HOME=mqNear(x.pt)[0];lsSet("vc-aloj-pt",HOMEPT);lsSet("vc-casa",HOME)}oApply();return HOME},

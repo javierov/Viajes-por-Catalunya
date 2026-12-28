@@ -17,7 +17,7 @@ const junta = s => id !== 'ca' ? s : s.replace(/\b([Aa]|[Dd]e) El /g, (_, p) => 
 const una = s => { if (Object.hasOwn(D, s)) return D[s]; for (const p of P) { const m = p.r.exec(s); if (m) return junta(p.v.replace(hueco, (_, i) => t(m[p.n.indexOf(i) + 1]))); } return null; };
 function t(s) {
   if (!D && DIC[id]) usa(DIC[id]); if (!D || typeof s !== 'string' || !/[a-záéíóúñü]/i.test(s)) return s; if (mem.has(s)) return mem.get(s);
-  const [, a, x0, z] = /^(\s*)(.*?)(\s*)$/s.exec(s), x = x0.replace(/\s+/g, ' '); let r = id === 'en' && /^(≈ )?\d+,\d+ (km|€)$/.test(x) ? x.replace(',', '.') : una(x);
+  const [, a, x0, z] = /^(\s*(?:·\s+)?)(.*?)((?:\s+·)?\s*)$/s.exec(s), x = x0.replace(/\s+/g, ' '); let r = id === 'en' && /^(≈ )?\d+,\d+ (km|€)$/.test(x) ? x.replace(',', '.') : una(x);
   if (r === null) { // frase a frase
     const F = x.split(/(?<=[.!?…:]) (?=[«¿¡(]?[A-ZÁÉÍÓÚÑ\d≈])| · /), sep = x.match(/(?<=[.!?…:]) (?=[«¿¡(]?[A-ZÁÉÍÓÚÑ\d≈])| · /g) || [];
     if (F.length > 1) r = F.map((f, i) => (una(f) ?? (falta(f), f)) + (sep[i] || '')).join(''); else { falta(x); r = x; } }
