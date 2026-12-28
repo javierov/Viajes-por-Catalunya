@@ -57,7 +57,7 @@ svg .ll{fill:currentColor;stroke:none}
 #zonas button[aria-pressed=true]{color:var(--hueso)}
 #zonas button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--sol)}
 #carril{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px calc(100% - var(--cw) - 14px) 0 14px;scroll-padding-left:14px}
-.lug{flex:none;width:var(--cw);scroll-snap-align:start;text-align:left;transition:opacity .25s;opacity:.72}
+.lug{flex:none;width:var(--cw);scroll-snap-align:start;text-align:left;transition:opacity .1s;opacity:.72}
 .lug.on{opacity:1}
 .lug img{display:block;width:100%;height:clamp(150px,27vh,230px);object-fit:cover;border-radius:16px;background:#1b3b42}
 .lug b{display:block;margin-top:9px;font-weight:720;font-size:1.42rem;line-height:1.08;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
