@@ -1919,12 +1919,12 @@ const cerca=l=>l[0]=="train"?Math.max(1800,(ME&&ME.spd||12)*150):l[0]=="walk"?15
 function progr(id,at,t,b){const L=nPl("LocalNotifications");if(!L||!TR)return;TR.pg=TR.pg||{};if(at==null){if(TR.pg[id]){delete TR.pg[id];Promise.resolve().then(()=>L.cancel({notifications:[{id}]})).catch(()=>{})}return}
  if(at<Date.now()+15e3||Math.abs(at-(TR.pg[id]||0))<6e4)return;TR.pg[id]=at;Promise.resolve().then(()=>L.schedule({notifications:[{id,title:Idioma.t(t),body:Idioma.t(b),schedule:{at:new Date(at),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"}]})).catch(()=>{})}
 setInterval(tunel,5000);
-// «tu tren llega»: en el andén, dos minutos antes (1.2.2)
+// «tu tren está por llegar»: en el andén, tres minutos antes. Dice la hora, no «en 2 minutos»: los datos de Renfe van por minutos enteros y el tren puede adelantarse (1.2.2)
 async function trenLlega(){if(!TR||TR.ph=="dest"||TR.ph=="fin")return;const s=stage();if(!s||s.k!="board"||!isLive(s.l)||TR.watch){progr(7017,null);return}
  const l=s.l,k=l[2]+">"+l[3];if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v:v||LIVEC[k].v}}
- if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.h} · ${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}`;
- if(TR.lleg===id)return;if(m>2){const d=new Date();d.setSeconds(20,0);progr(7017,d.getTime()+(m-2)*6e4,`Tu tren llega en 2 minutos${a}`,b);return}
- TR.lleg=id;save2();progr(7017,null);nfy(m<1?`Tu tren ya llega${a}`:m==1?`Tu tren llega en 1 minuto${a}`:`Tu tren llega en 2 minutos${a}`,b,"llega")}
+ if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}${t.r>1?" · "+Idioma.t(`va ${t.r} min tarde`):""}`;
+ if(TR.lleg===id)return;const av=`Tu tren de las ${t.h} está por llegar${a}`;if(m>3){const d=new Date();d.setSeconds(20,0);progr(7017,d.getTime()+(m-3)*6e4,av,b);return}
+ TR.lleg=id;save2();progr(7017,null);nfy(av,b,"llega")}
 setInterval(trenLlega,20000);
 // punto en el mapa dibujado
 const meG=document.createElementNS("http://www.w3.org/2000/svg","g");meG.setAttribute("id","meg");meG.style.display="none";
@@ -2437,7 +2437,7 @@ function stopsHtml(l,ride){if(l[0]!="train")return "";const st=legStops(l);if(!s
 let renderQ=null,lastPh=null;
 async function tripRender(force){
  const box=document.getElementById("tpb");if(!TR||!box)return;
- const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#tpb")&&/INPUT|SELECT/.test(ae.tagName)){clearTimeout(renderQ);renderQ=setTimeout(()=>tripRender(true),3000);return}
+ const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#tpb")&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!/checkbox|radio|button/.test(ae.type)){/* 1.2.2: solo espera si se está escribiendo o eligiendo; una casilla recién tocada (Voz, Pantalla encendida) dejaba la pantalla parada: «Sale en 3 min» cuando el tren ya se iba */clearTimeout(renderQ);renderQ=setTimeout(()=>tripRender(true),3000);return}
  if(!force&&Date.now()-renderT<1500){clearTimeout(renderQ);renderQ=setTimeout(()=>tripRender(true),1600);return}renderT=Date.now();clearTimeout(renderQ);
  opCheck();
  if(lastPh!==TR.ph){const f=lastPh!==null;lastPh=TR.ph;if(f){setTimeout(bgRe,500);if(TR.ph=="dest"||TR.ph=="fin")wakeOff();else wakeOn()}if(sel==TR.id){if(f)panel();try{runTrain();drawPins()}catch(e){}}}

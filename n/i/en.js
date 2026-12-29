@@ -1564,9 +1564,6 @@ __idioma({
 "Sin señal de GPS: aviso por tiempo. Mira los carteles.": "No GPS signal: this alert is based on time. Check the station signs.",
 "Sin señal de GPS, seguramente por el túnel. Sigo contando por el tiempo: mira también los carteles.": "No GPS signal, probably because of the tunnel. I'm keeping track by time: check the station signs too.",
 "Posición estimada": "Estimated position",
-"Tu tren llega en 2 minutos, andén {0}": "Your train arrives in 2 minutes, platform {0}",
-"Tu tren llega en 2 minutos": "Your train arrives in 2 minutes",
-"Tu tren llega en 1 minuto, andén {0}": "Your train arrives in 1 minute, platform {0}",
-"Tu tren llega en 1 minuto": "Your train arrives in 1 minute",
-"Tu tren ya llega, andén {0}": "Your train is arriving, platform {0}"
+"Tu tren de las {0} está por llegar, andén {1}": "Your {0} train is about to arrive, platform {1}",
+"Tu tren de las {0} está por llegar": "Your {0} train is about to arrive"
 });
