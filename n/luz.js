@@ -6,15 +6,16 @@ function altura(t = Date.now(), la = 41.45, lo = 2.25) { // altura del sol en gr
   const de = Math.asin(Math.sin(e) * Math.sin(l)), ar = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), h = (18.697374558 + 24.06570982441908 * d) * 15 * R + lo * R - ar;
   return Math.asin(Math.sin(la * R) * Math.sin(de) + Math.cos(la * R) * Math.cos(de) * Math.cos(h)) / R;
 }
+const limpio = c => c === 0 || c === 1; // cielo despejado o casi; 2 y 3 ya llevan nubes
 const moja = c => (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95;
 // El atardecer va dentro de la app. Las demás portadas están en Cloudflare: se bajan una vez y quedan guardadas.
-const NUBE = 'https://portada-trenes.viajesdisenadosamano.workers.dev/p1/', CLIPS = 'A E1 M B B1 B2 B3 C E2 D'.split(' '), CAJA = 'portada-1', TODAS = ['dia', 'atardecer', 'noche', 'lluvia', 'lluvia-noche'];
+const NUBE = 'https://portada-trenes.viajesdisenadosamano.workers.dev/p1/', CLIPS = 'A E1 M B B1 B2 B3 C E2 D'.split(' '), CAJA = 'portada-1', TODAS = ['dia', 'despejado', 'atardecer', 'noche', 'lluvia', 'lluvia-noche'];
 const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, dato = (k, d) => { try { return JSON.parse(lee(k)) ?? d; } catch { return d; } };
 const sitio = () => dato('vc-n-sitio', [41.4456, 2.2488]), pocos = () => { const r = navigator.connection; return !navigator.onLine || !!r?.saveData || r?.type === 'cellular'; }; // con datos móviles no se bajan vídeos
 const tiempo = () => { const a = dato('vc-n-ahora'), p = sitio(); return a && Date.now() - a.t < 36e5 && a.p[0] === p[0] && a.p[1] === p[1] ? a : null; };
-const sale = () => { const h = altura(Date.now(), ...sitio()), hora = h > 9 ? 'dia' : h > -5 ? 'atardecer' : 'noche', t = tiempo(), llueve = !!t && moja(t.c); return { hora, llueve, tono: llueve ? (hora === 'noche' ? 'noche' : 'lluvia') : hora, quiere: llueve ? (hora === 'noche' ? 'lluvia-noche' : 'lluvia') : hora }; };
+const sale = () => { const h = altura(Date.now(), ...sitio()), hora = h > 9 ? 'dia' : h > -5 ? 'atardecer' : 'noche', t = tiempo(), llueve = !!t && moja(t.c); return { hora, llueve, tono: llueve ? (hora === 'noche' ? 'noche' : 'lluvia') : hora, quiere: llueve ? (hora === 'noche' ? 'lluvia-noche' : 'lluvia') : hora === 'dia' && t && limpio(t.c) ? 'despejado' : hora }; };
 const tengo = b => b === 'atardecer' || dato('vc-n-listas', []).includes(CAJA + b); let E = {};
-function decide() { E = sale(); E.base = tengo(E.quiere) || !pocos() ? E.quiere : 'atardecer'; document.documentElement.dataset.luz = E.tono; document.querySelector('meta[name=theme-color]')?.setAttribute('content', { dia: '#f3f8f6', atardecer: '#0c2329', noche: '#091123', lluvia: '#18242b' }[E.tono]); }
+function decide() { E = sale(); E.base = tengo(E.quiere) || !pocos() ? E.quiere : E.quiere === 'despejado' && tengo('dia') ? 'dia' : 'atardecer'; document.documentElement.dataset.luz = E.tono; document.querySelector('meta[name=theme-color]')?.setAttribute('content', { dia: '#f3f8f6', atardecer: '#0c2329', noche: '#091123', lluvia: '#18242b' }[E.tono]); }
 // el tiempo en la estación de salida: si llueve allí, llueve en la portada. Se espera poco: si la red va lenta, sale sin lluvia
 async function mira(ms = 1500) { const p = sitio(); if (!tiempo() && navigator.onLine) try { const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[0]}&longitude=${p[1]}&current=weather_code`, { signal: AbortSignal.timeout(ms) })).json(); guarda('vc-n-ahora', { t: Date.now(), c: j.current.weather_code, p }); } catch { } }
 const url = (f, b = E.base) => b === 'atardecer' || f.endsWith('.jpg') ? `n/${b}/${f}` : NUBE + b + '/' + f;
@@ -28,7 +29,7 @@ async function trae(f, b = E.base) { const u = url(f, b); if (!u.startsWith('htt
 async function precarga() { // las demás portadas, por detrás y una a una: primero las que tocan antes
   try { for (const k of await caches.keys()) if (k.startsWith('portada-') && k !== CAJA) await caches.delete(k); } catch { return; }
   const D = ['dia', 'atardecer', 'noche'], s = [0, 1, 2].map(i => D[(D.indexOf(E.hora) + i) % 3]), ll = E.hora === 'noche' ? ['lluvia-noche', 'lluvia'] : ['lluvia', 'lluvia-noche'];
-  for (const b of new Set([E.base, E.quiere, s[0], s[1], ll[0], s[2], ll[1]])) { if (tengo(b)) continue; let n = 0;
+  for (const b of new Set([E.base, E.quiere, ...[s[0], s[1], ll[0], s[2], ll[1]].flatMap(b => b === 'dia' ? ['dia', 'despejado'] : b)])) { if (tengo(b)) continue; let n = 0;
     for (const f of CLIPS) { try { const c = await caches.open(CAJA), u = url(f + '.mp4', b); if (!await c.match(u)) { if (pocos()) return; const r = await fetch(u, { priority: 'low' }); if (!r.ok) return; await c.put(u, r); } n++; } catch { return; } }
     if (n === CLIPS.length) guarda('vc-n-listas', [...dato('vc-n-listas', []).filter(k => k.startsWith(CAJA)), CAJA + b]); }
 }
