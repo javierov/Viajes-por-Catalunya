@@ -1686,7 +1686,7 @@ let AUD=null;function grabada(t){const f=(GRAB[Idioma.id]||{})[t.trim().replace(
 // devuelve una promesa que acaba cuando termina de hablar (la usa «Ver un ejemplo»)
 // el aviso de bajar («Prepárate…») no lo corta nadie: lo que llegue mientras suena espera a que acabe
 let BAJAR=null,TURNO=0;
-function say(t,force){const vale=()=>force||(TR&&TR.voz!==false);if(!vale())return Promise.resolve();const yo=TURNO,ya=()=>yo===TURNO&&vale()?habla(t):0,p=BAJAR?BAJAR.then(ya):habla(t);
+function say(t,force,tono){const vale=()=>force||(TR&&TR.voz!==false);if(!vale())return Promise.resolve();const yo=TURNO,di=()=>yo===TURNO&&vale()?habla(t):0,ya=()=>tono?beep().then(di):di(),p=BAJAR?BAJAR.then(ya):ya();
  if(/^Prepárate/.test(t)){const q=BAJAR=Promise.race([p,new Promise(r=>setTimeout(r,8000))]).catch(()=>{}).then(()=>{if(BAJAR===q)BAJAR=null})}return p}
 function habla(t){if(AUD)AUD.corta();const g=grabada(t);if(g){callaTTS();return g.catch(()=>dice(t))}return dice(t)}
 function dice(t){const cas=sinCa();if(!cas)t=Idioma.t(t);
@@ -2237,7 +2237,7 @@ function tripTick(){
  if(turnBackCheck(l))return;
  if(TR.on===TR.li&&l[0]=="train")stopCheck(l);
  if(TR.on===TR.li&&l[0]=="train"){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
-   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin&&!document.hidden){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`)}lmNext()}}}
+   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin&&!document.hidden){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`,0,1)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=cerca(l),av=`Prepárate: te bajas en ${ST[l[3]][0]}`;
   if(pi.rem<=near&&!TR.al[k]){TR.al[k]=1;save2();progr(7016,null);nfy(av,ME.est?"Sin señal de GPS: aviso por tiempo. Mira los carteles.":l[0]=="train"?"Es la próxima parada o la siguiente.":"Ya casi llegas.",k)}
   else if(!ME.est&&!TR.al[k]&&l[0]=="train"&&(SOT.has(RK[l[3]])||bajoTierra(l,p0.tot-1)))progr(7016,Date.now()+Math.max(0,p0.rem-1800)/mediaTren(l,p0.rem,p0.tot)*1000+30e3,av,"Es la próxima parada o la siguiente.")}
@@ -2317,10 +2317,11 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.changeExactNotificationSetting()).then(r=>{EXACT=r&&r.exact_alarm||EXACT;TR&&(TR.nat=null);tripRender(true)}).catch(()=>{})},true);
 addEventListener("visibilitychange",()=>{if(!document.hidden&&TR)exactCheck()});
 function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
-let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.2);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.22)})}catch(e){}}
+/* 1.2.2: el aviso suena con la marimba que eligió Javier (n/voz/aviso.mp3) y la voz entra detrás, sin pisarse. La promesa acaba cuando puede hablar */
+let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{const fin=setTimeout(ok,1150);try{TONO=TONO||new Audio("n/voz/aviso.mp3");TONO.currentTime=0;TONO.play().catch(()=>{clearTimeout(fin);ok()})}catch(e){clearTimeout(fin);ok()}})}
 /* 1.0.15 (fallo 7): con la app en segundo plano no se dejan carteles: al volver salían atrasados («Próxima parada: Arenys» ya en Arenys) */
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
-async function nfy(t,b,tag,nat){missLog(t,b);toast(t,b);say(t);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}beep();
+async function nfy(t,b,tag,nat){missLog(t,b);toast(t,b);if(TR&&TR.voz!==false)say(t,0,1);else beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
  /* nat: ya hay un aviso programado en el sistema para esta hora (no se repite) */
  const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje"}]});return}catch(e){}}
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(Idioma.t(t),{body:Idioma.t(b||""),tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(Idioma.t(t),{body:Idioma.t(b||""),tag})}}catch(e){}}
