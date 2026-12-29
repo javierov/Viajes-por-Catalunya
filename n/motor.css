@@ -74,3 +74,6 @@ html.n .cab{display:none}html.n body.calles .cab{position:absolute;z-index:4;lef
 html.n .cab button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:560 .95rem Texto,sans-serif;white-space:nowrap}
 html.n .cab #cbX{margin-right:auto}html.n .cab [hidden]{display:none}
 html.n .led{display:none!important}
+
+/* 1.2.2: avisos de que ese no es tu tren */
+html.n .twbox.noes{box-shadow:inset 5px 0 0 #e8730c}html.n .twbox.noes ul{margin:6px 0 0;padding-left:20px}

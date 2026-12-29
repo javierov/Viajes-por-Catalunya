@@ -1565,5 +1565,27 @@ __idioma({
 "Sin señal de GPS, seguramente por el túnel. Sigo contando por el tiempo: mira también los carteles.": "No GPS signal, probably because of the tunnel. I'm keeping track by time: check the station signs too.",
 "Posición estimada": "Estimated position",
 "Tu tren de las {0} está por llegar, andén {1}": "Your {0} train is about to arrive, platform {1}",
-"Tu tren de las {0} está por llegar": "Your {0} train is about to arrive"
+"Tu tren de las {0} está por llegar": "Your {0} train is about to arrive",
+// tren equivocado (1.2.2)
+"No subas al primero que pase": "Don't board the first train that comes",
+"Antes que el tuyo, por el andén {0}:": "Before yours, on platform {0}:",
+"El próximo tren no es el tuyo: va a {0}": "The next train is not yours: it goes to {0}",
+"El tuyo es el {0} de las {1} a {2}.": "Yours is the {0} at {1} to {2}.",
+"Comprueba el tren: puede que no sea el tuyo": "Check the train: it may not be yours",
+"El que pasa ahora va a {0}. El tuyo sale a las {1}.": "The one here now goes to {0}. Yours leaves at {1}.",
+"El tuyo sale a las {0}.": "Yours leaves at {0}.",
+"¿Seguro que es tu tren?": "Are you sure this is your train?",
+"El que pasa ahora va a": "The one here now goes to",
+". El tuyo, a {0}, sale a las": ". Yours, to {0}, leaves at",
+"El tuyo, a {0}, sale a las": "Yours, to {0}, leaves at",
+"No es el mío": "No, it's not",
+"Sí, es el mío": "Yes, it's mine",
+"Parece que vas en otro tren": "It looks like you're on another train",
+"Estás en {0}, por donde pasa la {1}. Bájate y te digo cómo seguir.": "You're at {0}, served by {1}. Get off and I'll tell you how to continue.",
+", y tu tren no pasa por ahí. Bájate aquí y te enseño los trenes para seguir o para volver.": ", and your train doesn't stop there. Get off here and I'll show you the trains to continue or go back.",
+"Me bajé aquí": "I got off here",
+"Voy bien": "I'm fine",
+"Baja si estás a tiempo": "Get off if you still can",
+"Bájate en la próxima parada": "Get off at the next stop",
+"Cuando llegues a una estación, te enseño los trenes para seguir.": "When you reach a station, I'll show you the trains to continue."
 });

@@ -1557,5 +1557,27 @@ __idioma({
 "Sin señal de GPS, seguramente por el túnel. Sigo contando por el tiempo: mira también los carteles.": "Sense senyal de GPS, segurament pel túnel. Continuo comptant pel temps: mira també els cartells.",
 "Posición estimada": "Posició estimada",
 "Tu tren de las {0} está por llegar, andén {1}": "El teu tren de les {0} està a punt d'arribar, andana {1}",
-"Tu tren de las {0} está por llegar": "El teu tren de les {0} està a punt d'arribar"
+"Tu tren de las {0} está por llegar": "El teu tren de les {0} està a punt d'arribar",
+// tren equivocado (1.2.2)
+"No subas al primero que pase": "No pugis al primer que passi",
+"Antes que el tuyo, por el andén {0}:": "Abans que el teu, per l'andana {0}:",
+"El próximo tren no es el tuyo: va a {0}": "El proper tren no és el teu: va a {0}",
+"El tuyo es el {0} de las {1} a {2}.": "El teu és el {0} de les {1} a {2}.",
+"Comprueba el tren: puede que no sea el tuyo": "Comprova el tren: potser no és el teu",
+"El que pasa ahora va a {0}. El tuyo sale a las {1}.": "El que passa ara va a {0}. El teu surt a les {1}.",
+"El tuyo sale a las {0}.": "El teu surt a les {0}.",
+"¿Seguro que es tu tren?": "Segur que és el teu tren?",
+"El que pasa ahora va a": "El que passa ara va a",
+". El tuyo, a {0}, sale a las": ". El teu, a {0}, surt a les",
+"El tuyo, a {0}, sale a las": "El teu, a {0}, surt a les",
+"No es el mío": "No és el meu",
+"Sí, es el mío": "Sí, és el meu",
+"Parece que vas en otro tren": "Sembla que vas en un altre tren",
+"Estás en {0}, por donde pasa la {1}. Bájate y te digo cómo seguir.": "Ets a {0}, per on passa la {1}. Baixa i et dic com continuar.",
+", y tu tren no pasa por ahí. Bájate aquí y te enseño los trenes para seguir o para volver.": ", i el teu tren no hi passa. Baixa aquí i t'ensenyo els trens per continuar o per tornar.",
+"Me bajé aquí": "He baixat aquí",
+"Voy bien": "Vaig bé",
+"Baja si estás a tiempo": "Baixa si hi ets a temps",
+"Bájate en la próxima parada": "Baixa a la propera parada",
+"Cuando llegues a una estación, te enseño los trenes para seguir.": "Quan arribis a una estació, t'ensenyo els trens per continuar."
 });

@@ -449,7 +449,7 @@ body.tripon{padding-bottom:min(46vh,380px)}
 .tpl li .tw{margin-left:8px;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 .tpl li .tw.on{background:#facc15;border-color:#facc15;color:#111}
 .twbox{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:light-dark(#fef9c3,#3a3410);font-size:15px;line-height:1.35}
-.twbox.miss{background:light-dark(#fee2e2,#3b1414)}.twbox ul{margin:6px 0;padding-left:18px}.twbox p{margin:6px 0 0}
+.twbox.noes{background:light-dark(#fdebd3,#43260c)}.twbox.miss{background:light-dark(#fee2e2,#3b1414)}.twbox ul{margin:6px 0;padding-left:18px}.twbox p{margin:6px 0 0}
 .tphome{width:100%;margin:8px 0 4px}
 .tpl.pick li{display:flex!important;align-items:center;justify-content:space-between;gap:8px;grid-template-columns:none}
 .tpl.pick li span{flex:1 1 auto}
@@ -1765,11 +1765,15 @@ function trustR(t){if(!t||!t.r||!t.p||!t.p.length)return t;const o=t.p.find(x=>R
 /* destino real del tren: si el servicio da como destino tu parada pero el tren sigue más allá, se usa su última estación (fallo 18) */
 function realDst(t,did){if(!t||!t.p||!t.p.length)return t&&t.dst;const last=t.p[t.p.length-1],id=t.p.findIndex(x=>x[0]==did);
  if(id>=0&&id<t.p.length-1&&RS[last[0]]&&(!t.dst||plain(t.dst)==plain(RS[did]?RS[did][0]:"")))return RS[last[0]][0];return t.dst}
+/* 1.2.2: trenes que pasan por TU andén y no paran donde te bajas. En Arc de Triomf, el andén 1 lo comparten la R1 y la R4: Javier se subió al de Manresa (29 dic) */
+const DEPS={},faltaM=h=>{let d=toMin(h)-nowMin();if(d<-720)d+=1440;if(d>720)d-=1440;return d};
+function ajenos(l,a,desde,hasta){const o=RK[l[2]],d=RK[l[3]];if(!a)return [];return (DEPS[o]||[]).filter(t=>{if(t.x||t.a!=a)return false;const io=t.p.findIndex(q=>q[0]==o),id=t.p.findIndex(q=>q[0]==d),f=faltaM(t.hv);return !(id>io)&&f>=desde&&f<=hasta}).map(t=>({l:t.l,dst:t.dst,h:t.hv,f:faltaM(t.hv),n:t.n})).sort((x,y)=>x.f-y.f)}
+const miTren=l=>{const v=(LIVEC[l[2]+">"+l[3]]||{}).v||[];return v.find(t=>!t.x&&t.m+(t.r||0)-nowMin()>=0)};
 async function nextTrains(l){
  if(isBusR(l)){const j=await live("tt",{o:RK[l[2]],d:RK[l[3]],f:today(),h:new Date().getHours()},3e5);if(!j)return null;const nm=nowMin();
   return j.viajes.filter(v=>toMin(v.s)>=nm).slice(0,4).map(v=>({h:v.s,r:0,a:"",dst:ST[l[3]][0],l:LN[l[1]].n,arr:v.l,m:toMin(v.s)}))}
  if(!isLive(l))return null;const o=RK[l[2]],d=RK[l[3]];
- const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
+ const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();DEPS[o]=j.trenes;
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;trustR(t);let m=toMin(t.h);if(m<nm-120)m+=1440;if(m+(t.r||0)<nm-3)return null;
   return {h:t.h,r:t.r,rq:t.rq,a:t.a,dst:realDst(t,d),l:t.l,arr:menosMin(t.p[id][1],t.r0),n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
@@ -1928,6 +1932,8 @@ setInterval(tunel,5000);
 async function trenLlega(){if(!TR||TR.ph=="dest"||TR.ph=="fin")return;const s=stage();if(!s||s.k!="board"||!isLive(s.l)||TR.watch){progr(7017,null);return}
  const l=s.l,k=l[2]+">"+l[3];if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v:v||LIVEC[k].v}}
  if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}${t.r>1?" · "+Idioma.t(`${t.r} min tarde`):""}`;
+ /* el que está al caer por tu andén no es el tuyo: se dice con su destino */
+ const aj=ajenos(l,t.a,0,Math.min(2,m-1))[0];if(aj&&TR.ajn!==aj.n){TR.ajn=aj.n;save2();return nfy(`El próximo tren no es el tuyo: va a ${aj.dst}`,`El tuyo es el ${t.l} de las ${hmm(t.m+(t.r||0))} a ${t.dst}.`,"ajeno",0,Date.now()+(aj.f+1)*6e4)}
  if(TR.lleg===id)return;const av=`Tu tren de las ${t.h} está por llegar${a}`;if(m>3){const d=new Date();d.setSeconds(20,0);progr(7017,d.getTime()+(m-3)*6e4,av,b);return}
  TR.lleg=id;save2();progr(7017,null);nfy(av,b,"llega",0,Date.now()+m*6e4+(60-new Date().getSeconds())*1000)}
 setInterval(trenLlega,20000);
@@ -1984,9 +1990,11 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t=="dark
 // colores al estilo de la app de Rodalies: azul marino de noche, gris claro de día
 const PAL={dark:{bg:"#232a33",res:"#28303a",park:"#22362e",water:"#123c66",bld:"#303945",minor:"#3a4452",major:"#4a5566",casing:"#1a2028",mw:"#5b6b4f",rail:"#6b7686",txt:"#aab9e2",halo:"#1b2647",bnd:"#3b4a78"},
  light:{bg:"#f2f0ea",res:"#ebe8e0",park:"#d9ead6",water:"#9fcbec",bld:"#e2e5ea",minor:"#ffffff",major:"#ffffff",casing:"#d3d9e2",mw:"#f6c58a",rail:"#9aa3ad",txt:"#4b5563",halo:"#ffffff",bnd:"#c3c9d4"}};
+let MLPOBRE=0;
 async function mlStyle(){
  const p=isDark()?PAL.dark:PAL.light;let st;
- try{st=await (await fetch("https://tiles.openfreemap.org/styles/positron")).json()}catch(e){st={version:8,sources:{},layers:[]}}
+ /* 1.2.2: con poca cobertura (andén) la petición se quedaba colgada y el mapa, en negro, sin ruta ni punto azul. A los 5 s se dibuja sin calles, y se reintenta */
+ try{st=await (await fetch("https://tiles.openfreemap.org/styles/positron",{signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined})).json();MLPOBRE=0}catch(e){MLPOBRE=1;st={version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",sources:{},layers:[{id:"background",type:"background",paint:{}}]};clearTimeout(mlStyle.t);mlStyle.t=setTimeout(()=>{if(LM&&MLPOBRE)lmRehaz()},12000)}
  const set=(l,k,v)=>{l.paint=l.paint||{};l.paint[k]=v};
  st.layers=st.layers.filter(l=>!/ne2|hillshade|shield|oneway|label_country|label_state|boundary/.test(l.id));
  for(const l of st.layers){const id=l.id;
@@ -2048,7 +2056,8 @@ async function lmInit(){
   locale:{"CooperativeGesturesHandler.WindowsHelpText":"Usa Ctrl + rueda para el zoom","CooperativeGesturesHandler.MacHelpText":"Usa ⌘ + rueda para el zoom","CooperativeGesturesHandler.MobileHelpText":"Usa dos dedos para mover el mapa"}});
  LM.touchZoomRotate.disableRotation();
  LM.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Rutas a pie: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Mejorar el mapa</a>'}),"bottom-right");
- LM.on("load",()=>{LMREADY=true;addLayers();lmFit();const at=el.querySelector(".maplibregl-ctrl-attrib");at&&at.classList.remove("maplibregl-compact-show")});
+ /* al tener el estilo, sin esperar a las teselas */
+ LM.once("style.load",()=>{LMREADY=true;addLayers();lmFit();try{if(TR){lmRoute();lmNext();paintMe();followView()}}catch(e){}});LM.on("load",()=>{const at=el.querySelector(".maplibregl-ctrl-attrib");at&&at.classList.remove("maplibregl-compact-show")});
  LM.on("error",e=>{if(!navigator.onLine)document.getElementById("lmoff").hidden=false;else console.warn("mapa",e&&e.error&&e.error.message)});
  LM.on("dragstart",()=>{FOLLOW=false;clearTimeout(lmInit.f);if(TR)lmInit.f=setTimeout(()=>{if(TR&&ME&&VIEW=="gps"){FOLLOW=true;followView()}},15000)});
  LM.on("click","st-dot",e=>{const f=e.features[0],i=f.properties.id;new maplibregl.Popup({offset:12,maxWidth:"260px"}).setLngLat(f.geometry.coordinates).setHTML(stPop(i)).addTo(LM);stLive(i)});
@@ -2056,7 +2065,9 @@ async function lmInit(){
  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",lmRetheme);
  new MutationObserver(lmRetheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
  window.addEventListener("online",()=>{document.getElementById("lmoff").hidden=true})}
-async function lmRetheme(){if(!LM||isDark()===THEME)return;THEME=isDark();LMREADY=false;LM.setStyle(await mlStyle());LM.once("styledata",()=>{LMREADY=true;addLayers()})}
+async function lmRetheme(){if(!LM||isDark()===THEME)return;lmRehaz()}
+async function lmRehaz(){THEME=isDark();const st=await mlStyle();LMREADY=false;LM.once("style.load",()=>{LMREADY=true;addLayers();try{if(TR){lmRoute();lmNext();paintMe()}}catch(e){}});LM.setStyle(st,{diff:false})}
+addEventListener("online",()=>{if(LM&&MLPOBRE)lmRehaz()});
 function stPop(i){const s=RS[i];return `<b>${esc(s[0])}</b><div class="lpl" data-sid="${i}">${RP?"Cargando próximos trenes…":""}</div><a href="https://www.google.com/maps/dir/?api=1&destination=${s[1]},${s[2]}&travelmode=walking" target="_blank" rel="noopener">Ir a pie ↗</a>`}
 async function stLive(i){if(!RP)return;const j=await live("dep",{s:i},45e3);const el=document.querySelector(`.lpl[data-sid="${i}"]`);if(!el)return;
  if(!j){el.textContent="Sin datos en vivo ahora.";return}const nm=nowMin();
@@ -2210,7 +2221,7 @@ function stage(){
  const dF=hav(ME.ll,kLL(l[2]));
  if(TR.on===TR.li){const pi=onPath(legLL(l),ME.ll),dT=hav(ME.ll,kLL(l[3]));return {k:"ride",l,rem:pi.d>500?dT*1.15:pi.rem,off:Math.min(pi.d,dT>hav(kLL(l[2]),kLL(l[3]))+3000?pi.d:0)}}
  if(dF<=radius(l)&&!(l[0]=="train"&&vFast()&&ME.spd>=8))return {k:"board",l,dF};return {k:"go",l,dF}}
-function advance(){progr(7016,null);progr(7017,null);TUN=null;SHOWST=false;PICK=false;MENU=false;if(TR){TR.chg=null;TR.free=null;TR.ask=null;TR.stp=null}const legs=tripLegs(TR.id,TR.ph);TR.li++;TR.on=null;TR.seen=null;
+function advance(){progr(7016,null);progr(7017,null);TUN=null;SHOWST=false;PICK=false;MENU=false;if(TR){TR.chg=null;TR.free=null;TR.ask=null;TR.stp=null;TR.dud=null;TR.mal=0}const legs=tripLegs(TR.id,TR.ph);TR.li++;TR.on=null;TR.seen=null;
  if(TR.li>=legs.length){if(TR.ph=="ida"){TR.ph="dest";TR.arr=Date.now();wakeOff();setTimeout(bgRe,500);nfy(`Llegaste a ${ST[TR.id][0]}`,"Te avisaré cuando sea hora de volver.","dest");}
   else{TR.ph="fin";const vl=tripLegs(TR.id,"vuelta");nfy(`Llegaste a ${ST[vl[vl.length-1][3]][0]}`,"¡Buen viaje!","fin")}}
  save2()}
@@ -2220,6 +2231,19 @@ function boardTrain(l){if(!TR||!l||l[0]!="train")return;const k=l[2]+">"+l[3],v=
  let best=null,bd=1e9;v.forEach(t=>{if(t.x)return;const d=t.m+(t.r||0)-nm;if(d<-10||d>12)return;const sc=d<0?-d:d*1.5;if(sc<bd){bd=sc;best=t}});
  TR.tn=best?{k:TR.ph+":"+TR.li,h:best.h,arr:best.arr,r:best.r||0,dst:best.dst,l:best.l}:null}
 const tnOf=()=>TR&&TR.tn&&TR.tn.k==TR.ph+":"+TR.li?TR.tn:null;
+/* 1.2.2: ¿se subió antes de que pasara el suyo? (y el anterior tampoco acaba de salir) */
+function dudaTren(l){if(!TR||!isLive(l))return;const v=(LIVEC[l[2]+">"+l[3]]||{}).v||[],nm=nowMin(),t=miTren(l);TR.dud=null;if(!t)return;const f=t.m+(t.r||0)-nm;
+ if(f<=2||v.some(q=>!q.x&&q.m+(q.r||0)-nm<0&&q.m+(q.r||0)-nm>=-4))return;const o=ajenos(l,t.a,-3,1).pop();
+ TR.dud={k:TR.ph+":"+TR.li,h:hmm(t.m+(t.r||0)),d:t.dst,f,o:o?o.dst:"",t:Date.now()};TR.tn=null;save2();arribaHoja();
+ nfy("Comprueba el tren: puede que no sea el tuyo",o?`El que pasa ahora va a ${o.dst}. El tuyo sale a las ${TR.dud.h}.`:`El tuyo sale a las ${TR.dud.h}.`,"duda",0,Date.now()+3e5)}
+const dudaHtml=()=>{const q=TR&&TR.dud;if(!q||q.k!==TR.ph+":"+TR.li)return "";return `<div class="twbox noes"><b>¿Seguro que es tu tren?</b><p>${q.o?`El que pasa ahora va a <b>${esc(q.o)}</b>. `:""}El tuyo, a ${esc(q.d)}, sale a las <b>${q.h}</b>.</p><div class="tpa"><button class="tpbtn" data-fa="mal">No es el mío</button><button class="tpbtn alt" data-fa="bien">Sí, es el mío</button></div></div>`};
+/* la pregunta queda arriba de la hoja: se sube hasta ella */
+const arribaHoja=()=>setTimeout(()=>{let e=document.getElementById("tpb");while(e&&e!==document.body){if(e.scrollTop)e.scrollTop=0;e=e.parentElement}},120);
+/* en una estación por la que no pasa tu línea y lejos de tu ruta: vas en otro tren */
+function otraLinea(l){if(!ME||ME.est||ME.acc>300||TR.free||TR.ask||!isLive(l)||!(TR.on===TR.li||TR.mal))return false;const c=realLines(l);if(!c.length)return false;let b=null,bd=350;for(const i in RS){const d=hav(ME.ll,[RS[i][1],RS[i][2]]);if(d<bd){bd=d;b=i}}
+ if(!b||RS[b][3].some(x=>c.includes(x))||hav(ME.ll,kLL(l[2]))<800||(!TR.mal&&onPath(legLL(l),ME.ll).d<700)||TR.malNo==b)return false;
+ const n=RS[b][0],ls=RS[b][3].filter(x=>/^R\d$/.test(x)).join(", ")||RS[b][3][0];TR.ask={k:"mal-"+b,id:b,n,ll:[RS[b][1],RS[b][2]],mal:1};TR.on=null;TR.mal=1;TR.dud=null;TR.tn=null;TUN=null;progr(7016,null);save2();
+ nfy("Parece que vas en otro tren",`Estás en ${n}, por donde pasa la ${ls}. Bájate y te digo cómo seguir.`,"mal");tripRender(true);arribaHoja();return true}
 function tripTick(){
  if(!TR||!ME||TR.ph=="dest"||TR.ph=="fin"){tripRender();return}
  const legs=tripLegs(TR.id,TR.ph);
@@ -2229,19 +2253,22 @@ function tripTick(){
  /* 1.2.2: tras un tramo a pie, «estás allí» son 120 m, no 250: en Arc de Triomf decía que ya estabas en la Estació del Nord. Y desde un tren en marcha no se salta de tramo */
  if(!ME.est&&!(enTren()&&ME.spd>=4))for(let j=legs.length-1;j>TR.li;j--){if(hav(ME.ll,kLL(legs[j][2]))<=(legs[j-1][0]=="walk"?120:radius(legs[j]))){TR.li=j;TR.on=null;TR.seen=j;save2();tripRender(true);return}}
  const l=legs[TR.li],dF=hav(ME.ll,kLL(l[2]));
+ if(l[0]=="train"&&otraLinea(l))return;
+ if(TR.mal&&dF<=radius(l)&&!TR.ask){TR.mal=0;save2()}
  if(TR.on===TR.li&&l[0]=="train"&&TR.onAt&&dF<=radius(l)&&ME.spd<2&&Date.now()-TR.onAt>60000){TR.on=null;TR.onAt=null;save2();tripRender(true);return}
  if(dF<=radius(l)){if(TR.seen!==TR.li){TR.seen=TR.li;save2();tripRender(true);return}}
- else if(TR.on!==TR.li){const pi=onPath(legLL(l),ME.ll),a=kLL(l[2]),b=kLL(l[3]),dT=hav(ME.ll,b),ab=hav(a,b);
+ else if(TR.on!==TR.li&&!TR.mal){const pi=onPath(legLL(l),ME.ll),a=kLL(l[2]),b=kLL(l[3]),dT=hav(ME.ll,b),ab=hav(a,b);
   // ya va camino del destino: se alejó de la salida y está más cerca del final que la salida
   const prog=dF>Math.max(1500,radius(l)*3)&&dT<ab-300&&dF+dT<ab*1.6+1500;
   // en tren se exige además velocidad real y un fix decente: andar por el andén o un salto de GPS no es «ir en el tren»
   const tr=l[0]=="train",okFix=ME.acc<=300;
   /* 1.0.15 (fallo 19): tras un transbordo, en cuanto el tren arranca contigo dentro (ya estabas en el andén y vas a más de 4 m/s por la vía) pasa a «vas en el tren» */
-  if(okFix&&(prog||(TR.seen===TR.li&&pi.d<900&&dF>radius(l)+100&&(!tr||ME.spd>4))||(pi.d<600&&ME.spd>(tr?8:6)&&dF>(tr?Math.max(radius(l)*2,800):radius(l))))){TR.on=TR.li;TR.onAt=Date.now();TR.man=null;boardTrain(l);save2();tripRender(true);return}}
+  if(okFix&&(prog||(TR.seen===TR.li&&pi.d<900&&dF>radius(l)+100&&(!tr||ME.spd>4))||(pi.d<600&&ME.spd>(tr?8:6)&&dF>(tr?Math.max(radius(l)*2,800):radius(l))))){TR.on=TR.li;TR.onAt=Date.now();TR.man=null;boardTrain(l);if(l[0]=="train")dudaTren(l);save2();tripRender(true);return}}
  if(TR.free){freeCheck(l);tripRender();return}
  if(turnBackCheck(l))return;
  if(TR.on===TR.li&&l[0]=="train")stopCheck(l);
- if(TR.on===TR.li&&l[0]=="train"){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
+ if(TR.dud){const z=onPath(legLL(l),ME.ll);if(Date.now()-TR.dud.t>36e4||(!ME.est&&ME.acc<=300&&z.d<500&&z.tot-z.rem>1500)){TR.dud=null;save2()}} /* va por su ruta (o ya no contesta): era el suyo */
+ if(TR.on===TR.li&&l[0]=="train"&&!TR.dud){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
    if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin&&!document.hidden){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`,0,1)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=cerca(l),av=`Prepárate: te bajas en ${ST[l[3]][0]}`;
   if(pi.rem<=near&&!TR.al[k]){TR.al[k]=1;save2();progr(7016,null);nfy(av,ME.est?"Sin señal de GPS: aviso por tiempo. Mira los carteles.":l[0]=="train"?"Es la próxima parada o la siguiente.":"Ya casi llegas.",k)}
@@ -2260,7 +2287,7 @@ function stopCheck(l){
  if(!TR.stp||TR.stp.k!=k){TR.stp={k,t:Date.now()};return}
  if(!TR.ask&&TR.askNo!=k&&Date.now()-TR.stp.t>=ASK_MS){TR.ask={k,id:o.id,n:o.n,ll:o.ll};save2();nfy(`¿Te bajaste en ${o.n}?`,"Abre la app: te enseño los trenes para seguir o volver.","ask");tripRender(true)}}
 function stopTick(){if(!TR||!ME||TR.ph=="dest"||TR.ph=="fin"||TR.free)return;const l=tripLegs(TR.id,TR.ph)[TR.li];if(l&&TR.on===TR.li&&l[0]=="train")stopCheck(l)}
-const askHtml=()=>TR&&TR.ask?`<div class="twbox ask"><b>¿Te bajaste en ${esc(TR.ask.n)}?</b><p>Llevas un rato parado aquí. Si te bajaste, te enseño los trenes para seguir o para volver.</p><div class="tpa"><button class="tpbtn" data-fa="yes">Sí, me bajé aquí</button><button class="tpbtn alt" data-fa="no">No, sigo en el tren</button></div></div>`:"";
+const askHtml=()=>TR&&TR.ask&&TR.ask.mal?`<div class="twbox noes"><b>Parece que vas en otro tren</b><p>Estás en <b>${esc(TR.ask.n)}</b>, y tu tren no pasa por ahí. Bájate aquí y te enseño los trenes para seguir o para volver.</p><div class="tpa"><button class="tpbtn" data-fa="yes">Me bajé aquí</button><button class="tpbtn alt" data-fa="no">Voy bien</button></div></div>`:TR&&TR.ask?`<div class="twbox ask"><b>¿Te bajaste en ${esc(TR.ask.n)}?</b><p>Llevas un rato parado aquí. Si te bajaste, te enseño los trenes para seguir o para volver.</p><div class="tpa"><button class="tpbtn" data-fa="yes">Sí, me bajé aquí</button><button class="tpbtn alt" data-fa="no">No, sigo en el tren</button></div></div>`:"";
 // vuelta a Badalona desde la estación en la que se bajó
 function goHomeFrom(l,f,riding){const st=legStops(l)||[],tot=(st[st.length-1]&&st[st.length-1].cum)||1,o=st.find(x=>x.id==f.id)||{cum:0};
  const key=RS[f.id]&&Object.keys(RK).find(x=>RK[x]==f.id&&ST[x])||("s"+f.id),cv={j:TR.li,k:key,id:f.id,n:f.n,ll:f.ll,f:Math.max(.05,(o.cum||0)/tot)};
@@ -2285,10 +2312,13 @@ async function freeFill(l){const f=TR&&TR.free;if(!f)return;const nm=nowMin();
  const tasks=[put("tpfh",RK[OR()])];if(TR.ph=="ida")tasks.push(put("tpfd",RK[l[3]]));await Promise.all(tasks)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#trip [data-fa]");if(!b||!TR)return;e.preventDefault();e.stopPropagation();const a=b.dataset.fa;
  const l=tripLegs(TR.id,TR.ph)[TR.li];
+ if(a=="bien"){TR.dud=null;boardTrain(l);save2();tripRender(true);return}
+ if(a=="mal"&&TR.dud){const cerca0=!ME||hav(ME.ll,kLL(l[2]))<=radius(l),h=TR.dud.h;TR.dud=null;TR.on=null;TR.onAt=null;TR.man=null;TR.tn=null;TR.mal=cerca0?0:1;TUN=null;progr(7016,null);save2();
+  if(cerca0)toast("Baja si estás a tiempo",`El tuyo sale a las ${h}.`);else{toast("Bájate en la próxima parada","Cuando llegues a una estación, te enseño los trenes para seguir.");say("Bájate en la próxima parada")}tripRender(true);return}
  if(a=="yes"&&TR.ask){TR.free={id:TR.ask.id,n:TR.ask.n,ll:TR.ask.ll,t:Date.now()};TR.ask=null;TR.stp=null;TR.prM=null;save2();toast(`Te bajaste en ${TR.free.n}`,"Mira abajo los trenes para seguir o volver.");say(`Te bajaste en ${TR.free.n}`);tripRender(true);return}
- if(a=="no"&&TR.ask){TR.askNo=TR.ask.k;TR.ask=null;save2();tripRender(true);return}
+ if(a=="no"&&TR.ask){if(TR.ask.mal){TR.malNo=TR.ask.id;TR.mal=0;TR.on=TR.li}TR.askNo=TR.ask.k;TR.ask=null;save2();tripRender(true);return}
  if(a=="home"&&TR.free&&l){goHomeFrom(l,TR.free,false);return}
- if(a=="go"&&TR.free){TR.free=null;TR.prM=null;save2();tripRender(true);return}},true);
+ if(a=="go"&&TR.free){TR.free=null;TR.mal=0;TR.prM=null;save2();tripRender(true);return}},true);
 // avisos de vuelta (cada 20 s)
 /* 1.0.15: los avisos de la hora de volver se dejan programados en Android a su hora exacta (con el permiso «Alarmas y recordatorios»),
    así llegan aunque el teléfono esté bloqueado y la app dormida */
@@ -2430,8 +2460,10 @@ function directHint(nx,l){try{if(!TR||!nx||!nx.p)return "";const legs=tripLegs(T
  const d=RK[n[3]],i=nx.p.findIndex(x=>x[0]==d);if(i>nx.io)return `<p class="tpdst">Este tren sigue hasta <b>${esc(ST[n[3]][0])}</b> (llega ${esc(nx.p[i][1])}): no hace falta cambiar en ${esc(ST[l[3]][0])}. Quédate sentado.</p>`;
  const v=(LIVEC[l[2]+">"+l[3]]||{}).v||[],o=v.find(t=>t!==nx&&!t.x&&!gone(t)&&t.p&&t.p.findIndex(x=>x[0]==d)>t.io&&t.m-nx.m<=60);
  if(o){const k=o.p.findIndex(x=>x[0]==d);return `<p class="tpdst">💡 El de las <b>${esc(o.h)}</b> (${esc(o.l)}) va directo hasta ${esc(ST[n[3]][0])} sin cambiar en ${esc(ST[l[3]][0])}: llega a las ${esc(o.p[k][1])}.</p>`}return ""}catch(e){return ""}}
+function ajenosHtml(l,nx){const v=ajenos(l,nx.a,0,nx.m+(nx.r||0)-nowMin()).slice(0,3);if(!v.length)return "";
+ return `<div class="twbox noes"><b>No subas al primero que pase</b><p>Antes que el tuyo, por el andén ${esc(nx.a)}:</p><ul>${v.map(t=>`<li><b>${t.h}</b> · ${esc(t.l)} · ${esc(t.dst)}</li>`).join("")}</ul></div>`}
 const trainsHtml=(tr,l)=>tr==null?(liveTT(l)?(RP?'<p class="tpm2">Cargando próximos trenes…</p>':""):""):!tr.length?'<p class="tpm2">No encuentro trenes en las próximas horas. Mira la app de Renfe Cercanías.</p>':
- (()=>{const nx=tr.find(t=>!t.x&&!gone(t)),g=tr.filter(t=>!t.x&&gone(t)).pop();return (nx?sumCard(nx,"",ST[l[3]][0])+whereHtml(nx):"")+directHint(nx,l)+(g?`<p class="tpm2">El de las <b>${g.h}</b> acaba de salir. Si vas en él, la app lo detecta sola en cuanto arranca.</p>`:"")})()+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>gone(t)&&!t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em>Salió</em></li>`:t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.r?"≈ "+hmm(toMin(t.arr)+t.r):t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
+ (()=>{const nx=tr.find(t=>!t.x&&!gone(t)),g=tr.filter(t=>!t.x&&gone(t)).pop();return (nx?sumCard(nx,"",ST[l[3]][0])+whereHtml(nx)+ajenosHtml(l,nx):"")+directHint(nx,l)+(g?`<p class="tpm2">El de las <b>${g.h}</b> acaba de salir. Si vas en él, la app lo detecta sola en cuanto arranca.</p>`:"")})()+dstHint(tr,l)+`<p class="tpk">Próximos trenes</p><ul class="tpl">${tr.map(t=>gone(t)&&!t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em>Salió</em></li>`:t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.r?"≈ "+hmm(toMin(t.arr)+t.r):t.arr}</small>${TR&&TR.watch&&TR.watch.h==t.h?`<button class="tw on" data-twx="1">⏰ Te aviso</button>`:`<button class="tw" data-tw="${esc(t.h)}|${esc(t.dst)}|${esc(t.a||"")}|${esc(t.l)}">Avísame</button>`}</li>`).join("")}</ul>`;
 // lista de paradas: en el tren, las que faltan (la próxima resaltada); antes de subir, todas
 let SHOWST=false;
 function stopsHtml(l,ride){if(l[0]!="train")return "";const st=legStops(l);if(!st||st.length<3)return "";
@@ -2493,7 +2525,7 @@ async function tripRender(force){
  else if(s.k=="fin"){const _vl=tripLegs(TR.id,"vuelta"),_ln=ST[_vl.length?_vl[_vl.length-1][3]:HOME][0];h=TR.home?`<h3>Llegaste a ${esc(_ln)}</h3>${HOMEPT&&hav(HOMEPT,kLL(HOME))>120?`<p>Tu ${mqAl()[1]} está a ${mqDist(HOMEPT)} a pie (≈ ${mqWalk(HOMEPT)} min).</p>`:`<p>¡Ya casi en tu ${mqAl()[1]}!</p>`}${opShow()?opHtml("intrip"):""}<div class="tpa">${HOMEPT&&hav(HOMEPT,kLL(HOME))>120?`<a class="tpbtn" href="https://www.google.com/maps/dir/?api=1&destination=${HOMEPT[0]},${HOMEPT[1]}&travelmode=walking" target="_blank" rel="noopener">Cómo llegar a pie ↗</a>`:""}<button class="tpbtn alt" data-a="end">Cerrar</button></div>`:TR.cv?`<h3>Llegaste a ${esc(_ln)}</h3><p>Volviste desde ${esc(TR.cv.n)}. ${esc(ST[TR.id][0])} queda pendiente para otro día.</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn alt" data-a="end">Cerrar</button></div>`:`<h3>Llegaste a ${esc(_ln)}</h3><p>¡Buen viaje! ¿Lo marco como visitado?</p>${opShow()?opHtml("intrip"):""}<div class="tpa"><button class="tpbtn" data-a="vis">Marcar ${esc(ST[TR.id][0])} como visitado</button><button class="tpbtn alt" data-a="end">Cerrar</button></div>`}
  if(l&&(s.k=="go"||s.k=="board"))h+=avHtml(avOf([l]),1);
  const gs=GERR?`<span class="tpe">${esc(GERR)}</span>`:ME&&ME.est?"Posición estimada":ME?`GPS ± ${Math.round(ME.acc)} m`:"Buscando GPS…";
- if(s.k=="ride"&&TR.ask)h=askHtml()+h;
+ if(TR.ask&&(s.k=="ride"||TR.ask.mal&&s.k!="free"))h=askHtml()+h;else if(s.k=="ride")h=dudaHtml()+h;
  h+=s.k=="free"?"":menuHtml(s,l);
  h+=`<div class="tpf"><button data-a="prev" aria-label="Paso anterior">‹ Paso</button><button data-a="next" aria-label="Paso siguiente">Paso ›</button><label class="tpw"><input type="checkbox" id="tpwl" ${TR.wl?"checked":""}> Pantalla encendida</label><label class="tpw"><input type="checkbox" id="tpvz" ${TR.voz!==false?"checked":""}> Voz</label><span class="tpg">${gs}${RP?"":" · Sin horarios en vivo"}</span></div>`;
  box.innerHTML=missHtml()+exactHtml()+watchHtml()+h;gobRefresh();lmNext();
@@ -2508,7 +2540,7 @@ async function tripRender(force){
 document.addEventListener("click",e=>{const b=e.target.closest("#trip [data-a],#trip [data-bk]");if(!b||!TR)return;const a=b.dataset.a;
  if(b.dataset.bk){TR.back=TR.back==b.dataset.bk?null:b.dataset.bk;TR.leave=null;save2();backCheck();tripRender(true);return}
  const legs=tripLegs(TR.id,TR.ph);
- if(a=="on"){TR.on=TR.li;TR.seen=TR.li;TR.onAt=null;TR.subi=Date.now();TR.man=TR.ph+":"+TR.li;boardTrain(legs[TR.li])}
+ if(a=="on"){TR.on=TR.li;TR.seen=TR.li;TR.onAt=null;TR.subi=Date.now();TR.man=TR.ph+":"+TR.li;TR.mal=0;boardTrain(legs[TR.li]);if(legs[TR.li][0]=="train")dudaTren(legs[TR.li])}
  else if(a=="off"){TR.chg=null;advance()}
  else if(a=="chg"){MENU=false;const l=legs[TR.li],o=l&&chgStation(l);if(!o){toast("Acércate a una estación","Para ver los trenes desde ahí, tienes que estar en una estación de la línea.");return}TR.chg={id:o.id,n:o.n,ll:o.ll};save2();tripRender(true);return}
  else if(a=="home"){MENU=false;homeHere();return}
