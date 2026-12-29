@@ -1922,7 +1922,7 @@ setInterval(tunel,5000);
 // «tu tren está por llegar»: en el andén, tres minutos antes. Dice la hora, no «en 2 minutos»: los datos de Renfe van por minutos enteros y el tren puede adelantarse (1.2.2)
 async function trenLlega(){if(!TR||TR.ph=="dest"||TR.ph=="fin")return;const s=stage();if(!s||s.k!="board"||!isLive(s.l)||TR.watch){progr(7017,null);return}
  const l=s.l,k=l[2]+">"+l[3];if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v:v||LIVEC[k].v}}
- if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}${t.r>1?" · "+Idioma.t(`va ${t.r} min tarde`):""}`;
+ if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}${t.r>1?" · "+Idioma.t(`${t.r} min tarde`):""}`;
  if(TR.lleg===id)return;const av=`Tu tren de las ${t.h} está por llegar${a}`;if(m>3){const d=new Date();d.setSeconds(20,0);progr(7017,d.getTime()+(m-3)*6e4,av,b);return}
  TR.lleg=id;save2();progr(7017,null);nfy(av,b,"llega")}
 setInterval(trenLlega,20000);
