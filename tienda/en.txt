@@ -24,11 +24,42 @@ PERMISSIONS
 • Internet: for live timetables and weather.
 
 OFFICIAL SOURCES
-Train timetables, service notices and fares:
-• Rodalies de Catalunya: https://rodalies.gencat.cat
+Where the public information shown in the app comes from:
+
+Trains (timetables, notices and fares):
+• Rodalies de Catalunya (Generalitat): https://rodalies.gencat.cat
 • Renfe: https://www.renfe.com
 • FGC: https://www.fgc.cat
+• Montserrat and Núria rack railways (FGC Turistren): https://turistren.cat
+
+Passes and fares:
 • Integrated fares (ATM): https://www.atm.cat
+• Abono Único pass (Spanish Ministry of Transport): https://www.transportes.gob.es/transporte-terrestre/abono-unico
+
+Public hostels:
+• Xanascat (Generalitat): https://xanascat.gencat.cat
+
+Local tourism:
+• Rupit i Pruit Town Council: https://www.rupitpruit.cat
+• Cadaqués tourism: https://www.visitcadaques.org
+• Puigcerdà tourism: https://www.puigcerdaturisme.cat
+• Cerdanya tourism: https://www.cerdanya.org
+• Gaudí Crypt, Colònia Güell: https://gaudicoloniaguell.org
+
+Buses (each company's website):
+• Sagalés: https://www.sagales.com
+• TEISA: https://www.teisa-bus.com
+• Moventis: https://www.moventis.es
+• ALSA: https://www.alsa.com
+• Autocorb: https://www.autocorb.com
+• Pujol: tel. +34 972 37 11 80
+
+Festivals and places to stay, weather and maps:
+• Fem Turisme: https://femturisme.cat
+• Escapada Rural: https://www.escapadarural.com
+• Weather (Open-Meteo): https://open-meteo.com
+• Maps (OpenStreetMap): https://www.openstreetmap.org
+
 Live service notices appear in the language in which the operator publishes them.
 
-PLEASE NOTE: This is an independent app. It does not represent any public body and is not affiliated with the Generalitat de Catalunya, Renfe, Rodalies, FGC or ATM. Times and prices are a guide only: always check them with the official sources before you travel.
+PLEASE NOTE: This is an independent app. It does not represent any public body and is not affiliated with the Generalitat de Catalunya, the Spanish Ministry of Transport, Renfe, Rodalies, FGC, ATM, any town council or any other source listed here. Times and prices are a guide only: always check them with the official sources before you travel.

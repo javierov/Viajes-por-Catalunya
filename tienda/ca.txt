@@ -24,11 +24,42 @@ PERMISOS
 • Internet: per als horaris en directe i el temps.
 
 FONTS OFICIALS
-Horaris, avisos i tarifes de tren:
-• Rodalies de Catalunya: https://rodalies.gencat.cat
+D'on surt la informació pública que mostra l'app:
+
+Trens (horaris, avisos i preus):
+• Rodalies de Catalunya (Generalitat): https://rodalies.gencat.cat
 • Renfe: https://www.renfe.com
 • FGC: https://www.fgc.cat
+• Cremalleres de Montserrat i Núria (FGC Turistren): https://turistren.cat
+
+Abonaments i tarifes:
 • Tarifes integrades (ATM): https://www.atm.cat
+• Abonament Únic (Ministeri de Transports): https://www.transportes.gob.es/transporte-terrestre/abono-unico
+
+Albergs públics:
+• Xanascat (Generalitat): https://xanascat.gencat.cat
+
+Turisme local:
+• Ajuntament de Rupit i Pruit: https://www.rupitpruit.cat
+• Turisme de Cadaqués: https://www.visitcadaques.org
+• Turisme de Puigcerdà: https://www.puigcerdaturisme.cat
+• Turisme de la Cerdanya: https://www.cerdanya.org
+• Cripta Gaudí de la Colònia Güell: https://gaudicoloniaguell.org
+
+Autobusos (webs de cada empresa):
+• Sagalés: https://www.sagales.com
+• TEISA: https://www.teisa-bus.com
+• Moventis: https://www.moventis.es
+• ALSA: https://www.alsa.com
+• Autocorb: https://www.autocorb.com
+• Pujol: tel. +34 972 37 11 80
+
+Festes i allotjament, temps i mapes:
+• Fem Turisme: https://femturisme.cat
+• Escapada Rural: https://www.escapadarural.com
+• El temps (Open-Meteo): https://open-meteo.com
+• Mapes (OpenStreetMap): https://www.openstreetmap.org
+
 Els avisos en directe surten en la llengua en què els publica l'operador.
 
-AVÍS: Aquesta app és independent. No representa cap entitat pública ni està associada a la Generalitat de Catalunya, Renfe, Rodalies, FGC ni ATM. Els horaris i els preus són orientatius: comprova'ls sempre a les fonts oficials abans de viatjar.
+AVÍS: Aquesta app és independent. No representa cap entitat pública ni està associada a la Generalitat de Catalunya, el Ministeri de Transports, Renfe, Rodalies, FGC, ATM, cap ajuntament ni cap altra de les fonts citades. Els horaris i els preus són orientatius: comprova'ls sempre a les fonts oficials abans de viatjar.

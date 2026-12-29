@@ -24,10 +24,40 @@ PERMISOS
 • Internet: para los horarios en vivo y el tiempo.
 
 FUENTES OFICIALES
-Horarios, avisos y tarifas de tren:
-• Rodalies de Catalunya: https://rodalies.gencat.cat
+De dónde sale la información pública que muestra la app:
+
+Trenes (horarios, avisos y precios):
+• Rodalies de Catalunya (Generalitat): https://rodalies.gencat.cat
 • Renfe: https://www.renfe.com
 • FGC: https://www.fgc.cat
-• Tarifas integradas (ATM): https://www.atm.cat
+• Cremalleras de Montserrat y Núria (FGC Turistren): https://turistren.cat
 
-AVISO: Esta app es independiente. No representa a ninguna entidad pública ni está asociada a la Generalitat de Catalunya, Renfe, Rodalies, FGC ni ATM. Los horarios y los precios son orientativos: compruébalos siempre en las fuentes oficiales antes de viajar.
+Abonos y tarifas:
+• Tarifas integradas (ATM): https://www.atm.cat
+• Abono Único (Ministerio de Transportes): https://www.transportes.gob.es/transporte-terrestre/abono-unico
+
+Albergues públicos:
+• Xanascat (Generalitat): https://xanascat.gencat.cat
+
+Turismo local:
+• Ayuntamiento de Rupit i Pruit: https://www.rupitpruit.cat
+• Turismo de Cadaqués: https://www.visitcadaques.org
+• Turismo de Puigcerdà: https://www.puigcerdaturisme.cat
+• Turismo de la Cerdanya: https://www.cerdanya.org
+• Cripta Gaudí de la Colònia Güell: https://gaudicoloniaguell.org
+
+Autobuses (webs de cada empresa):
+• Sagalés: https://www.sagales.com
+• TEISA: https://www.teisa-bus.com
+• Moventis: https://www.moventis.es
+• ALSA: https://www.alsa.com
+• Autocorb: https://www.autocorb.com
+• Pujol: tel. +34 972 37 11 80
+
+Fiestas y alojamiento, tiempo y mapas:
+• Fem Turisme: https://femturisme.cat
+• Escapada Rural: https://www.escapadarural.com
+• El tiempo (Open-Meteo): https://open-meteo.com
+• Mapas (OpenStreetMap): https://www.openstreetmap.org
+
+AVISO: Esta app es independiente. No representa a ninguna entidad pública ni está asociada a la Generalitat de Catalunya, el Ministerio de Transportes, Renfe, Rodalies, FGC, ATM, ningún ayuntamiento ni ninguna otra de las fuentes citadas. Los horarios y los precios son orientativos: compruébalos siempre en las fuentes oficiales antes de viajar.
