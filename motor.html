@@ -1887,10 +1887,12 @@ function bgText(){if(!TR)return "";if(TR.ph=="dest")return `Estás en ${ST[TR.id
  if(s.k=="ride")return `Vas hacia ${ST[l[3]][0]}.`;
  if(s.k=="board"||s.k=="go")return l&&l[0]=="train"?`Tren a ${ST[l[3]][0]} desde ${ST[l[2]][0]}.`:"Te avisaré antes de bajar. Toca para volver al viaje.";
  return ""}
+/* cada parada se dice una vez por tramo: con el tren parado, la posición baila y «En X» y «Próxima parada: X» se turnaban (1.2.2). true = es la primera vez */
+const dichoYa=t=>{const k=TR.ph+":"+TR.li;if(!TR.dich||TR.dich.k!==k)TR.dich={k,v:[]};t=t.replace(/\.$/,"");if(TR.dich.v.includes(t))return false;TR.dich.v.push(t);save2();return true};
 function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("BackgroundGeolocation");if(!B)return;let t="";try{t=bgText()}catch(e){}
  /* 1.0.15: en segundo plano NO se recrea el vigilante (Android no deja volver a arrancar el servicio desde atrás y se perdían el aviso fijo y el GPS);
     la parada se anuncia con un aviso propio que se reemplaza a sí mismo (mismo id) */
- if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:Idioma.t("Viaje en curso"),body:Idioma.t(t),group:"viaje",...canal(/^Próxima parada|^Te bajas/.test(t))}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t,0,1)}catch(e){}}return}
+ if(document.hidden){if(t&&t!==BGHID){BGHID=t;const pa=/^Próxima parada|^Te bajas/.test(t)&&dichoYa(t);const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:Idioma.t("Viaje en curso"),body:Idioma.t(t),group:"viaje",isExactNotification:false,...canal(pa)}]})).catch(()=>{});try{if(pa)say(t,0,1)}catch(e){}}return}
  if(!t||t===BGLAST||Date.now()-BGMS<25000)return;
  BGMS=Date.now();BGLAST=t;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
 function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
@@ -2293,7 +2295,7 @@ function tripTick(){
  if(TR.on===TR.li&&l[0]=="train")stopCheck(l);
  if(TR.dud){const z=onPath(legLL(l),ME.ll);if(Date.now()-TR.dud.t>36e4||(!ME.est&&ME.acc<=300&&z.d<500&&z.tot-z.rem>1500)){TR.dud=null;save2()}} /* va por su ruta (o ya no contesta): era el suyo */
  if(TR.on===TR.li&&l[0]=="train"&&!TR.dud){const ns=nextStop(l);if(ns&&ns.i>(TR.ns||0)||ns&&TR.nsa!==`${TR.nsk}:${ns.i}`){const o=ns.st[ns.i];TR.ns=ns.i;
-   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin&&!document.hidden){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`,0,1)}lmNext()}}}
+   if(TR.nsa!==`${TR.nsk}:${ns.i}`){TR.nsa=`${TR.nsk}:${ns.i}`;save2();if(!o.fin&&!document.hidden&&dichoYa(`Próxima parada: ${o.n}`)){toast(`Próxima parada: ${o.n}`,`Tú te bajas en ${ST[l[3]][0]} · ${pDesp(ns.st.length-1-ns.i)}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}say(`Próxima parada: ${o.n}`,0,1)}lmNext()}}}
  if(TR.on===TR.li){const p0=onPath(legLL(l),ME.ll),pi={rem:p0.d>500?hav(ME.ll,kLL(l[3]))*1.15:p0.rem},k=`pre-${TR.ph}-${TR.li}`;const near=cerca(l),av=`Prepárate: te bajas en ${ST[l[3]][0]}`;
   if(pi.rem<=near&&!TR.al[k]){TR.al[k]=1;save2();progr(7016,null);nfy(av,ME.est?"Sin señal de GPS: aviso por tiempo. Mira los carteles.":l[0]=="train"?"Es la próxima parada o la siguiente.":"Ya casi llegas.",k)}
   else if(!ME.est&&!TR.al[k]&&l[0]=="train"&&(SOT.has(RK[l[3]])||bajoTierra(l,p0.tot-1)))progr(7016,Date.now()+Math.max(0,p0.rem-1800)/mediaTren(l,p0.rem,p0.tot)*1000+30e3,av,"Es la próxima parada o la siguiente.")}
@@ -2383,7 +2385,8 @@ let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
 async function nfy(t,b,tag,nat,cad){missLog(t,b,0,cad);toast(t,b);if(TR&&TR.voz!==false)say(t,0,1);else beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
  /* nat: ya hay un aviso programado en el sistema para esta hora (no se repite) */
- const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje",...canal(document.hidden)}]});return}catch(e){}}
+ /* isExactNotification:false en los avisos de «ahora mismo» (1.2.2): el complemento lo da por true y, sin el permiso «Alarmas y recordatorios», abría los ajustes de Android; con la pantalla bloqueada Android lo impide y el aviso se perdía */
+ const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje",isExactNotification:false,...canal(document.hidden)}]});return}catch(e){}}
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(Idioma.t(t),{body:Idioma.t(b||""),tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(Idioma.t(t),{body:Idioma.t(b||""),tag})}}catch(e){}}
 /* 1.0.15 (fallos 15 y 22): en destino la pantalla no se mantiene encendida (gastaba batería y calentaba el móvil) */
 let WLK=null;async function wakeOn(){if(!TR||!TR.wl||TR.ph=="dest"||TR.ph=="fin")return;try{WLK=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -2463,7 +2466,7 @@ function getOffAt(o,beyond){if(!TR)return;const legs=tripLegs(TR.id,TR.ph),j=TR.
  // índice del tramo dentro de la lista SIN recortes de esta fase
  const c={j:TR.ph=="vuelta"?j:j,k,id:o.id,n:o.n,ll:o.ll,f:(f||1)*((TR.ph=="vuelta"?(TR.ce&&TR.ce.j==j?TR.ce.f:1):(TR.ci&&TR.ci.j==j?TR.ci.f:1))||1)};
  if(TR.ph=="vuelta")TR.ce=c;else{TR.ci=c;TR.cv=Object.assign({},c)}
- regCV();TR.ns=0;TR.nsk=null;TR.nsa=null;TR.al={};PICK=false;SHOWST=false;save2();
+ regCV();TR.ns=0;TR.nsk=null;TR.nsa=null;TR.dich=null;TR.al={};PICK=false;SHOWST=false;save2();
  toast(`Te bajas en ${o.n}`,"Te aviso antes de llegar.");say(`De acuerdo: te bajas en ${o.n}`);
  if(sel==TR.id)panel();lmRoute();tripTick();tripRender(true)}
 function pickHtml(l){const ns=nextStop(l);if(!ns)return "";const st=ns.st,from=ns.i;
