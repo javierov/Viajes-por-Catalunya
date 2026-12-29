@@ -646,7 +646,7 @@ body.mfon{overflow:hidden}
 .avr{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;background:var(--card)}
 .avph{position:relative;height:104px;overflow:hidden}
 .avph>img,.avph>svg{width:100%;height:100%;object-fit:cover;display:block}
-.avn{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0005}
+.avph .avn{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0005}
 .avhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.avhd h4{margin:0!important;min-width:0}
 .avw{flex:none;white-space:nowrap;background:light-dark(#eef0ec,#24302d);color:var(--ink);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
 .avbd{padding:10px 12px 12px}
@@ -1748,16 +1748,20 @@ function onPath(pts,p){
 
 // ---------- horarios en vivo ----------
 const LV={};
+/* 1.2.2: Renfe da las horas con el retraso YA sumado (el mismo tren pasó de «16:49, r 1» a «16:53, r 5»: el del horario es el de las 16:48).
+   La app volvía a sumarlo y un tren con 5 minutos de retraso salía en pantalla 5 minutos después de lo real. Aquí h vuelve a ser la hora del horario; hv es la de verdad. p se queda con las horas de verdad */
+const menosMin=(h,r)=>r&&h?hmm((toMin(h)-r+1440)%1440):h;
+function sinRet(t){t.r0=t.r||0;t.hv=t.h;t.h=menosMin(t.h,t.r0)}
 async function live(a,q,ttl){
  if(!RP)return null;const qs="?a="+a+"&"+new URLSearchParams(q),u=RP+qs;const c=LV[u];
  if(c&&Date.now()-c.t<ttl)return c.j;
  for(const b of [RP,RP2]){try{const sg=window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(9e3):undefined;
-  const r=await fetch(b+qs,{signal:sg});const j=await r.json();if(j.error)throw 0;LV[u]={t:Date.now(),j};return j}catch(e){}}
+  const r=await fetch(b+qs,{signal:sg});const j=await r.json();if(j.error)throw 0;if(a=="dep"&&j.trenes)j.trenes.forEach(sinRet);LV[u]={t:Date.now(),j};return j}catch(e){}}
  return c?c.j:null}
 /* 1.0.15 (fallo 1): Renfe da a veces el retraso del tren anterior al que aún no ha salido de su estación de origen.
    Si según el horario todavía no ha salido de su origen, el retraso no se tiene en cuenta. */
-function trustR(t){if(!t||!t.r||!t.p||!t.p.length)return t;const o=t.p.find(x=>RS[x[0]])||t.p[0],dep=o&&(o[2]||o[1]);if(!dep)return t;
- const nm=nowMin();let m=toMin(dep);if(m<nm-720)m+=1440;if(m-nm>720)m-=1440;if(nm<m){t.rq=t.r;t.r=0}return t}
+function trustR(t){if(!t||!t.r||!t.p||!t.p.length)return t;const o=t.p.find(x=>RS[x[0]])||t.p[0],dep=o&&menosMin(o[2]||o[1],t.r0||0);if(!dep)return t;
+ const nm=nowMin();let m=toMin(dep);if(m<nm-720)m+=1440;if(m-nm>720)m-=1440;if(nm<m){t.rq=t.r;t.r=0;t.p=t.p.map(x=>[x[0],menosMin(x[1],t.r0),menosMin(x[2],t.r0)]);t.r0=0}return t}
 /* destino real del tren: si el servicio da como destino tu parada pero el tren sigue más allá, se usa su última estación (fallo 18) */
 function realDst(t,did){if(!t||!t.p||!t.p.length)return t&&t.dst;const last=t.p[t.p.length-1],id=t.p.findIndex(x=>x[0]==did);
  if(id>=0&&id<t.p.length-1&&RS[last[0]]&&(!t.dst||plain(t.dst)==plain(RS[did]?RS[did][0]:"")))return RS[last[0]][0];return t.dst}
@@ -1768,7 +1772,7 @@ async function nextTrains(l){
  const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;trustR(t);let m=toMin(t.h);if(m<nm-120)m+=1440;if(m+(t.r||0)<nm-3)return null;
-  return {h:t.h,r:t.r,rq:t.rq,a:t.a,dst:realDst(t,d),l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,rq:t.rq,a:t.a,dst:realDst(t,d),l:t.l,arr:menosMin(t.p[id][1],t.r0),n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 async function returnTimes(id){
  const legs=tripLegs(id,"vuelta");const k=legs.findIndex(liveTT);if(k<0)return null;
  let m=k;while(m+1<legs.length&&liveTT(legs[m+1])&&legs[m+1][2]==legs[m][3])m++;
@@ -1777,10 +1781,11 @@ async function returnTimes(id){
  if(!a&&!b)return null;const all=[...((a&&a.viajes)||[]),...((b&&b.viajes)||[])];
  const seen=new Set(),v=all.filter(x=>!seen.has(x.s)&&seen.add(x.s)).sort((x,y)=>toMin(x.s)-toMin(y.s));
  const nm=nowMin();return addDelays({from:legs[k][2],to:legs[m][3],k,next:v.filter(x=>toMin(x.s)>=nm).slice(0,5),last:v[v.length-1]||null})}
-// el horario previsto («tt») no trae retrasos: se cruzan con los trenes en vivo de la estación de salida (mismo tren = misma hora de salida y misma dirección)
+// el horario («tt») se cruza con los trenes en vivo de la estación de salida (mismo tren = misma hora de salida y misma dirección)
 async function addDelays(rt){if(!rt)return rt;const o=RK[rt.from],dd=RK[rt.to];if(!o||!dd)return rt;const j=await live("dep",{s:o},45e3);if(!j||!j.trenes)return rt;
- const mark=x=>{if(!x)return;const t0=j.trenes.find(t=>{if(t.h!=x.s)return false;const io=t.p.findIndex(q=>q[0]==o),id=t.p.findIndex(q=>q[0]==dd);return io>=0&&id>io}),t=t0&&trustR(t0);
-  if(t){x.live=1;x.r=t.r||0;x.x=!!t.x;x.a=t.a||""}else{x.live=0}};
+ /* el horario pedido también trae el retraso de ese momento: vale el tren cuya hora cae entre la del horario y la de ahora (± 2 min), y se guarda la del horario */
+ const mark=x=>{if(!x)return;const q=toMin(x.s),dd2=(m)=>{let d=q-m;if(d>720)d-=1440;if(d<-720)d+=1440;return d},c=j.trenes.filter(t=>{const io=t.p.findIndex(z=>z[0]==o),id=t.p.findIndex(z=>z[0]==dd);return io>=0&&id>io&&dd2(toMin(t.h))>=0&&dd2(toMin(t.hv))<=2}).sort((m,n)=>Math.abs(dd2(toMin(m.hv)))-Math.abs(dd2(toMin(n.hv)))),t=c[0]&&trustR(c[0]);
+  if(t){let du=toMin(x.l)-q;if(du<0)du+=1440;x.s=t.h;x.l=hmm((toMin(t.h)+du)%1440);x.live=1;x.r=t.r||0;x.x=!!t.x;x.a=t.a||""}else{x.live=0}};
  (rt.next||[]).forEach(mark);mark(rt.last);return rt}
 // etiqueta corta del estado de un tren de vuelta; y alternativa si el elegido va muy tarde o no sale
 const effArr=o=>toMin(o.l)+(o.r||0);
@@ -1924,7 +1929,7 @@ async function trenLlega(){if(!TR||TR.ph=="dest"||TR.ph=="fin")return;const s=st
  const l=s.l,k=l[2]+">"+l[3];if(!LIVEC[k]||Date.now()-LIVEC[k].t>45e3){LIVEC[k]={t:Date.now(),v:LIVEC[k]&&LIVEC[k].v};const v=await nextTrains(l);LIVEC[k]={t:Date.now(),v:v||LIVEC[k].v}}
  if(!TR||(stage()||{}).k!="board")return;const f=t=>{let d=t.m+(t.r||0)-nowMin();return d},t=(LIVEC[k].v||[]).find(t=>!t.x&&f(t)>=0);if(!t)return;const m=f(t),id=k+t.h,a=t.a?`, andén ${t.a}`:"",b=`${t.l&&t.l!="R"?t.l+" · ":""}${t.dst}${t.r>1?" · "+Idioma.t(`${t.r} min tarde`):""}`;
  if(TR.lleg===id)return;const av=`Tu tren de las ${t.h} está por llegar${a}`;if(m>3){const d=new Date();d.setSeconds(20,0);progr(7017,d.getTime()+(m-3)*6e4,av,b);return}
- TR.lleg=id;save2();progr(7017,null);nfy(av,b,"llega")}
+ TR.lleg=id;save2();progr(7017,null);nfy(av,b,"llega",0,Date.now()+m*6e4+(60-new Date().getSeconds())*1000)}
 setInterval(trenLlega,20000);
 // punto en el mapa dibujado
 const meG=document.createElementNS("http://www.w3.org/2000/svg","g");meG.setAttribute("id","meg");meG.style.display="none";
@@ -2055,7 +2060,7 @@ async function lmRetheme(){if(!LM||isDark()===THEME)return;THEME=isDark();LMREAD
 function stPop(i){const s=RS[i];return `<b>${esc(s[0])}</b><div class="lpl" data-sid="${i}">${RP?"Cargando próximos trenes…":""}</div><a href="https://www.google.com/maps/dir/?api=1&destination=${s[1]},${s[2]}&travelmode=walking" target="_blank" rel="noopener">Ir a pie ↗</a>`}
 async function stLive(i){if(!RP)return;const j=await live("dep",{s:i},45e3);const el=document.querySelector(`.lpl[data-sid="${i}"]`);if(!el)return;
  if(!j){el.textContent="Sin datos en vivo ahora.";return}const nm=nowMin();
- const v=j.trenes.filter(t=>toMin(t.h)>=nm-1||toMin(t.h)<nm-120).slice(0,5);
+ const v=j.trenes.filter(t=>toMin(t.hv)>=nm-1||toMin(t.hv)<nm-120).slice(0,5);
  el.innerHTML=v.length?`<ul>${v.map(t=>`<li><b>${t.h}</b>${t.x?' <i class="lt">cancelado</i>':t.r?` <i class="lt">+${t.r}</i>`:""} ${esc(t.l)} → ${esc(t.dst)}${t.a?` · andén ${esc(t.a)}`:""}</li>`).join("")}</ul>`:"No hay trenes en las próximas horas."}
 function lmRoute(){
  if(!LM||!LMREADY)return;const id=TR?TR.id:sel,F=[],E=[];
@@ -2272,8 +2277,8 @@ function freeRows(tr,fallback){if(tr==null)return '<p class="tpm2">Sin horarios 
  return `<ul class="tpl">${tr.map(t=>t.x?`<li class="cx"><b>${t.h}</b><span>${esc(t.l)} → ${esc(t.dst)}</span><em class="lt">Cancelado</em><small>Este tren no sale</small></li>`:`<li><b>${t.h}</b><span>${esc(t.l)}${t.dst?" → "+esc(t.dst):""}</span>${t.a?`<em>Andén ${esc(t.a)}</em>`:""}<small>${t.r?`<i class="lt">${t.r} min tarde</i> · `:t.lv?"puntual · ":""}llega ${t.r?"≈ "+hmm(toMin(t.arr)+t.r):t.arr}</small></li>`).join("")}</ul>${fallback?'<p class="tpm2">Horario previsto, sin datos en vivo.</p>':""}`}
 async function freeFill(l){const f=TR&&TR.free;if(!f)return;const nm=nowMin();
  const j=await live("dep",{s:f.id},45e3);
- const pick=async did=>{if(j&&j.trenes){const v=j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==f.id),id=t.p.findIndex(s=>s[0]==did);if(io<0||id<=io)return null;trustR(t);let m=toMin(t.h);if(m<nm-120)m+=1440;if(m<nm-1)return null;
-   return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:t.p[id][1],m,x:t.x,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,3);return {v}}
+ const pick=async did=>{if(j&&j.trenes){const v=j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==f.id),id=t.p.findIndex(s=>s[0]==did);if(io<0||id<=io)return null;trustR(t);let m=toMin(t.h);if(m<nm-120)m+=1440;if(m+(t.r||0)<nm-1)return null;
+   return {h:t.h,r:t.r,a:t.a,dst:t.dst,l:t.l,arr:menosMin(t.p[id][1],t.r0),m,x:t.x,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,3);return {v}}
   const q=await live("tt",{o:f.id,d:did,f:today(),h:new Date().getHours()},6e5);
   return q&&q.viajes?{v:q.viajes.filter(x=>toMin(x.s)>=nm).slice(0,3).map(x=>({h:x.s,r:0,a:"",dst:"",l:"R",arr:x.l,m:toMin(x.s)})),fb:1}:{v:null}};
  const put=async(id,did)=>{const r=await pick(did),el=document.getElementById(id);if(el&&TR&&TR.free)el.innerHTML=freeRows(r.v,r.fb)};
@@ -2321,7 +2326,7 @@ function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolv
 let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{const fin=setTimeout(ok,1150);try{TONO=TONO||new Audio("n/voz/aviso.mp3");TONO.currentTime=0;TONO.play().catch(()=>{clearTimeout(fin);ok()})}catch(e){clearTimeout(fin);ok()}})}
 /* 1.0.15 (fallo 7): con la app en segundo plano no se dejan carteles: al volver salían atrasados («Próxima parada: Arenys» ya en Arenys) */
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
-async function nfy(t,b,tag,nat){missLog(t,b);toast(t,b);if(TR&&TR.voz!==false)say(t,0,1);else beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
+async function nfy(t,b,tag,nat,cad){missLog(t,b,0,cad);toast(t,b);if(TR&&TR.voz!==false)say(t,0,1);else beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
  /* nat: ya hay un aviso programado en el sistema para esta hora (no se repite) */
  const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje"}]});return}catch(e){}}
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(Idioma.t(t),{body:Idioma.t(b||""),tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(Idioma.t(t),{body:Idioma.t(b||""),tag})}}catch(e){}}
@@ -2345,14 +2350,16 @@ const sumCard=(t,lbl,off)=>{if(!t)return "";const r=t.r>0?t.r:0;let d=toMin(t.ar
  let w=toMin(t.h)+r-nowMin();if(w<-720)w+=1440;const big=w<=0?"Sale ya":`Sale en ${durTxt(w)}`;
  return `<div class="tsum"><span class="tsl">${lbl||"Próximo tren"}</span><b class="tsd">${big}</b><span class="tst">Salida ${r?`<s>${t.h}</s> <b>${hmm(toMin(t.h)+r)}</b>`:`<b>${t.h}</b>`} → Llegada <b>${r?hmm(toMin(t.arr)+r):t.arr}</b></span><span class="tsx">${durTxt(d)} de viaje${r?` · va ${r} min tarde`:""}</span>${t.dst?`<span class="tsx">${t.l&&t.l!="R"?`${esc(t.l)} · `:""}Tren a <b>${esc(t.dst)}</b>${t.a?` · andén ${esc(t.a)}`:""}</span>`:""}${off&&t.dst&&plain(off)!=plain(t.dst)?`<span class="tsx">Tú te bajas en <b>${esc(off)}</b></span>`:""}</div>`};
 // «Mientras no mirabas»: avisos dados con la app en segundo plano (o que no se pudieron dar) se resumen al volver
-function missLog(t,b,force){if(!TR)return;if(!force&&!document.hidden)return;TR.miss=(TR.miss||[]).concat([{h:hmm(nowMin()),t,b,lk:TR.ph+":"+TR.li}]).slice(-6);save2()}
+function missLog(t,b,force,cad){if(!TR)return;if(!force&&!document.hidden)return;TR.miss=(TR.miss||[]).concat([{h:hmm(nowMin()),t,b,lk:TR.ph+":"+TR.li,...(cad?{cad}:{})}]).slice(-6);save2()}
 function nowLine(){if(!TR)return "";const w=TR.watch;if(w){let left=toMin(w.h)-nowMin();if(left<-720)left+=1440;
   return left>=0?`Ahora: tu tren de las <b>${esc(w.h)}</b> a ${esc(w.dst)} sale en <b>${durTxt(left)}</b>${w.a?`, andén ${esc(w.a)}`:""}.`:`Ahora: tu tren de las <b>${esc(w.h)}</b> ya salió. Toca «Cambio de tren aquí» para ver el siguiente.`}
  const s=stage();return s&&s.k=="ride"?"Ahora: sigues en el tren; abajo tienes la próxima parada.":s&&s.k=="dest"?"Ahora: estás en destino; abajo tienes tu tren de vuelta.":""}
-function missHtml(){const m=TR&&TR.miss&&TR.miss.filter(x=>!x.lk||x.lk===TR.ph+":"+TR.li);if(!m||!m.length)return "";
+/* cad: hora a la que un aviso deja de servir (el de «tu tren está por llegar», cuando el tren ya salió): ni se enseña ni se lee. El 29 dic se leyó a las 16:34 uno de las 16:31 */
+const vale=x=>!x.cad||Date.now()<x.cad;
+function missHtml(){const m=TR&&TR.miss&&TR.miss.filter(vale).filter(x=>!x.lk||x.lk===TR.ph+":"+TR.li);if(!m||!m.length)return "";
  return `<div class="twbox miss"><b>Mientras no mirabas la app:</b><ul>${m.map(x=>`<li><b>${x.h}</b> · ${esc(Idioma.t(x.t))}${x.b?` — ${esc(Idioma.t(x.b))}`:""}</li>`).join("")}</ul>${nowLine()?`<p>${nowLine()}</p>`:""}<button class="tpsx" data-miss="ok">Entendido</button></div>`}
 /* 1.0.15: solo se cuentan los avisos del paso en el que va (al cambiar de tren se olvidan los del tramo anterior) y cada uno se lee en voz alta una sola vez */
-function missBack(){if(!TR||!TR.miss||!TR.miss.length)return;const lk=TR.ph+":"+TR.li;TR.miss=TR.miss.filter(m=>!m.lk||m.lk===lk);save2();if(!TR.miss.length){tripRender(true);return}
+function missBack(){if(!TR||!TR.miss||!TR.miss.length)return;const lk=TR.ph+":"+TR.li;TR.miss=TR.miss.filter(m=>vale(m)&&(!m.lk||m.lk===lk));save2();if(!TR.miss.length){tripRender(true);return}
  tripRender(true);const l=TR.miss[TR.miss.length-1];if(l.said){return}l.said=1;save2();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
  say("Mientras no mirabas: "+l.t);if(TR&&typeof showTrip=="function")showTrip()}
 addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(missBack,400)});
@@ -2413,7 +2420,7 @@ function dstHint(tr,l){if(!l||l[0]!="train")return "";const d=[...new Set(tr.fil
 async function trainsFrom(o,l){const d=RK[l[3]];const j=await live("dep",{s:o},45e3);if(!j)return null;const nm=nowMin();
  return j.trenes.map(t=>{const io=t.p.findIndex(s=>s[0]==o),id=t.p.findIndex(s=>s[0]==d);
   if(io<0||id<=io)return null;trustR(t);let m=toMin(t.h);if(m<nm-120)m+=1440;if(m+(t.r||0)<nm-3)return null;
-  return {h:t.h,r:t.r,rq:t.rq,a:t.a,dst:realDst(t,d),l:t.l,arr:t.p[id][1],n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
+  return {h:t.h,r:t.r,rq:t.rq,a:t.a,dst:realDst(t,d),l:t.l,arr:menosMin(t.p[id][1],t.r0),n:t.n,m,x:t.x,p:t.p,io,lv:1}}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,5)}
 function chgStation(l){const st=legStops(l);if(!st||!ME)return null;let best=null,bd=1e9;st.slice(0,-1).forEach(o=>{const dd=hav(ME.ll,o.ll);if(dd<bd){bd=dd;best=o}});return bd<800?best:null}
 /* 1.0.15 (fallo 19): el tren que acaba de salir se sigue viendo 3 min, marcado «salió»; la tarjeta grande es el siguiente */
 const gone=t=>t.m+(t.r||0)<nowMin();
