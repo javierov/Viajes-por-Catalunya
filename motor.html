@@ -1921,6 +1921,11 @@ function onPos(ll,acc,spd){
 // ---- sin señal de GPS dentro del tren: túneles (1.2.2) ----
 /* Los avisos se calculaban solo al llegar una posición nueva: en el túnel de Barcelona no llega ninguna y nadie avisaba de bajar
    (viaje de Javier, 29 dic 2026, Badalona - Arc de Triomf). Sin señal, la posición se estima con el tiempo y todo lo demás sigue igual. */
+/* con la pantalla apagada y sin GPS, el navegador frena los relojes de la página a uno por minuto y la voz salía hasta un minuto tarde (Android virtual, 29 dic 2026):
+   un Worker lleva la hora aparte, porque a él no lo frena. Si no se puede crear, quedan los relojes de siempre */
+let RELOJ=null,RESP={},RN=0,TIC=0;try{RELOJ=new Worker(URL.createObjectURL(new Blob(["onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1]);setInterval(()=>postMessage(0),5000)"],{type:"text/javascript"})));
+ RELOJ.onmessage=e=>{if(e.data){const f=RESP[e.data];delete RESP[e.data];f&&f();return}if(!document.hidden||!TR)return;try{tunel();if(++TIC%4==0){trenLlega();stopTick();bgNote()}}catch(x){}};RELOJ.onerror=()=>{RELOJ=null}}catch(e){RELOJ=null}
+function enUnRato(f,ms){let ya=0;const g=()=>{if(!ya){ya=1;f()}};setTimeout(g,ms);if(RELOJ&&document.hidden){RESP[++RN]=g;RELOJ.postMessage([RN,ms])}}
 const SOT=new Set("79009 78804 78805 78806 71802 71801 78704 78709 78710 78700".split(" ")); // estaciones bajo tierra: Barcelona, Sabadell y Terrassa
 let TUN=null,SONDA=0;
 const enTren=()=>{if(!TR||TR.ph=="dest"||TR.ph=="fin"||TR.free||TR.on!==TR.li)return null;const l=tripLegs(TR.id,TR.ph)[TR.li];return l&&l[0]=="train"?l:null};
@@ -1935,7 +1940,7 @@ function tunel(){const l=enTren();if(!l){TUN=null;return}const t=Date.now(),k=TR
  if(t-ME.t>=20000)sonda()}
 /* antes de dar la señal por perdida se pide la posición: con el tren parado al aire libre el teléfono tampoco manda nada nuevo, pero contesta */
 function sonda(){if(SONDA)return;SONDA=1;if(TUN)TUN.s=Date.now();let ya=0;const no=()=>{if(ya)return;ya=1;SONDA=0;if(!TUN)entraTunel()},si=p=>{if(ya)return;const c=p.coords;if(!(c.accuracy<=300))return no();ya=1;SONDA=0;onPos([c.latitude,c.longitude],c.accuracy,c.speed)};
- setTimeout(no,11000);try{navigator.geolocation.getCurrentPosition(si,no,{enableHighAccuracy:true,maximumAge:0,timeout:9000})}catch(e){no()}}
+ enUnRato(no,11000);try{navigator.geolocation.getCurrentPosition(si,no,{enableHighAccuracy:true,maximumAge:0,timeout:9000})}catch(e){no()}}
 function entraTunel(){const l=enTren();if(!l||!ME)return;const p=onPath(legLL(l),ME.ll),pr=p.tot-p.rem;
  if(document.hidden&&!bajoTierra(l,pr))return; /* con la pantalla apagada y al aire libre, «no contesta» no quiere decir túnel */
  let t0=ME.t;if(pr<500){t0=Math.max(t0,TR.onAt||0,TR.subi||0);const tn=tnOf();if(tn&&tn.h){let d=toMin(tn.h)+(tn.r||0)-nowMin();if(d<-720)d+=1440;if(d>-30&&d<30)t0=Math.max(t0,Date.now()+d*6e4)}}
@@ -2379,7 +2384,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 addEventListener("visibilitychange",()=>{if(!document.hidden&&TR)exactCheck()});
 function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
 /* 1.2.2: el aviso suena con la marimba que eligió Javier (n/voz/aviso.mp3) y la voz entra detrás, sin pisarse. La promesa acaba cuando puede hablar */
-let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{const fin=setTimeout(ok,1150);if(document.hidden&&nPl("LocalNotifications"))return; /* en Android, con la app detrás, la marimba la pone la notificación: aquí solo se espera a que acabe */
+let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{if(document.hidden&&nPl("LocalNotifications"))return enUnRato(ok,1150);const fin=setTimeout(ok,1150); /* en Android, con la app detrás, la marimba la pone la notificación: aquí solo se espera a que acabe */
  try{TONO=TONO||new Audio("n/voz/aviso.mp3");TONO.currentTime=0;TONO.play().catch(()=>{clearTimeout(fin);ok()})}catch(e){clearTimeout(fin);ok()}})}
 /* 1.0.15 (fallo 7): con la app en segundo plano no se dejan carteles: al volver salían atrasados («Próxima parada: Arenys» ya en Arenys) */
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
