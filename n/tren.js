@@ -1,7 +1,7 @@
 // Tren interactivo: encadena los clips fotograma a fotograma, sin saltos.
 //   A  costa (bucle de 4 s)      · se puede salir de él cada segundo exacto
 //   B  frena y para en Badalona  · B1, B2 y B3 son los enlaces desde los segundos 1, 2 y 3 de A
-//   C  parado, puertas abiertas (bucle de 4 s) · también se sale cada segundo
+//   C  parado, puertas abiertas (bucle de 4 s) · tocar el tren aquí es subirse: se entra al mapa. Si nadie sube en 16 s, se va solo (D)
 //   D  cierra, arranca, se va y vuelve otro tren por la costa → A
 //   E1 y E2  «Entrar»: la cámara sube sobre el agua (desde la costa o desde la estación) y acaba siempre en el mismo sitio
 //   M  ese mar, en bucle, debajo del mapa
@@ -49,24 +49,24 @@ class Pista {
 }
 
 // ---------- guion
-let dentro = false, P, Q, toque = false, sig = { c: 'A', i: 0 }, funde = null, avisado = '';
+let dentro = false, P, Q, toque = false, espera = 0, paradoEn = 0, sig = { c: 'A', i: 0 }, funde = null, avisado = '';
 const LARGO = { A: VUELTA, B: 11 * FPS, B1: ENLACE, B2: ENLACE, B3: ENLACE, C: VUELTA, D: 13 * FPS, E1: 2.5 * FPS, E2: 2.5 * FPS, M: VUELTA };
 function salida() { // ¿el siguiente fotograma es un punto de encaje y hay un toque esperando?
   const { c, i } = sig; if (!toque || i % FPS) return;
   if (c === 'A' && clips.B) { const k = i / FPS % 4, n = k ? 'B' + k : 'B'; if (!clips[n]) return; toque = false; sig = { c: n, i: 0 }; }
-  else if (c === 'C' && clips.D) { toque = false; if (i % VUELTA) funde = { i: i % VUELTA, k: 0 }; sig = { c: 'D', i: 0 }; }
 }
 function avanza() { // programa un fotograma más
-  if (sig.i >= LARGO[sig.c]) { const c = sig.c; sig = c === 'E1' ? { c: 'M', i: 2.5 * FPS } : c === 'E2' ? { c: 'M', i: 1.5 * FPS } : c === 'M' ? { c: 'M', i: 0 } : c === 'A' || c === 'D' ? { c: 'A', i: 0 } : c === 'B' || c === 'C' ? { c: 'C', i: 0 } : { c: 'B', i: ENLACE }; }
+  if (sig.i >= LARGO[sig.c]) { const c = sig.c; if (c === 'B') espera = 0; sig = c === 'C' && ++espera >= 4 && clips.D ? { c: 'D', i: 0 } : c === 'E1' ? { c: 'M', i: 2.5 * FPS } : c === 'E2' ? { c: 'M', i: 1.5 * FPS } : c === 'M' ? { c: 'M', i: 0 } : c === 'A' || c === 'D' ? { c: 'A', i: 0 } : c === 'B' || c === 'C' ? { c: 'C', i: 0 } : { c: 'B', i: ENLACE }; }
   salida(); if (!clips[sig.c]) return false;
   let mz = null; if (funde && funde.k < FUNDE) mz = funde.k; P.mete(sig.c, sig.i, { c: sig.c, i: sig.i, mz });
   if (mz !== null) { if (mz === 0) for (let j = funde.i - funde.i % FPS; j < funde.i; j++) Q.mete('C', j, { tira: true }); Q.mete('C', (funde.i + mz) % VUELTA, { mz }); if (++funde.k >= FUNDE) funde = null; }
   sig.i++; return true;
 }
+const VISTO = '¡Te ha visto! Va a parar', late = () => calmado.matches || pista.animate([{ scale: .86, opacity: .3 }, { scale: 1.1, opacity: 1, offset: .55 }, { scale: 1, opacity: 1 }], { duration: 420, easing: 'ease-out' }); // el texto contesta al momento
 function decir(c, i) {
   if (c[0] === 'E' || c === 'M') return;
-  const t = c === 'A' ? 'El tren va junto al mar. Tócalo para que pare.' : c[0] === 'B' ? 'El tren llega a Badalona.' : c === 'C' ? 'Puertas abiertas. Toca otra vez para que salga.' : i > 9.6 * FPS ? 'Viene otro tren.' : 'El tren cierra puertas y sale.';
-  const p = c === 'A' && !toque && sig.c === 'A' ? 'Toca el tren' : c === 'C' && !toque && sig.c === 'C' ? 'Toca otra vez y sale' : ''; if (p) pista.textContent = p; pista.classList.toggle('no', !p);
+  const t = c === 'A' ? 'El tren va junto al mar. Tócalo para que pare.' : c[0] === 'B' ? 'El tren llega a Badalona.' : c === 'C' ? 'Puertas abiertas. Toca el tren para subir y entrar.' : i > 9.6 * FPS ? 'Viene otro tren.' : 'El tren cierra puertas y sale.';
+  const p = toque || (c === 'A' && sig.c[0] === 'B') ? VISTO : c === 'A' ? 'Toca el tren' : c[0] === 'B' ? VISTO : c === 'C' ? 'Toca el tren y súbete' : i < 11 * FPS ? 'Ahora viene otro' : ''; if (p && pista.dataset.p !== p) { pista.dataset.p = p; pista.textContent = p; if (p !== 'Toca el tren') late(); } pista.classList.toggle('no', !p);
   if (t !== avisado) { estado.textContent = avisado = t; escena.setAttribute('aria-label', t); }
 }
 let t0 = 0, dados = 0, raf = 0, ver = { c: '', i: -1 }, fallos = 0;
@@ -82,7 +82,7 @@ function cuadro(t) {
   if (despide.length) { g.globalAlpha = 1 - ++fk / 13; g.drawImage(despide[0], 0, 0, 720, 1280); g.globalAlpha = 1; if (despide.length > 1) despide.shift().close(); if (fk >= 12) limpiaDespide(); }
   if (m.mz !== null) { while (Q.cola.length && Q.cola[0].m.tira) Q.cola.shift().f.close(); if (Q.cola.length) { const q = Q.cola.shift(); g.globalAlpha = 1 - (m.mz + 1) / (FUNDE + 1); g.drawImage(q.f, 0, 0, 720, 1280); q.f.close(); g.globalAlpha = 1; } }
   else if (Q.cola.length) Q.vacia();
-  ver = m; if (m.c === 'M' || (m.c[0] === 'E' && m.i >= 78)) abre();  decir(m.c, m.i);
+  if (m.c === 'C' && ver.c !== 'C') paradoEn = performance.now(); ver = m; if (m.c === 'M' || (m.c[0] === 'E' && m.i >= 78)) abre();  decir(m.c, m.i);
   if (lienzo.hidden) { lienzo.hidden = false; fija.style.opacity = 0; }
 }
 window.Portada = { descansa: () => dentro && para(), get ver() { return quieto ? { c: enEst ? 'C' : 'A', i: 0, quieto } : ver; }, get dentro() { return dentro; }, pasar }; // con el mar del mapa a la vista, el vídeo se para y no gasta batería
@@ -96,16 +96,18 @@ function fijo() { if (dentro) abre(); quieto = true; para(); lienzo.hidden = tru
 function fallo() { if (fallos++ > 1 || !P) return fijo(); P.vacia(); Q.vacia(); P = new Pista(); Q = new Pista(); sig = { c: dentro && clips.M ? 'M' : 'A', i: 0 }; funde = null; t0 = 0; }
 
 let ultimo = -1e9;
-function atiende() { // el toque cuenta cuando el tren circula o ya está parado; mientras frena o se va, no guarda nada
-  const { c, i } = ver; return c === 'A' || c === 'C' || (c === 'B' && i > 9 * FPS) || (c === 'D' && i > 12 * FPS);
+function atiende() { // el toque para el tren cuando circula; mientras frena o se va, no guarda nada
+  const { c, i } = ver; return c === 'A' || (c === 'D' && i > 12 * FPS);
 }
 function tocar(e) {
   const ya = performance.now(); if (ya - ultimo < 900) return; // un golpe doble es un solo toque
   const r = escena.getBoundingClientRect(), o = document.createElement('span'); o.className = 'onda';
   o.style.left = (e.clientX || e.clientY ? e.clientX - r.left : r.width * .42) + 'px'; o.style.top = (e.clientX || e.clientY ? e.clientY - r.top : r.height * .7) + 'px'; escena.append(o); setTimeout(() => o.remove(), 650);
-  if (quieto) { ultimo = ya; enEst = !enEst; fija.src = Luz.url(enEst ? 'estacion.jpg' : 'costa.jpg'); decir(enEst ? 'C' : 'A', 0); return; }
+  if (quieto) { if (dentro) return; ultimo = ya; if (enEst) return pasar(true); enEst = true; fija.src = Luz.url('estacion.jpg'); decir('C', 0); return; }
+  if (!dentro && P && ver.c === 'C') { if (ya - paradoEn > 700) { ultimo = ya; pasar(true); } return; } // parado: el pasajero eres tú
+  if (!dentro && P && (toque || ver.c[0] === 'B')) return void late(); // ya te ha visto: lo repite
   if (dentro || toque || !P || !atiende()) return;
-  ultimo = ya; const p = (sig.c === 'A' || sig.c === 'C') && sig.i > 0 && P.recorta(); if (p) sig = p;
+  ultimo = ya; const p = sig.c === 'A' && sig.i > 0 && P.recorta(); if (p) sig = p;
   toque = true; decir(ver.c, ver.i);
 }
 escena.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) tocar(e); }); // responde al apoyar el dedo, no al levantarlo
@@ -127,7 +129,7 @@ function pasar(si) {
     para(); despide = P.cola.map(q => q.f); P.cola = []; P.d.close(); Q.vacia(); P = new Pista(); sig = { c: n, i: 0 }; anda();
   } else {
     if (Luz.cambia() && !window.Motor?.viaje) return location.reload(); // anocheció (o amaneció) con la app abierta
-    Casa.sale(); lienzo.style.transition = 'opacity .5s'; lienzo.style.opacity = 1; entrar.focus({ preventScroll: true }); if (quieto) { fija.src = Luz.url(enEst ? 'estacion.jpg' : 'costa.jpg'); return; }
+    Casa.sale(); lienzo.style.transition = 'opacity .5s'; lienzo.style.opacity = 1; entrar.focus({ preventScroll: true }); if (quieto) { enEst = false; fija.src = Luz.url('costa.jpg'); decir('A', 0); return; }
     if (!P) return; const foto = document.createElement('canvas'); foto.width = 720; foto.height = 1280; foto.getContext('2d').drawImage(lienzo, 0, 0); foto.style.transition = 'opacity .7s'; escena.append(foto); setTimeout(() => foto.style.opacity = 0, 150); setTimeout(() => foto.remove(), 950);
     para(); P.vacia(); P.d.close(); Q.vacia(); P = new Pista(); sig = { c: 'A', i: 0 }; anda();
   }
