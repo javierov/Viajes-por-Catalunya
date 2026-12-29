@@ -38,7 +38,7 @@ main{position:relative;height:100vh;height:100dvh;max-width:min(620px,60vh);marg
 .mapa #casa{visibility:visible;opacity:1;transition:opacity .9s}
 #mapa{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #arriba{position:absolute;left:14px;right:14px;top:max(12px,env(safe-area-inset-top));display:grid;grid-template-columns:auto minmax(28px,1fr) 44px;gap:6px 8px;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
-#abajo{position:absolute;left:0;right:0;bottom:0;padding:26px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgb(var(--rgb) / 0.00),rgb(var(--rgb) / .88) 34%,var(--agua));opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
+#abajo{position:absolute;left:0;right:0;bottom:0;padding:26px 0 max(14px,calc(env(safe-area-inset-bottom) + 10px));background:linear-gradient(rgb(var(--rgb) / 0.00),rgb(var(--rgb) / .88) 34%,var(--agua));opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
 .lista #arriba,.lista #abajo,.lista.fuera #volver{opacity:1;transform:none}
 #arriba::before{content:"";position:absolute;inset:-16px -14px -26px;background:linear-gradient(rgb(var(--rgb) / 0.82),rgb(var(--rgb) / 0.50) 55%,rgb(var(--rgb) / 0.00));pointer-events:none}
 #arriba>*{position:relative}
@@ -70,11 +70,13 @@ svg .ll{fill:currentColor;stroke:none}
 .capa{position:absolute;inset:0;z-index:6;background:var(--agua);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .capa::-webkit-scrollbar{display:none}
 .capa.abre{animation:sube .42s cubic-bezier(.2,.75,.2,1)}
+/* al bajar por la ficha, el texto no pasa por debajo de la hora: una franja del color del fondo tapa la barra de Android */
+#ficha::before{content:"";display:block;position:sticky;top:0;z-index:3;height:env(safe-area-inset-top);margin-bottom:calc(-1 * env(safe-area-inset-top));background:var(--agua);opacity:0;transition:opacity .15s;pointer-events:none}#ficha.baja::before{opacity:1}
 @keyframes sube{from{transform:translateY(38%);opacity:0}}
 #ficha figure{position:relative;height:min(54vh,440px)}
 #ficha figure img{width:100%;height:100%;object-fit:cover;display:block}
 .cerrar{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:12px;background:rgb(var(--rgb) / 0.85);display:grid;place-items:center;z-index:2}
-#ficha .cuerpo{padding:18px 20px 30px}
+#ficha .cuerpo{padding:18px 20px calc(30px + env(safe-area-inset-bottom))}
 h2{font-weight:740;font-size:2.3rem;line-height:1;letter-spacing:-.012em;text-wrap:balance}
 .dur{margin-top:6px;font-size:1.08rem;color:var(--sol);font-weight:560}
 #ficha p.dur{margin-top:6px;color:var(--sol)}
@@ -88,7 +90,7 @@ h2{font-weight:740;font-size:2.3rem;line-height:1;letter-spacing:-.012em;text-wr
 .ruta b{font-weight:680;font-size:1.2rem}
 .ruta small{display:block;font-size:.93rem;color:var(--arena)}
 .enmapa{height:46px;padding:0 20px;border-radius:12px;border:1px solid color-mix(in srgb,var(--raya) 44%,transparent);font-weight:560}
-#lista{padding:max(12px,env(safe-area-inset-top)) 14px 30px}
+#lista{padding:max(12px,env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
 .barra{display:flex;gap:8px;position:sticky;top:0;z-index:3;padding-bottom:12px;background:linear-gradient(var(--agua) 80%,rgb(var(--rgb) / 0.00))}
 #lista{padding-top:0}.barra{padding-top:max(12px,env(safe-area-inset-top))}
 .barra .cerrar{position:static;background:var(--agua2);flex:none}
@@ -166,7 +168,7 @@ h3{margin-top:20px;font:700 1.25rem/1.1 Cond,"Arial Narrow",sans-serif;color:var
 
 /* viaje en curso */
 .viaje #abajo,.viaje #volver,.viaje #desde,.viaje #arriba .cuad,.viaje #lenguaM{opacity:0!important;pointer-events:none!important;visibility:hidden}
-#viaje{position:absolute;left:0;right:0;bottom:0;padding:18px 20px max(18px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--agua);box-shadow:0 -10px 40px #0004;animation:sube .42s cubic-bezier(.2,.75,.2,1)}
+#viaje{position:absolute;left:0;right:0;bottom:0;padding:18px 20px max(18px,calc(env(safe-area-inset-bottom) + 14px));border-radius:24px 24px 0 0;background:var(--agua);box-shadow:0 -10px 40px #0004;animation:sube .42s cubic-bezier(.2,.75,.2,1)}
 #viaje h2{font-size:2.05rem;margin-top:4px}
 #viaje .vt{font-size:.92rem;color:var(--arena)}
 #viaje p:not(.vt){margin-top:8px;color:var(--texto)}
@@ -208,7 +210,7 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 .plegado #carril{padding-right:72px;scroll-padding-right:72px}
 .plegado .lug{width:calc(100% - 4px);display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-content:center;opacity:1}
 .plegado .lug img{grid-row:1/3;width:76px;height:64px;border-radius:12px}.plegado .lug b{margin-top:6px}
-.plegado.conlugar #deja{display:grid;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px)}
+.plegado.conlugar #deja{display:grid;bottom:calc(max(14px,env(safe-area-inset-bottom) + 10px) + 10px)}
 .plegado #carril{gap:76px}
 #calles{position:absolute;left:14px;bottom:var(--ab,330px);z-index:5;height:36px;padding:0 14px;border-radius:18px;background:#fff4e6;color:#0c2329;font-weight:600;font-size:.88rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s;box-shadow:0 2px 12px #0007}#calles::after{content:"";position:absolute;inset:-5px}
 .lista.plegado #calles,.lista.fuera #calles{opacity:1;pointer-events:auto}.viaje #calles{visibility:hidden}

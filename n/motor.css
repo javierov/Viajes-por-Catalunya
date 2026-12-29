@@ -42,7 +42,7 @@ html.n .tpsx{font:560 1rem Texto,sans-serif;min-height:44px}
 html.n .lt,html.n .tpe{color:light-dark(#b91c1c,#ffa08c)}html.n .tpok{color:light-dark(#146b36,#8fd6a4)}
 /* ventanas */
 html.n .ths{background:#0007;z-index:3000}
-html.n .thsb{width:min(620px,100%);max-height:86%;overflow:auto;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 20px max(20px,var(--sab,0px))}
+html.n .thsb{width:min(620px,100%);max-height:86%;overflow:auto;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 20px calc(20px + var(--sab,0px))}
 html.n .thx{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);flex:none}
 html.n .mqsel,html.n .mqq,html.n .opt textarea,html.n .tpo select,html.n .tpvs select{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--cap);color:var(--ink);font:450 1rem Texto,sans-serif}
 html.n .mqlab{font:560 .95rem Texto,sans-serif;color:var(--mut)}html.n .mqinfo{font-size:1.05rem}

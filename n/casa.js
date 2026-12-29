@@ -138,6 +138,7 @@ $('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('b
 
 // ---------- ficha
 const cruz = '<svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg>'; let volverA = null, pila = [], ignora = 0, hueco = false;
+$('ficha').addEventListener('scroll', () => { const f = $('ficha'), g = f.querySelector('figure'); f.classList.toggle('baja', f.scrollTop > (g ? g.offsetHeight - 34 : 0)); }, { passive: true }); // ya no hay foto detrás de la hora
 function abre(c) { volverA = document.activeElement; c.hidden = false; c.scrollTop = 0; c.classList.remove('abre'); void c.offsetWidth; c.classList.add('abre'); $('casa').inert = true; pila.push(c); if (hueco) hueco = false; else try { history.pushState({ capa: 1 }, ''); } catch { } c.tabIndex = -1; c.focus({ preventScroll: true }); }
 // sigue = se abre otra ficha enseguida y aprovecha la misma entrada del historial
 function cierra(por, sigue) { const c = pila.pop(); if (!c) return; c.hidden = true; $('casa').inert = pila.length > 0; volverA?.focus?.({ preventScroll: true }); if (sigue) hueco = true; else if (!por) try { ignora++; history.back(); } catch { ignora--; } }
