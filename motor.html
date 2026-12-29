@@ -1870,7 +1870,7 @@ function bgText(){if(!TR)return "";if(TR.ph=="dest")return `Estás en ${ST[TR.id
 function bgNote(){if(!TR||!BGW||BGW==="…"||!BGFIX)return;const B=nPl("BackgroundGeolocation");if(!B)return;let t="";try{t=bgText()}catch(e){}
  /* 1.0.15: en segundo plano NO se recrea el vigilante (Android no deja volver a arrancar el servicio desde atrás y se perdían el aviso fijo y el GPS);
     la parada se anuncia con un aviso propio que se reemplaza a sí mismo (mismo id) */
- if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:Idioma.t("Viaje en curso"),body:Idioma.t(t),group:"viaje"}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t)}catch(e){}}return}
+ if(document.hidden){if(t&&t!==BGHID){BGHID=t;const L=nPl("LocalNotifications");if(L)Promise.resolve().then(()=>L.schedule({notifications:[{id:7015,title:Idioma.t("Viaje en curso"),body:Idioma.t(t),group:"viaje",...canal(/^Próxima parada|^Te bajas/.test(t))}]})).catch(()=>{});try{if(/^Próxima parada|^Te bajas/.test(t))say(t,0,1)}catch(e){}}return}
  if(!t||t===BGLAST||Date.now()-BGMS<25000)return;
  BGMS=Date.now();BGLAST=t;const id=BGW;BGW=null;Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{}).then(()=>{if(TR)bgOn()})}
 function bgOff(){const B=nPl("BackgroundGeolocation"),id=BGW;BGW=null;BGFIX=0;BGLAST="Te avisaré antes de bajar. Toca para volver al viaje.";BGMS=0;if(B&&id&&id!=="…")Promise.resolve().then(()=>B.removeWatcher({id})).catch(()=>{})}
@@ -1925,8 +1925,12 @@ function cuenta(l,t){const s=Math.max(0,(t-TUN.t0)/1000),T=(TUN.tot-TUN.pr)/TUN.
 function finTunel(){TUN=null;const l=enTren();if(!l)return;TR.ns=0;const p=onPath(legLL(l),ME.ll);if(p.rem>cerca(l)+800)delete TR.al[`pre-${TR.ph}-${TR.li}`]}
 const cerca=l=>l[0]=="train"?Math.max(1800,(ME&&ME.spd||12)*150):l[0]=="walk"?150:700;
 /* respaldo en Android: la hora calculada del aviso queda programada en el sistema por si el teléfono se duerme en el túnel */
+/* canales de Android (1.2.2): «aviso» suena con la marimba; «mudo» no suena, para cuando la app está delante (la marimba ya la pone la app) o el texto solo informa */
+const canal=a=>a?{channelId:"aviso",sound:"aviso.mp3"}:{channelId:"mudo"};
+function canales(){const L=nPl("LocalNotifications");if(!L||!L.createChannel)return;for(const c of [{id:"aviso",name:"Avisos del viaje",importance:5,sound:"aviso.mp3",vibration:true,visibility:1},{id:"mudo",name:"Avisos sin sonido",importance:2,visibility:1}])Promise.resolve().then(()=>L.createChannel({...c,name:Idioma.t(c.name)})).catch(()=>{})}
+setTimeout(canales,1500);
 function progr(id,at,t,b){const L=nPl("LocalNotifications");if(!L||!TR)return;TR.pg=TR.pg||{};if(at==null){if(TR.pg[id]){delete TR.pg[id];Promise.resolve().then(()=>L.cancel({notifications:[{id}]})).catch(()=>{})}return}
- if(at<Date.now()+15e3||Math.abs(at-(TR.pg[id]||0))<6e4)return;TR.pg[id]=at;Promise.resolve().then(()=>L.schedule({notifications:[{id,title:Idioma.t(t),body:Idioma.t(b),schedule:{at:new Date(at),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"}]})).catch(()=>{})}
+ if(at<Date.now()+15e3||Math.abs(at-(TR.pg[id]||0))<6e4)return;TR.pg[id]=at;Promise.resolve().then(()=>L.schedule({notifications:[{id,title:Idioma.t(t),body:Idioma.t(b),schedule:{at:new Date(at),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje",...canal(1)}]})).catch(()=>{})}
 setInterval(tunel,5000);
 // «tu tren está por llegar»: en el andén, tres minutos antes. Dice la hora, no «en 2 minutos»: los datos de Renfe van por minutos enteros y el tren puede adelantarse (1.2.2)
 async function trenLlega(){if(!TR||TR.ph=="dest"||TR.ph=="fin")return;const s=stage();if(!s||s.k!="board"||!isLive(s.l)||TR.watch){progr(7017,null);return}
@@ -2324,8 +2328,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    así llegan aunque el teléfono esté bloqueado y la app dormida */
 function schedBack(target,leave,st0,dist0){const L=nPl("LocalNotifications");if(!L||!TR)return {};const key=target+"|"+leave;if(TR.nat===key)return TR.natS||{};
  const at=m=>{const d=new Date();d.setHours(0,0,0,0);return new Date(d.getTime()+m*6e4)},now=Date.now(),N=[];
- if(at(leave-20).getTime()>now+3e4)N.push({id:7101,title:Idioma.t("En 20 min ve a la estación"),body:Idioma.t(`Tu tren de las ${target} sale de ${ST[st0][0]}.`),schedule:{at:at(leave-20),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
- if(at(leave).getTime()>now+3e4)N.push({id:7102,title:Idioma.t("Es hora de ir a la estación"),body:Idioma.t(`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`),schedule:{at:at(leave),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje"});
+ if(at(leave-20).getTime()>now+3e4)N.push({id:7101,title:Idioma.t("En 20 min ve a la estación"),body:Idioma.t(`Tu tren de las ${target} sale de ${ST[st0][0]}.`),schedule:{at:at(leave-20),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje",...canal(1)});
+ if(at(leave).getTime()>now+3e4)N.push({id:7102,title:Idioma.t("Es hora de ir a la estación"),body:Idioma.t(`Tu tren sale a las ${target} de ${ST[st0][0]} (≈ ${walkMin(dist0)} min a pie).`),schedule:{at:at(leave),allowWhileIdle:true},isExactNotification:EXACT=="granted",group:"viaje",...canal(1)});
  TR.nat=key;TR.natS={a1:N.some(x=>x.id==7101),a2:N.some(x=>x.id==7102)};Promise.resolve().then(()=>L.cancel({notifications:[{id:7101},{id:7102}]})).catch(()=>{}).then(()=>N.length&&L.schedule({notifications:N})).catch(()=>{TR.nat=null;TR.natS={}});return TR.natS}
 async function backCheck(){
  if(!TR||TR.ph!="dest")return;const nm=nowMin();
@@ -2353,12 +2357,13 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 addEventListener("visibilitychange",()=>{if(!document.hidden&&TR)exactCheck()});
 function askNotif(){const L=nPl("LocalNotifications");if(L)return Promise.resolve().then(()=>L.requestPermissions()).catch(()=>{});try{if(window.Notification&&Notification.permission=="default")return Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(e){}return Promise.resolve()}
 /* 1.2.2: el aviso suena con la marimba que eligió Javier (n/voz/aviso.mp3) y la voz entra detrás, sin pisarse. La promesa acaba cuando puede hablar */
-let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{const fin=setTimeout(ok,1150);try{TONO=TONO||new Audio("n/voz/aviso.mp3");TONO.currentTime=0;TONO.play().catch(()=>{clearTimeout(fin);ok()})}catch(e){clearTimeout(fin);ok()}})}
+let TONO=null,TONOT=0,TONOP=null;function beep(){if(Date.now()-TONOT<2500&&TONOP)return TONOP;TONOT=Date.now();return TONOP=new Promise(ok=>{const fin=setTimeout(ok,1150);if(document.hidden&&nPl("LocalNotifications"))return; /* en Android, con la app detrás, la marimba la pone la notificación: aquí solo se espera a que acabe */
+ try{TONO=TONO||new Audio("n/voz/aviso.mp3");TONO.currentTime=0;TONO.play().catch(()=>{clearTimeout(fin);ok()})}catch(e){clearTimeout(fin);ok()}})}
 /* 1.0.15 (fallo 7): con la app en segundo plano no se dejan carteles: al volver salían atrasados («Próxima parada: Arenys» ya en Arenys) */
 function toast(t,b){if(document.hidden)return;const el=document.getElementById("vtoast");el.innerHTML=`<b>${esc(t)}</b>${b?`<span>${esc(b)}</span>`:""}`;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),9000)}
 async function nfy(t,b,tag,nat,cad){missLog(t,b,0,cad);toast(t,b);if(TR&&TR.voz!==false)say(t,0,1);else beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
  /* nat: ya hay un aviso programado en el sistema para esta hora (no se repite) */
- const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje"}]});return}catch(e){}}
+ const L=nPl("LocalNotifications");if(L&&nat)return;if(L){try{await L.schedule({notifications:[{id:(Date.now()%2000000000)|0,title:Idioma.t(t),body:Idioma.t(b||""),group:"viaje",...canal(document.hidden)}]});return}catch(e){}}
  try{if(window.Notification&&Notification.permission=="granted"){const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(Idioma.t(t),{body:Idioma.t(b||""),tag,renotify:true,icon:"icon-192.png",vibrate:[300,150,300]});else new Notification(Idioma.t(t),{body:Idioma.t(b||""),tag})}}catch(e){}}
 /* 1.0.15 (fallos 15 y 22): en destino la pantalla no se mantiene encendida (gastaba batería y calentaba el móvil) */
 let WLK=null;async function wakeOn(){if(!TR||!TR.wl||TR.ph=="dest"||TR.ph=="fin")return;try{WLK=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -2415,10 +2420,15 @@ function gobLabel(){if(!TR)return "Ver mi viaje";let k="";try{k=(stage()||{}).k}
 function gobRefresh(){const b=document.getElementById("gob");if(b&&TR&&sel==TR.id)b.textContent=gobLabel()}
 // «Algo cambió…»: un solo botón que abre las opciones para cambiar de plan
 let MENU=false;
+/* 1.2.2 (idea de Javier, 29 dic): apoyo de metro. Abre Google Maps en transporte público desde donde estés hasta tu estación. Solo dentro de la zona que cubre el metro */
+const enMetro=q=>q[0]>41.295&&q[0]<41.475&&q[1]>2.03&&q[1]<2.265;
+function metroHtml(alt,desde){const a=desde||(ME&&ME.ll),b=kLL(HOME);if(!a||!b||!enMetro(a)||!enMetro(b)||hav(a,b)<700)return "";
+ return `<a class="tpbtn${alt?" alt":""}" data-metro href="https://www.google.com/maps/dir/?api=1&destination=${b[0]},${b[1]}&travelmode=transit" target="_blank" rel="noopener">Volver en metro a ${esc(ST[HOME][0])} ↗</a>`}
 function menuHtml(s,l){if(!TR||s.k=="fin"||s.k=="dest")return "";const ride=s.k=="ride"&&l&&l[0]=="train";
  const o=[];if(ride&&!PICK)o.push(`<button class="tpbtn alt" data-a="pick">Me bajo en otra parada</button>`);
  if(ride&&isLive(l)&&!TR.chg)o.push(`<button class="tpbtn alt" data-a="chg">Cambio de tren aquí</button>`);
  if(TR.ph=="ida")o.push(`<button class="tpbtn alt" data-a="home">Vuelvo a casa desde aquí</button>`);
+ const mt=metroHtml(1);if(mt)o.push(mt);
  if(!o.length)return "";
  return MENU?`<div class="tpmenu"><p class="tpk">¿Qué cambió?</p>${o.join("")}<button class="tpsx" data-a="menux">Cancelar</button></div>`:`<button class="tpsx tpmb" data-a="menu">Algo cambió…</button>`}
 // «Me bajo aquí»: elegir otra parada (antes del destino o hasta 3 más allá)
@@ -2512,7 +2522,7 @@ async function tripRender(force){
   h=`<h3>Te bajaste en ${esc(f.n)}</h3><p class="tpm2">Elige cómo seguir. Estos trenes salen de esta estación.</p>
   <p class="tpk">Trenes a ${ONM()}</p><div id="tpfh"><p class="tpm2">Cargando…</p></div>
   ${dst?`<p class="tpk">Trenes a ${esc(dst)}</p><div id="tpfd"><p class="tpm2">Cargando…</p></div>`:""}
-  <div class="tpa">${dst?`<button class="tpbtn" data-fa="home">Volver a ${ONM()} desde aquí</button><button class="tpbtn alt" data-fa="go">Seguir a ${esc(dst)}</button>`:`<button class="tpbtn" data-fa="go">Seguir a ${ONM()}</button>`}</div>`}
+  <div class="tpa">${dst?`<button class="tpbtn" data-fa="home">Volver a ${ONM()} desde aquí</button><button class="tpbtn alt" data-fa="go">Seguir a ${esc(dst)}</button>`:`<button class="tpbtn" data-fa="go">Seguir a ${ONM()}</button>`}${metroHtml(1,f.ll)}</div>`}
  else if(s.k=="dest"){const bl=tripLegs(TR.id,"vuelta"),st0=bl[0][2],d0=ME?hav(ME.ll,kLL(st0)):null,b=BACK(TR.id),rt=TR.rt;
   const opts=rt&&rt.k==0&&rt.next.length?rt.next:[];
   h=`<h3>Estás en ${esc(ST[TR.id][0])}</h3><p>Disfruta. Para volver sales de <b>${esc(ST[st0][0])}</b>${d0!=null?` (estás a ${mtxt(d0)}, ≈ ${walkMin(d0)} min a pie)`:""}.</p>
@@ -2627,7 +2637,7 @@ function mqSteps(L,w){return `<ol class="steps">${L.map(l=>{const ln=LN[l.ln],c=
 function mqHomeBody(from,how){
  const info=how=="gps"?`Estación más cercana a ti: <b>${esc(ST[from][0])}</b>`:how=="demo"?`Posición de ejemplo · estación más cercana: <b>${esc(ST[from][0])}</b>`:how=="busy"?"Buscando dónde estás…":how=="err"?"No tengo tu ubicación: elige dónde estás.":"Elige dónde estás.";
  let body;if(from==HOME)body=`<p class="mqok">Ya estás junto a tu ${mqAl()[1]} (${esc(ST[HOME][0])}).</p>`;
- else{const L=route(MQE,from,HOME)||[];const w=HOMEPT&&hav(HOMEPT,kLL(HOME))>120?mqWalk(HOMEPT):0;body=`${mqSteps(L,w)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0))+w)}</b></p><div id="mqhLive"></div><button type="button" class="mqbig" id="mqhGo" aria-pressed="true">Empezar: guíame hasta allí</button><p class="opn">Te digo qué tren coger y te aviso antes de bajar, como en los viajes.</p>`}
+ else{const L=route(MQE,from,HOME)||[];const w=HOMEPT&&hav(HOMEPT,kLL(HOME))>120?mqWalk(HOMEPT):0;body=`${mqSteps(L,w)}<p class="mqtot">Llegas en ≈ <b>${hm(Math.round(L.reduce((s,l)=>s+l.t,0))+w)}</b></p><div id="mqhLive"></div><button type="button" class="mqbig" id="mqhGo" aria-pressed="true">Empezar: guíame hasta allí</button>${metroHtml(1)?`<div class="tpa">${metroHtml(1)}</div>`:""}<p class="opn">Te digo qué tren coger y te aviso antes de bajar, como en los viajes.</p>`}
  return `<p class="mqinfo">${info}</p><button type="button" class="mqbig" id="mqhGps">Buscar dónde estoy</button>
  <label class="mqlab" for="mqFrom">¿Dónde estás?</label><select class="mqsel" id="mqFrom">${mqOpts(from)}</select>
  <p class="mqlab">De ${esc(ST[from][0])} a ${esc(ST[HOME][0])}</p>${body}

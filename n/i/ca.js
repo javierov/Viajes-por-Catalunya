@@ -1579,5 +1579,7 @@ __idioma({
 "Voy bien": "Vaig bé",
 "Baja si estás a tiempo": "Baixa si hi ets a temps",
 "Bájate en la próxima parada": "Baixa a la propera parada",
-"Cuando llegues a una estación, te enseño los trenes para seguir.": "Quan arribis a una estació, t'ensenyo els trens per continuar."
+"Cuando llegues a una estación, te enseño los trenes para seguir.": "Quan arribis a una estació, t'ensenyo els trens per continuar.",
+"Volver en metro a {0} ↗": "Torna en metro a {0} ↗",
+"Avisos sin sonido": "Avisos sense so"
 });

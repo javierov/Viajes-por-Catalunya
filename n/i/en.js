@@ -1587,5 +1587,7 @@ __idioma({
 "Voy bien": "I'm fine",
 "Baja si estás a tiempo": "Get off if you still can",
 "Bájate en la próxima parada": "Get off at the next stop",
-"Cuando llegues a una estación, te enseño los trenes para seguir.": "When you reach a station, I'll show you the trains to continue."
+"Cuando llegues a una estación, te enseño los trenes para seguir.": "When you reach a station, I'll show you the trains to continue.",
+"Volver en metro a {0} ↗": "Go back by metro to {0} ↗",
+"Avisos sin sonido": "Silent alerts"
 });
