@@ -82,7 +82,7 @@ function cuadro(t) {
   if (despide.length) { g.globalAlpha = 1 - ++fk / 13; g.drawImage(despide[0], 0, 0, 720, 1280); g.globalAlpha = 1; if (despide.length > 1) despide.shift().close(); if (fk >= 12) limpiaDespide(); }
   if (m.mz !== null) { while (Q.cola.length && Q.cola[0].m.tira) Q.cola.shift().f.close(); if (Q.cola.length) { const q = Q.cola.shift(); g.globalAlpha = 1 - (m.mz + 1) / (FUNDE + 1); g.drawImage(q.f, 0, 0, 720, 1280); q.f.close(); g.globalAlpha = 1; } }
   else if (Q.cola.length) Q.vacia();
-  ver = m; if (m.c[0] === 'E' && m.i === 78) Casa.entra();  decir(m.c, m.i);
+  ver = m; if (m.c === 'M' || (m.c[0] === 'E' && m.i >= 78)) abre();  decir(m.c, m.i);
   if (lienzo.hidden) { lienzo.hidden = false; fija.style.opacity = 0; }
 }
 window.Portada = { descansa: () => dentro && para(), get ver() { return quieto ? { c: enEst ? 'C' : 'A', i: 0, quieto } : ver; }, get dentro() { return dentro; }, pasar }; // con el mar del mapa a la vista, el vídeo se para y no gasta batería
@@ -92,8 +92,8 @@ document.addEventListener('visibilitychange', () => { if (P) document.hidden ? p
 
 // ---------- sin movimiento (o sin descodificador): dos imágenes fijas
 let quieto = false, enEst = false;
-function fijo() { quieto = true; para(); lienzo.hidden = true; fija.style.opacity = 1; decir(enEst ? 'C' : 'A', 0); }
-function fallo() { if (fallos++ > 1 || !P) return fijo(); P.vacia(); Q.vacia(); P = new Pista(); Q = new Pista(); sig = { c: 'A', i: 0 }; funde = null; t0 = 0; }
+function fijo() { if (dentro) abre(); quieto = true; para(); lienzo.hidden = true; fija.style.opacity = 1; decir(enEst ? 'C' : 'A', 0); }
+function fallo() { if (fallos++ > 1 || !P) return fijo(); P.vacia(); Q.vacia(); P = new Pista(); Q = new Pista(); sig = { c: dentro && clips.M ? 'M' : 'A', i: 0 }; funde = null; t0 = 0; }
 
 let ultimo = -1e9;
 function atiende() { // el toque cuenta cuando el tren circula o ya está parado; mientras frena o se va, no guarda nada
@@ -115,13 +115,15 @@ escena.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- entrar: la cámara sube, solo queda agua y el agua es el mar del mapa
 const entrar = $('entrar'); let despide = [], fk = 0;
 function limpiaDespide() { for (const q of despide) q.close(); despide = []; fk = 0; }
-let tituloEn = 0;
+let tituloEn = 0, abierto = false, seguro = 0;
+function abre() { if (!dentro || abierto) return; abierto = true; clearTimeout(seguro); Casa.entra(); } // una sola vez por entrada. No depende de un fotograma exacto: el móvil puede saltárselo
 function pasar(si) {
-  if (dentro === si) return; dentro = si; toque = false; funde = null; if (si) Casa.prepara(); todo.classList.toggle('dentro', si); clearTimeout(tituloEn); if (!si) { Titulo.borra(); tituloEn = setTimeout(Titulo.sale, 450); } // el lienzo guarda el título de la vez anterior: se vacía antes de que la portada vuelva a verse
+  if (dentro === si) return; dentro = si; abierto = false; clearTimeout(seguro); if (si) seguro = setTimeout(abre, 3200); // si el vídeo se atasca, el mapa se abre igual
+   toque = false; funde = null; if (si) Casa.prepara(); todo.classList.toggle('dentro', si); clearTimeout(tituloEn); if (!si) { Titulo.borra(); tituloEn = setTimeout(Titulo.sale, 450); } // el lienzo guarda el título de la vez anterior: se vacía antes de que la portada vuelva a verse
   limpiaDespide();
   if (si) {
     const { c, i } = ver, est = c === 'C' || (c === 'B' && i > 7.5 * FPS) || (c === 'D' && i < 5 * FPS), n = est ? 'E2' : 'E1';
-    if (quieto || !P || !clips[n] || !clips.M) { para(); if (Luz.hay) fija.src = Luz.url('mar.jpg'); fija.style.opacity = 1; lienzo.style.transition = 'opacity .6s'; lienzo.style.opacity = 0; setTimeout(() => dentro && Casa.entra(), 250); return; }
+    if (quieto || !P || !clips[n] || !clips.M) { para(); if (Luz.hay) fija.src = Luz.url('mar.jpg'); fija.style.opacity = 1; lienzo.style.transition = 'opacity .6s'; lienzo.style.opacity = 0; setTimeout(abre, 250); return; }
     para(); despide = P.cola.map(q => q.f); P.cola = []; P.d.close(); Q.vacia(); P = new Pista(); sig = { c: n, i: 0 }; anda();
   } else {
     if (Luz.cambia() && !window.Motor?.viaje) return location.reload(); // anocheció (o amaneció) con la app abierta
