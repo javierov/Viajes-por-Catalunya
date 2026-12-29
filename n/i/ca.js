@@ -1552,4 +1552,13 @@ __idioma({
 "Foto de la Colònia Güell:": "Foto de la Colònia Güell:",
 "(CC BY 4.0), retocada.": "(CC BY 4.0), retocada.",
 "Versión {0}": "Versió {0}",
+// túneles y llegada del tren (1.2.2)
+"Sin señal de GPS: aviso por tiempo. Mira los carteles.": "Sense senyal de GPS: avís per temps. Mira els cartells.",
+"Sin señal de GPS, seguramente por el túnel. Sigo contando por el tiempo: mira también los carteles.": "Sense senyal de GPS, segurament pel túnel. Continuo comptant pel temps: mira també els cartells.",
+"Posición estimada": "Posició estimada",
+"Tu tren llega en 2 minutos, andén {0}": "El teu tren arriba d'aquí a 2 minuts, andana {0}",
+"Tu tren llega en 2 minutos": "El teu tren arriba d'aquí a 2 minuts",
+"Tu tren llega en 1 minuto, andén {0}": "El teu tren arriba d'aquí a 1 minut, andana {0}",
+"Tu tren llega en 1 minuto": "El teu tren arriba d'aquí a 1 minut",
+"Tu tren ya llega, andén {0}": "El teu tren ja arriba, andana {0}"
 });
