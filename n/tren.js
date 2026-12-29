@@ -62,7 +62,7 @@ function avanza() { // programa un fotograma más
   if (mz !== null) { if (mz === 0) for (let j = funde.i - funde.i % FPS; j < funde.i; j++) Q.mete('C', j, { tira: true }); Q.mete('C', (funde.i + mz) % VUELTA, { mz }); if (++funde.k >= FUNDE) funde = null; }
   sig.i++; return true;
 }
-const VISTO = '¡Te ha visto! Va a parar', late = () => calmado.matches || pista.animate([{ scale: .86, opacity: .3 }, { scale: 1.1, opacity: 1, offset: .55 }, { scale: 1, opacity: 1 }], { duration: 420, easing: 'ease-out' }); // el texto contesta al momento
+const VISTO = 'Parando en la próxima estación', late = () => calmado.matches || pista.animate([{ scale: .86, opacity: .3 }, { scale: 1.1, opacity: 1, offset: .55 }, { scale: 1, opacity: 1 }], { duration: 420, easing: 'ease-out' }); // el texto contesta al momento
 function decir(c, i) {
   if (c[0] === 'E' || c === 'M') return;
   const t = c === 'A' ? 'El tren va junto al mar. Tócalo para que pare.' : c[0] === 'B' ? 'El tren llega a Badalona.' : c === 'C' ? 'Puertas abiertas. Toca el tren para subir y entrar.' : i > 9.6 * FPS ? 'Viene otro tren.' : 'El tren cierra puertas y sale.';
@@ -105,7 +105,7 @@ function tocar(e) {
   o.style.left = (e.clientX || e.clientY ? e.clientX - r.left : r.width * .42) + 'px'; o.style.top = (e.clientX || e.clientY ? e.clientY - r.top : r.height * .7) + 'px'; escena.append(o); setTimeout(() => o.remove(), 650);
   if (quieto) { if (dentro) return; ultimo = ya; if (enEst) return pasar(true); enEst = true; fija.src = Luz.url('estacion.jpg'); decir('C', 0); return; }
   if (!dentro && P && ver.c === 'C') { if (ya - paradoEn > 700) { ultimo = ya; pasar(true); } return; } // parado: el pasajero eres tú
-  if (!dentro && P && (toque || ver.c[0] === 'B')) return void late(); // ya te ha visto: lo repite
+  if (!dentro && P && (toque || ver.c[0] === 'B')) return void late(); // ya va a parar: lo repite
   if (dentro || toque || !P || !atiende()) return;
   ultimo = ya; const p = sig.c === 'A' && sig.i > 0 && P.recorta(); if (p) sig = p;
   toque = true; decir(ver.c, ver.i);

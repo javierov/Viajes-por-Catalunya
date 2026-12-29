@@ -7,7 +7,7 @@ __idioma({
 "El tren va junto al mar.": "The train is running by the sea.",
 "Tócalo para que pare.": "Tap it to make it stop.",
 "Toca el tren": "Tap the train",
-"¡Te ha visto! Va a parar": "It's seen you! It's stopping",
+"Parando en la próxima estación": "Stopping at the next station",
 "Toca el tren y súbete": "Tap the train and hop on",
 "Ahora viene otro": "Here comes another one",
 "Toca el tren para subir y entrar.": "Tap the train to get on and enter.",

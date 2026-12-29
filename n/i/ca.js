@@ -5,7 +5,7 @@ __idioma({
 "Tócalo para que pare en Badalona.": "Toca'l perquè s'aturi a Badalona.",
 "El tren va junto al mar.": "El tren va a la vora del mar.",
 "Tócalo para que pare.": "Toca'l perquè s'aturi.",
-"¡Te ha visto! Va a parar": "T'ha vist! Ja s'atura",
+"Parando en la próxima estación": "Parant a la pròxima estació",
 "Toca el tren y súbete": "Toca el tren i puja-hi",
 "Ahora viene otro": "Ara en ve un altre",
 "Toca el tren para subir y entrar.": "Toca el tren per pujar-hi i entrar.",
