@@ -1991,7 +1991,7 @@ function addLayers(){
  m.addLayer({id:"me-dot",type:"circle",source:"me",paint:{"circle-radius":8,"circle-color":"#2563eb","circle-stroke-color":"#ffffff","circle-stroke-width":3}});
  lmRoute();paintMe();lmNext();lmTrain();lmWalk()}
 function lmNext(){if(!LM||!LMREADY)return;let F=[];if(TR&&TR.on===TR.li&&TR.ph!="dest"&&TR.ph!="fin"){const l=tripLegs(TR.id,TR.ph)[TR.li];const ns=l&&l[0]=="train"&&nextStop(l);
- if(ns){const o=ns.st[ns.at>0?Math.min(ns.i+1,ns.st.length-1):ns.i];F=[{type:"Feature",properties:{n:"Próxima: "+o.n},geometry:{type:"Point",coordinates:[o.ll[1],o.ll[0]]}}];NXID=o.id;NXN=o.n}}
+ if(ns){const o=ns.st[ns.at>0?Math.min(ns.i+1,ns.st.length-1):ns.i];F=[{type:"Feature",properties:{n:Idioma.t("Próxima: "+o.n)},geometry:{type:"Point",coordinates:[o.ll[1],o.ll[0]]}}];NXID=o.id;NXN=o.n}}
  if(!F.length){NXID=null;NXN=null}
  LM.getSource("nx").setData({type:"FeatureCollection",features:F});
  try{LM.setFilter("st-name",NXN?["!=",["get","n"],NXN]:null);LM.setFilter("ends-name",NXN?["all",["==",["get","d"],1],["!=",["get","n"],NXN]]:["==",["get","d"],1])}catch(e){}}
@@ -2831,7 +2831,7 @@ function whereTrain(t){if(!t||!t.p||t.io==null||t.io<1)return null;const now=now
 let TRPOS=null;
 function whereHtml(t){const w=whereTrain(t);TRPOS=w&&w.ll;lmTrain();if(!w)return "";const m=Math.round(w.m);
  const on=RS[t.p[t.io][0]]?RS[t.p[t.io][0]][0]:"";return `<p class="twh">Tu tren, el de las ${t.h} en ${esc(on)}, ${w.txt} · ${m<=0?"está llegando":`llega a ${esc(on)} en ${m} min`}<small>Posición aproximada, según los horarios de Rodalies.</small></p>`}
-function lmTrain(){if(!LM||!LMREADY||!LM.getSource("trn"))return;LM.getSource("trn").setData({type:"FeatureCollection",features:TRPOS?[{type:"Feature",properties:{n:"Tu tren"},geometry:{type:"Point",coordinates:[TRPOS[1],TRPOS[0]]}}]:[]})}
+function lmTrain(){if(!LM||!LMREADY||!LM.getSource("trn"))return;LM.getSource("trn").setData({type:"FeatureCollection",features:TRPOS?[{type:"Feature",properties:{n:Idioma.t("Tu tren")},geometry:{type:"Point",coordinates:[TRPOS[1],TRPOS[0]]}}]:[]})}
 
 // ---------- guardar el mapa de la ruta antes de salir (para cuando no hay señal en el tren) ----------
 async function precacheRoute(id){if(!navigator.onLine||!id)return;try{

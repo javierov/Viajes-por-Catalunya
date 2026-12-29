@@ -364,6 +364,7 @@ __idioma({
 "Te aviso antes de llegar.": "I'll alert you before you arrive.",
 "Próxima": "Next",
 "Próxima:": "Next:",
+"andén {0}": "platform {0}",
 "Próxima: {0}": "Next: {0}",
 "Próxima parada": "Next stop",
 "Próxima parada:": "Next stop:",
