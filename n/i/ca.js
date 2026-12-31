@@ -241,6 +241,7 @@ __idioma({
 "Estadísticas anónimas": "Estadístiques anònimes",
 "Qué pantallas y botones se usan.": "Quines pantalles i botons es fan servir.",
 "Sin nombre, sin cuenta y sin tu ubicación exacta.": "Sense nom, sense compte i sense la teva ubicació exacta.",
+"¿Quieres contactar conmigo?": "Vols contactar amb mi?", "Desarrollado por Javier Ovalle, Lápiz Eléctrico.": "Desenvolupat per Javier Ovalle, Lápiz Eléctrico.", "Escribir un correo": "Escriure un correu",
 "Política de privacidad": "Política de privacitat",
 "Banderas:": "Banderes:",
 "Mañana": "Demà",

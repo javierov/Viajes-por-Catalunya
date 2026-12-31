@@ -262,6 +262,7 @@ __idioma({
 "Estadísticas anónimas": "Anonymous statistics",
 "Qué pantallas y botones se usan.": "Which screens and buttons are used.",
 "Sin nombre, sin cuenta y sin tu ubicación exacta.": "No name, no account and never your exact location.",
+"¿Quieres contactar conmigo?": "Want to get in touch with me?", "Desarrollado por Javier Ovalle, Lápiz Eléctrico.": "Developed by Javier Ovalle, Lápiz Eléctrico.", "Escribir un correo": "Write an email",
 "Política de privacidad": "Privacy policy",
 "Banderas:": "Flags:",
 "Mañana": "Tomorrow",
