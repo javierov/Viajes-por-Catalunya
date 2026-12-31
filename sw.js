@@ -1,4 +1,4 @@
-const CACHE="vc-viajes-v92",MAPA="vc-mapa",PIN="vc-pin";
+const CACHE="vc-viajes-v93",MAPA="vc-mapa",PIN="vc-pin";
 const FILES=["./","./index.html","./motor.html","./maplibre-gl.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./datos.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:"reload"}).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))));self.skipWaiting();});
 // solo borra copias propias (las demás apps viven en el mismo sitio)
@@ -12,7 +12,7 @@ self.addEventListener("fetch",e=>{
     const fresh=/\/styles\/|\/planet$/.test(u.pathname);
     e.respondWith(caches.open(MAPA).then(c=>fresh?c.match(r).then(m=>{const red=fetch(r).then(n=>{if(n.ok)c.put(r,n.clone());return n});return m?Promise.race([red.catch(()=>m),new Promise(k=>setTimeout(()=>k(m),2500))]):red}):c.match(r).then(m=>m||fetch(r).then(n=>{if(n.ok)c.put(r,n.clone());return n}))));return}
   if(u.origin!==location.origin)return; // horarios en vivo: siempre de la red
-  if(u.pathname.startsWith("/p1/"))return; // vídeos de la portada: los guarda la propia portada
+  if(u.pathname.includes("/p1/"))return; // vídeos de la portada: los guarda la propia portada
   if(u.pathname.endsWith('.mp4')&&self.location.hostname==="localhost")return; // los vídeos ya van dentro de la app: no se guardan dos veces
   if(r.mode==="navigate"){
     const k=keyOf(u);

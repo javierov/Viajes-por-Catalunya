@@ -11,7 +11,7 @@ const moja = c => (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c 
 // El atardecer va dentro de la app. Las demás portadas están en Cloudflare: se bajan una vez y quedan guardadas.
 const NUBE = 'https://portada-trenes.viajesdisenadosamano.workers.dev/p1/', CLIPS = 'A E1 M B B1 B2 B3 C E2 D'.split(' '), CAJA = 'portada-1', TODAS = ['dia', 'despejado', 'atardecer', 'noche', 'lluvia', 'lluvia-noche'];
 // el día despejado (1.2.2) está aparte, para no tocar los vídeos que ya usa la app publicada
-const NUBE2 = 'https://viajes-catalunya-prueba.viajes-disenados-a-mano.pages.dev/p1/', nube = b => b === 'despejado' ? NUBE2 : NUBE;
+const NUBE2 = 'https://viajes-disenados-a-mano.pages.dev/viajes-por-catalunya/p1/', nube = b => b === 'despejado' ? NUBE2 : NUBE;
 const fuerza = (q => TODAS.includes(q) ? q : null)(new URLSearchParams(location.search).get('luz')); // para enseñarla: ?luz=despejado, ?luz=dia, ?luz=noche…
 const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }, dato = (k, d) => { try { return JSON.parse(lee(k)) ?? d; } catch { return d; } };
 const sitio = () => dato('vc-n-sitio', [41.4456, 2.2488]), pocos = () => { const r = navigator.connection; return !navigator.onLine || !!r?.saveData || r?.type === 'cellular'; }; // con datos móviles no se bajan vídeos
