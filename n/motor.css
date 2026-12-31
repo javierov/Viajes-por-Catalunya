@@ -42,7 +42,7 @@ html.n .tpsx{font:560 1rem Texto,sans-serif;min-height:44px}
 html.n .lt,html.n .tpe{color:light-dark(#b91c1c,#ffa08c)}html.n .tpok{color:light-dark(#146b36,#8fd6a4)}
 /* ventanas */
 html.n .ths{background:#0007;z-index:3000}
-html.n .thsb{width:min(620px,100%);max-height:86%;overflow:auto;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 20px max(20px,var(--sab,0px))}
+html.n .thsb{width:min(620px,100%);max-height:86%;overflow:auto;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 20px calc(20px + var(--sab,0px))}
 html.n .thx{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);flex:none}
 html.n .mqsel,html.n .mqq,html.n .opt textarea,html.n .tpo select,html.n .tpvs select{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--cap);color:var(--ink);font:450 1rem Texto,sans-serif}
 html.n .mqlab{font:560 .95rem Texto,sans-serif;color:var(--mut)}html.n .mqinfo{font-size:1.05rem}
@@ -74,3 +74,6 @@ html.n .cab{display:none}html.n body.calles .cab{position:absolute;z-index:4;lef
 html.n .cab button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:560 .95rem Texto,sans-serif;white-space:nowrap}
 html.n .cab #cbX{margin-right:auto}html.n .cab [hidden]{display:none}
 html.n .led{display:none!important}
+
+/* 1.2.2: avisos de que ese no es tu tren */
+html.n .twbox.noes{box-shadow:inset 5px 0 0 #e8730c}html.n .twbox.noes ul{margin:6px 0 0;padding-left:20px}

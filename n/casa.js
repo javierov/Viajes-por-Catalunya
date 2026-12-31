@@ -138,6 +138,7 @@ $('zonas').append(...ZONAS.map(([k, n]) => { const b = document.createElement('b
 
 // ---------- ficha
 const cruz = '<svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg>'; let volverA = null, pila = [], ignora = 0, hueco = false;
+$('ficha').addEventListener('scroll', () => { const f = $('ficha'), g = f.querySelector('figure'); f.classList.toggle('baja', f.scrollTop > (g ? g.offsetHeight - 34 : 0)); }, { passive: true }); // ya no hay foto detrás de la hora
 function abre(c) { volverA = document.activeElement; c.hidden = false; c.scrollTop = 0; c.classList.remove('abre'); void c.offsetWidth; c.classList.add('abre'); $('casa').inert = true; pila.push(c); if (hueco) hueco = false; else try { history.pushState({ capa: 1 }, ''); } catch { } c.tabIndex = -1; c.focus({ preventScroll: true }); }
 // sigue = se abre otra ficha enseguida y aprovecha la misma entrada del historial
 function cierra(por, sigue) { const c = pila.pop(); if (!c) return; c.hidden = true; $('casa').inert = pila.length > 0; volverA?.focus?.({ preventScroll: true }); if (sigue) hueco = true; else if (!por) try { ignora++; history.back(); } catch { ignora--; } }
@@ -212,8 +213,8 @@ function vozAvisos() {
   const c = document.createElement('div'); c.className = 'vozA'; c.innerHTML = '<label for="vozS">Voz de los avisos</label><div><select id="vozS"></select><button class="enmapa" type="button">Probar voz</button></div><p class="pie" hidden></p>';
   const s = c.querySelector('select'), p = c.querySelector('p'), prueba = () => Motor.di('Próxima parada: Arenys de Mar');
   const ver = async () => { const r = await Motor.voces(), op = (v, n) => { const o = document.createElement('option'); o.value = v; o.textContent = n; return o; };
-    s.replaceChildren(op('', 'La del teléfono'), ...r.L.map(x => op(x.v, Idioma.t(`Voz ${x.k}`) + (x.p ? ` (${x.p})` : '')))); s.value = r.cur; s.disabled = r.L.length < 2;
-    p.hidden = r.hay && !r.sin; p.textContent = r.sin ? 'Tu teléfono no tiene voz en catalán, así que los avisos se dicen en castellano. Puedes instalarla en los ajustes del teléfono, en «Texto a voz».' : 'Este teléfono no tiene ninguna voz instalada. Puedes instalarla en sus ajustes, en «Texto a voz».'; };
+    const es = Idioma.id === 'es'; s.replaceChildren(op('', es ? 'La de la app' : 'La del teléfono'), ...r.L.map(x => op(x.v, Idioma.t(`Voz ${x.k}`) + (x.p ? ` (${x.p})` : '')))); s.value = r.cur; s.disabled = r.L.length < (es ? 1 : 2);
+    p.hidden = es || (r.hay && !r.sin); p.textContent = r.sin ? 'Tu teléfono no tiene voz en catalán, así que los avisos se dicen en castellano. Puedes instalarla en los ajustes del teléfono, en «Texto a voz».' : 'Este teléfono no tiene ninguna voz instalada. Puedes instalarla en sus ajustes, en «Texto a voz».'; };
   s.onchange = () => Motor.vozPon(s.value).then(prueba); c.querySelector('button').onclick = prueba;
   const cambia = () => { if (c.isConnected) ver(); else removeEventListener('idioma', cambia); }; setTimeout(() => addEventListener('idioma', cambia)); ver(); return c;
 }
