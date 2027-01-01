@@ -3183,7 +3183,7 @@ function sceneTio(out,T){/* Caga tió (Javier, 9 dic): tronco pequeño con carit
 {const xmas=new Date().getMonth()==11;if(xmas){SCN.splice(1,0,sceneSleigh);SCAP.splice(1,0,"¡Feliz Navidad!");SCN.splice(3,0,sceneTree);SCAP.splice(3,0,"Bon Nadal");SCN.splice(5,0,sceneTio);SCAP.splice(5,0,"¡Caga tió!");}}
 
 /* pasarela con la portada */
-if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hojas=()=>[...document.querySelectorAll(".ths")].some(h=>!h.hidden)||!!$("updBox");
+if(window.__n)(()=>{const P=()=>parent.Motor,$=i=>document.getElementById(i),hojas=()=>[...document.querySelectorAll(".ths")].some(h=>!h.hidden);
  const hueco=()=>{if(LM&&LMREADY){const h=$("trip").hidden?0:$("trip").offsetHeight;if(hueco.h!==h){hueco.h=h;LM.setPadding({top:70,bottom:h,left:0,right:0});if(TR)lmFit()}}};
  // si al volver ha pasado más tiempo del que dura el tramo, aquel tren ya llegó: se olvida y se muestran los próximos (el GPS vuelve a detectar si va en uno)
  const viejo=()=>{const l=(TR.ph=="dest"?[]:tripLegs(TR.id,TR.ph)||[])[TR.li],t=Math.max(TR.ts||0,TR.onAt||0,TR.t0||0);if(!l||Date.now()-t<(l[4]+30)*6e4)return;TR.on=null;TR.onAt=null;TR.seen=null;TR.man=null;TR.tn=null;TR.watch=null;TR.chg=null;TR.stp=null;TR.prM=null;TR.al={};TR.ns=0;TR.nsk=null;TR.nsa=null;save2()};
@@ -3301,21 +3301,26 @@ opina(){opOpen()},alojado(){return {al:ALOJ,home:HOME,pt:!!HOMEPT,n:mqAl()[2],q:
   st.textContent="#updBox{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sab,env(safe-area-inset-bottom)));z-index:9999;max-width:460px;margin:auto;background:var(--acc);color:#fff;border:0;border-radius:16px;padding:14px 16px;box-shadow:0 10px 32px #0007;display:grid;gap:4px;font:15px/1.35 Barlow,system-ui,sans-serif}#updBox b{font:700 21px/1.1 'Barlow Condensed',sans-serif}#updBox span{color:#fff;opacity:.92}#updBox div{display:flex;gap:8px;margin-top:8px}#updBox button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 15px Barlow,system-ui,sans-serif}#updBox #updGo{background:#fff;border-color:#fff;color:var(--acc);font-weight:700}";
   document.head.appendChild(st);
   let box=null,busy=false;
-  const hide=()=>{if(box){box.remove();box=null}};
+  // dentro de la app lo enseña la portada (n/version.js): este marco está escondido casi siempre
+  const V=window.__n&&parent.Version;
+  const hide=()=>{if(V)return V.quita();if(box){box.remove();box=null}};
   const playInfo=async()=>{if(!AU)return null;try{return await AU.getAppUpdateInfo()}catch(e){return null}};
   const ourInfo=async()=>{try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const j=await r.json();const mine=+window.VC_APPV||0;return mine&&j&&+j.appv>mine?j:null}catch(e){return null}};
   const openStore=()=>{try{Promise.resolve(AU.openAppStore()).catch(()=>{location.href=STORE})}catch(e){location.href=STORE}};
   function show(key){
+    if(V)return V.pon(go,()=>no(key));
     if(box)return;
     box=document.createElement("div");box.id="updBox";box.setAttribute("role","alert");
     box.innerHTML='<b>Hay una versión nueva</b><span>Actualiza para tener los últimos pueblos y mejoras.</span><div><button type="button" id="updGo">Actualizar</button><button type="button" id="updNo">Ahora no</button></div>';
     document.body.appendChild(box);
-    box.querySelector("#updGo").onclick=async()=>{
+    box.querySelector("#updGo").onclick=go;
+    box.querySelector("#updNo").onclick=()=>no(key);
+  }
+  const no=key=>{try{localStorage.setItem(K,key+"|"+day())}catch(e){}hide()};
+  async function go(){
       const i=await playInfo();
       if(i&&i.updateAvailability===2&&i.immediateUpdateAllowed!==false){try{await AU.performImmediateUpdate()}catch(e){openStore()}}
       else openStore();
-    };
-    box.querySelector("#updNo").onclick=()=>{try{localStorage.setItem(K,key+"|"+day())}catch(e){}hide()};
   }
   async function check(){
     if(busy)return;busy=true;
