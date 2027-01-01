@@ -12,15 +12,15 @@ const g = lienzo.getContext('2d', { alpha: false });
 const calmado = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- lectura del mp4: tamaños, claves y configuración del códec
-async function abrir(n) {
-  const resp = await Luz.trae(n + '.mp4'); if (!resp.ok) throw 0; const b = await resp.arrayBuffer(), v = new DataView(b), r = { datos: new Uint8Array(b), tam: [], clave: new Set(), pos: [] };
+async function abrir(n, ruta) {
+  const resp = await (ruta ? fetch(ruta) : Luz.trae(n + '.mp4')); if (!resp.ok) throw 0; const b = await resp.arrayBuffer(), v = new DataView(b), r = { datos: new Uint8Array(b), tam: [], clave: new Set(), pos: [] };
   let ini = 0;
   const anda = (a, z) => {
     while (a < z - 8) {
       const t = v.getUint32(a), k = String.fromCharCode(...r.datos.subarray(a + 4, a + 8)); if (t < 8) break;
       if (['moov', 'trak', 'mdia', 'minf', 'stbl'].includes(k)) anda(a + 8, a + t);
       else if (k === 'stsd') anda(a + 16, a + t);
-      else if (k === 'avc1') anda(a + 86, a + t);
+      else if (k === 'avc1') { r.w = v.getUint16(a + 32); r.h = v.getUint16(a + 34); anda(a + 86, a + t); }
       else if (k === 'avcC') { r.desc = r.datos.slice(a + 8, a + t); r.codec = 'avc1.' + [...r.desc.subarray(1, 4)].map(x => x.toString(16).padStart(2, '0')).join(''); }
       else if (k === 'stsz') { const n = v.getUint32(a + 16); for (let i = 0; i < n; i++) r.tam.push(v.getUint32(a + 20 + i * 4)); }
       else if (k === 'stss') { const n = v.getUint32(a + 12); for (let i = 0; i < n; i++) r.clave.add(v.getUint32(a + 16 + i * 4) - 1); }
@@ -30,14 +30,14 @@ async function abrir(n) {
   };
   anda(0, b.byteLength); for (const t of r.tam) { r.pos.push(ini); ini += t; } return r;
 }
-const clips = {}, carga = {}; const pide = n => carga[n] ||= abrir(n).then(c => clips[n] = c);
+const clips = {}, carga = {}; const pide = (n, ruta) => carga[n] ||= abrir(n, ruta).then(c => clips[n] = c);
 
 // ---------- una pista descodifica por adelantado y entrega los fotogramas en orden
 class Pista {
-  constructor() { this.cola = []; this.pend = 0; this.n = 0; this.meta = new Map(); this.nuevo(); }
-  nuevo() { this.d = new VideoDecoder({ output: f => { const m = this.meta.get(f.timestamp); this.pend--; this.meta.delete(f.timestamp); !m || m.fuera ? f.close() : this.cola.push({ f, m }); }, error: e => { console.warn(e); fallo(); } }); this.conf = null; }
+  constructor(mal = fallo) { this.mal = mal; this.cola = []; this.pend = 0; this.n = 0; this.meta = new Map(); this.nuevo(); }
+  nuevo() { this.d = new VideoDecoder({ output: f => { const m = this.meta.get(f.timestamp); this.pend--; this.meta.delete(f.timestamp); !m || m.fuera ? f.close() : this.cola.push({ f, m }); }, error: e => { console.warn(e); this.mal(); } }); this.conf = null; }
   mete(clip, i, m) {
-    const c = clips[clip]; if (this.conf !== c.codec + c.desc) { this.d.configure({ codec: c.codec, description: c.desc, codedWidth: 720, codedHeight: 1280, optimizeForLatency: true }); this.conf = c.codec + c.desc; }
+    const c = clips[clip]; if (this.conf !== c.codec + c.desc) { this.d.configure({ codec: c.codec, description: c.desc, codedWidth: c.w, codedHeight: c.h, optimizeForLatency: true }); this.conf = c.codec + c.desc; }
     const ts = Math.round(this.n++ * 1e6 / FPS); this.meta.set(ts, m); this.pend++; this.d.decode(new EncodedVideoChunk({ type: c.clave.has(i) ? 'key' : 'delta', timestamp: ts, data: c.datos.subarray(c.pos[i], c.pos[i] + c.tam[i]) }));
   }
   get llena() { return this.cola.length + this.pend; }
@@ -76,9 +76,9 @@ function cuadro(t) {
   if (!t0) { if (P.cola.length < 5) { if (despide.length > 5) { const q = despide.shift(); g.drawImage(q, 0, 0, 720, 1280); q.close(); } return; } t0 = t; dados = 0; } // mientras llega la subida, el tren sigue andando
   if (t - t0 < dados * 1000 / FPS - 6) return; // margen: la pantalla no marca el paso exacto
   if (!P.cola.length) { t0 = t - dados * 1000 / FPS; return; } // si la red o el móvil se atrasan, espera: nunca salta
-  while (t - t0 > (dados + 1.6) * 1000 / FPS && P.cola.length > 2 && P.cola[0].m.mz === null && P.cola[1].m.mz === null) { const q = P.cola.shift(); q.f.close(); dados++; } // si el móvil se retrasa, recupera el paso
+  while (t - t0 > (dados + 1.6) * 1000 / FPS && P.cola.length > 2 && P.cola[0].m.mz === null && P.cola[1].m.mz === null) { const q = P.cola.shift(); q.f.close(); dados++; window.Avion?.paso(q.m, false, pide, Pista); } // si el móvil se retrasa, recupera el paso
   if (t - t0 > (dados + 12) * 1000 / FPS) t0 = t - dados * 1000 / FPS;
-  const { f, m } = P.cola.shift(); dados++; g.globalAlpha = 1; g.drawImage(f, 0, 0, 720, 1280); f.close();
+  const { f, m } = P.cola.shift(); dados++; g.globalAlpha = 1; g.drawImage(f, 0, 0, 720, 1280); f.close(); if (!dentro) window.Avion?.paso(m, true, pide, Pista);
   if (despide.length) { g.globalAlpha = 1 - ++fk / 13; g.drawImage(despide[0], 0, 0, 720, 1280); g.globalAlpha = 1; if (despide.length > 1) despide.shift().close(); if (fk >= 12) limpiaDespide(); }
   if (m.mz !== null) { while (Q.cola.length && Q.cola[0].m.tira) Q.cola.shift().f.close(); if (Q.cola.length) { const q = Q.cola.shift(); g.globalAlpha = 1 - (m.mz + 1) / (FUNDE + 1); g.drawImage(q.f, 0, 0, 720, 1280); q.f.close(); g.globalAlpha = 1; } }
   else if (Q.cola.length) Q.vacia();
@@ -92,7 +92,7 @@ document.addEventListener('visibilitychange', () => { if (P) document.hidden ? p
 
 // ---------- sin movimiento (o sin descodificador): dos imágenes fijas
 let quieto = false, enEst = false;
-function fijo() { if (dentro) abre(); quieto = true; para(); lienzo.hidden = true; fija.style.opacity = 1; decir(enEst ? 'C' : 'A', 0); }
+function fijo() { window.Avion?.suelta(); if (dentro) abre(); quieto = true; para(); lienzo.hidden = true; fija.style.opacity = 1; decir(enEst ? 'C' : 'A', 0); }
 function fallo() { if (fallos++ > 1 || !P) return fijo(); P.vacia(); Q.vacia(); P = new Pista(); Q = new Pista(); sig = { c: dentro && clips.M ? 'M' : 'A', i: 0 }; funde = null; t0 = 0; }
 
 let ultimo = -1e9;
@@ -121,7 +121,7 @@ let tituloEn = 0, abierto = false, seguro = 0;
 function abre() { if (!dentro || abierto) return; abierto = true; clearTimeout(seguro); Casa.entra(); } // una sola vez por entrada. No depende de un fotograma exacto: el móvil puede saltárselo
 function pasar(si) {
   if (dentro === si) return; dentro = si; abierto = false; clearTimeout(seguro); if (si) seguro = setTimeout(abre, 3200); // si el vídeo se atasca, el mapa se abre igual
-   toque = false; funde = null; if (si) Casa.prepara(); todo.classList.toggle('dentro', si); clearTimeout(tituloEn); if (!si) { Titulo.borra(); tituloEn = setTimeout(Titulo.sale, 450); } // el lienzo guarda el título de la vez anterior: se vacía antes de que la portada vuelva a verse
+   toque = false; funde = null; if (si) { Casa.prepara(); window.Avion?.fuera(); } todo.classList.toggle('dentro', si); clearTimeout(tituloEn); if (!si) { Titulo.borra(); tituloEn = setTimeout(Titulo.sale, 450); } // el lienzo guarda el título de la vez anterior: se vacía antes de que la portada vuelva a verse
   limpiaDespide();
   if (si) {
     const { c, i } = ver, est = c === 'C' || (c === 'B' && i > 7.5 * FPS) || (c === 'D' && i < 5 * FPS), n = est ? 'E2' : 'E1';

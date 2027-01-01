@@ -252,3 +252,5 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 #updBox{position:absolute;left:14px;right:14px;z-index:8;max-width:440px;margin:0 auto;padding:14px 16px 16px;border-radius:18px;background:var(--agua);border:1px solid color-mix(in srgb,var(--raya) 16%,transparent);box-shadow:0 8px 30px #0006;animation:aparece .35s ease-out}
 #updBox h2{font-size:1.45rem}#updBox p{margin-top:4px;text-wrap:balance;color:var(--texto);font-size:.95rem;line-height:1.3}#updBox .dos{margin-top:12px;flex-wrap:nowrap}#updBox .enmapa{flex:1 1 0;padding:0 8px}
 @keyframes aparece{from{opacity:0}}
+/* avión con el nombre: franja del cielo de la portada, de la línea 412 a la 519 de 1280 (n/avion.js) */
+#escena #avion{inset:auto;left:0;top:32.1875%;width:100%;height:8.3334%;-webkit-mask:none;mask:none;pointer-events:none;transition:opacity .3s}
