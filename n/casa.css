@@ -21,13 +21,14 @@ main{position:relative;height:100vh;height:100dvh;max-width:min(620px,60vh);marg
 #escena{overflow:hidden;position:absolute;left:0;top:var(--t,250px);width:var(--w,375px);height:var(--h,521px);display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline-offset:-6px}
 #escena canvas,#escena img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask:linear-gradient(transparent,#000 var(--m,0%));mask:linear-gradient(transparent,#000 var(--m,0%))}
 #escena img{transition:opacity .5s;opacity:0}#escena img.ya{opacity:1}
-.tit{position:absolute;left:0;right:0;top:0;padding:max(8vh,calc(max(8px,env(safe-area-inset-top)) + 57px)) 14px 0;text-align:center;pointer-events:none;transition:opacity .35s}
+.tit{position:absolute;left:0;right:0;top:0;padding:max(8vh,50px) 14px 0;text-align:center;pointer-events:none;transition:opacity .35s}
 #titulo{display:block;width:min(93%,444px);aspect-ratio:1854/764;margin:0 auto}
-/* los mensajes del tren van arriba del todo, a la altura de la bandera; los de la carga (.abajo), encima del botón */
-#pista{position:absolute;left:48px;right:48px;top:max(8px,env(safe-area-inset-top));height:48px;display:grid;place-items:center;text-align:center;text-wrap:balance;pointer-events:none;color:#fff4e6;font-size:.96rem;font-weight:560;line-height:1.3;text-shadow:0 1px 3px #0a1020d9,0 1px 12px #0a1020d9;transition:opacity .35s}
-#pista.no{opacity:0}#pista.abajo{left:14px;right:14px;top:auto;height:auto;bottom:calc(max(26px,env(safe-area-inset-bottom) + 14px) + 44px + 10px)}
-#entrar{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);min-height:44px;padding:0 24px;color:#fff4e6;border-radius:22px;font-weight:560;font-size:1rem;text-shadow:0 1px 8px #0009;transition:opacity .3s,background-color .1s}
-#nprueba{position:absolute;left:18px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));line-height:44px;color:#fff4e6;font-size:.92rem;font-weight:560;text-shadow:0 1px 8px #000c;pointer-events:none;transition:opacity .3s}#nprueba[hidden]{display:none}.dentro #nprueba{opacity:0}
+/* todas las frases de la portada van abajo del todo, debajo de «Entrar» (--fr: dónde acaba el hueco de la frase) */
+#landing{--ab:max(16px,calc(env(safe-area-inset-bottom) + 8px));--fr:calc(var(--ab) + 1.3rem + 20px)}
+#pista{position:absolute;left:14px;right:14px;bottom:var(--ab);text-align:center;text-wrap:balance;pointer-events:none;color:#fff4e6;font-size:1rem;font-weight:560;line-height:1.3;text-shadow:0 1px 3px #0a1020d9,0 1px 12px #0a1020d9;transition:opacity .35s}
+#pista.no{opacity:0}
+#entrar{position:absolute;left:50%;bottom:var(--fr);transform:translateX(-50%);min-height:44px;padding:0 24px;color:#fff4e6;border-radius:22px;font-weight:560;font-size:1rem;text-shadow:0 1px 8px #0009;transition:opacity .3s,background-color .1s}
+#nprueba{position:absolute;left:18px;bottom:var(--fr);line-height:44px;color:#fff4e6;font-size:.92rem;font-weight:560;text-shadow:0 1px 8px #000c;pointer-events:none;transition:opacity .3s}#nprueba[hidden]{display:none}.dentro #nprueba{opacity:0}
 #entrar:active{background:#fff4e62e}
 .dentro .tit,.dentro #pista,.dentro #entrar{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .dentro #escena{pointer-events:none}
