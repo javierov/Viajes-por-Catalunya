@@ -20,7 +20,8 @@ let espera = toca(), vuelo = null, lz = null, gl = null, tex = null, pr1 = null,
 // ---------- el segundo mensaje
 const MAX = 32, FIN2 = 396; let men = null, kit = null;
 const foto = u => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = u; });
-function equipa() { const b = Luz.base; return kit ||= Promise.all([fetch('n/avion/mensaje.json').then(r => r.ok ? r.json() : Promise.reject()), foto(`n/avion/letras-${b}.webp`), foto('n/avion/cables.webp')]).then(([d, letras, cables]) => ({ ...d[b.startsWith('lluvia') ? 'lluvia' : 'seco'], cam: d.cam, letras, cables })).catch(() => kit = null); }
+const suya = () => Luz.base === 'noche-clara' ? 'noche' : Luz.base; // de noche, con nubes o sin ellas, el avión es el mismo
+function equipa() { const b = suya(); return kit ||= Promise.all([fetch('n/avion/mensaje.json').then(r => r.ok ? r.json() : Promise.reject()), foto(`n/avion/letras-${b}.webp`), foto('n/avion/cables.webp')]).then(([d, letras, cables]) => ({ ...d[b.startsWith('lluvia') ? 'lluvia' : 'seco'], cam: d.cam, letras, cables })).catch(() => kit = null); }
 function escribe(d, man) { // casillas [fila, columna]: la frase en oscuro y el pueblo en rojo
   const s = Idioma.t(man ? `¿Y si mañana vas a ${d.n}?` : `¿Y si hoy vas a ${d.n}?`), b = s.toLowerCase(), N = d.n.toLowerCase(), n = b.includes(N) ? N : N.replace(/^(el|la|l')\s?/, ''), a = b.lastIndexOf(n); let z = a < 0 ? a : a + n.length; if (z === s.length - 1) z++;
   return { d, c: [...s.toLocaleUpperCase(Idioma.loc)].slice(0, MAX).map((h, i) => [h, i >= a && i < z]) };
@@ -66,7 +67,7 @@ return {
   // tren.js llama aquí con cada fotograma de la portada que pasa, se pinte o no
   paso(m, pinta, abre, Pista) {
     if (espera) {
-      if (espera === true) { espera = 'baja'; abre('avion', `n/avion/${Luz.base}.mp4`).then(() => espera = 'listo').catch(() => espera = false); return; }
+      if (espera === true) { espera = 'baja'; abre('avion', `n/avion/${suya()}.mp4`).then(() => espera = 'listo').catch(() => espera = false); return; }
       if (m.c !== 'A' || m.i !== INICIO) return; // casi a los 4 s de abrir: el título ya se ha armado
       const c = document.getElementById('updBox'); if (espera !== 'listo' || (c && !c.hidden)) return; // con el aviso de versión nueva en el cielo, espera
       espera = false; despega(Pista); if (!vuelo) return;
