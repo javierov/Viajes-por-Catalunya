@@ -14,10 +14,11 @@ window.__idioma = d => { DIC[cargando] = d; }; let cargando = id;
 const usa = d => { D = d; mem.clear(); P = !d ? [] : Object.keys(d).filter(k => /\{[\dAB]\}/.test(k)).map(k => { const n = []; const r = k.split(/(\{[\dAB]\})/).map(p => /^\{[\dAB]\}$/.test(p) ? (n.push(p[1]), /\d/.test(p[1]) ? HUECO : NOMBRE) : esc(p)).join(''); return { r: new RegExp('^' + r + '$', 's'), n, v: d[k], f: k.replace(hueco, '').length }; }).sort((a, b) => b.f - a.f); }; // primero las frases más concretas
 // en catalán el artículo y las vocales se juntan con el nombre: «a El Masnou» → «al Masnou», «de Arenys» → «d'Arenys»
 const junta = s => id !== 'ca' ? s : s.replace(/\b([Aa]|[Dd]e) El /g, (_, p) => p + 'l ').replace(/\b([Aa]|[Dd]es de|[Dd]e) (La |L')/g, (_, p, a) => p + ' ' + a.toLowerCase()).replace(/\b([Dd])e (?=[AEIOUÀÈÉÍÒÓÚ]|H[aeiouàèéíòóú])/g, "$1'");
-const una = s => { if (Object.hasOwn(D, s)) return D[s]; for (const p of P) { const m = p.r.exec(s); if (m) return junta(p.v.replace(hueco, (_, i) => t(m[p.n.indexOf(i) + 1]))); } return null; };
+const cifra = s => id === 'en' && /^(≈ )?\d+,\d+( (km|€))?$/.test(s); // en inglés, los decimales con punto
+const una = s => { if (cifra(s)) return s.replace(',', '.'); if (Object.hasOwn(D, s)) return D[s]; for (const p of P) { const m = p.r.exec(s); if (m) return junta(p.v.replace(hueco, (_, i) => t(m[p.n.indexOf(i) + 1]))); } return null; };
 function t(s) {
-  if (!D && DIC[id]) usa(DIC[id]); if (!D || typeof s !== 'string' || !/[a-záéíóúñü]/i.test(s)) return s; if (mem.has(s)) return mem.get(s);
-  const [, a, x0, z] = /^(\s*(?:·\s+)?)(.*?)((?:\s+·)?\s*)$/s.exec(s), x = x0.replace(/\s+/g, ' '); let r = id === 'en' && /^(≈ )?\d+,\d+ (km|€)$/.test(x) ? x.replace(',', '.') : una(x);
+  if (!D && DIC[id]) usa(DIC[id]); if (!D || typeof s !== 'string' || !(/[a-záéíóúñü]/i.test(s) || cifra(s.replace(/^\s*·\s*/, '').trim()))) return s; if (mem.has(s)) return mem.get(s);
+  const [, a, x0, z] = /^(\s*(?:·\s+)?)(.*?)((?:\s+·)?\s*)$/s.exec(s), x = x0.replace(/\s+/g, ' '); let r = una(x);
   if (r === null) { // frase a frase
     const F = x.split(/(?<=[.!?…:]) (?=[«¿¡(]?[A-ZÁÉÍÓÚÑ\d≈])| · /), sep = x.match(/(?<=[.!?…:]) (?=[«¿¡(]?[A-ZÁÉÍÓÚÑ\d≈])| · /g) || [];
     if (F.length > 1) r = F.map((f, i) => (una(f) ?? (falta(f), f)) + (sep[i] || '')).join(''); else { falta(x); r = x; } }
