@@ -67,7 +67,7 @@ const VISTO = 'Parando en la próxima estación', late = () => calmado.matches |
 function decir(c, i) {
   if (c[0] === 'E' || c === 'M') return;
   const t = c === 'A' ? 'El tren va junto al mar. Tócalo para que pare.' : c[0] === 'B' ? 'El tren llega a Badalona.' : c === 'C' ? 'Puertas abiertas. Tócalo para que siga.' : i > 9.6 * FPS ? 'Viene otro tren.' : 'El tren cierra puertas y sale.';
-  const p = (c === 'C' && (toque || sig.c === 'D')) || (c === 'D' && i < 3 * FPS) ? 'Cerrando puertas' : toque || (c === 'A' && sig.c[0] === 'B') ? VISTO : c === 'A' ? 'Toca el tren para que pare' : c[0] === 'B' ? VISTO : c === 'C' ? 'Toca el tren para que siga' : i < 11 * FPS ? 'Ahora viene otro' : ''; if (p && pista.dataset.p !== p) { pista.dataset.p = p; pista.textContent = p; if (p !== 'Toca el tren para que pare') late(); } pista.classList.toggle('no', !p);
+  let p = (c === 'C' && (toque || sig.c === 'D')) || (c === 'D' && i < 3 * FPS) ? 'Cerrando puertas' : toque || (c === 'A' && sig.c[0] === 'B') ? VISTO : c === 'A' ? 'Toca el tren para que pare' : c[0] === 'B' ? VISTO : c === 'C' ? 'Toca el tren para que siga' : i < 11 * FPS ? 'Ahora viene otro' : '', av = c === 'A' && !toque && sig.c === 'A' && window.Avion?.dice; if (av) p = av; if (p && pista.dataset.p !== p) { pista.dataset.p = p; pista.textContent = p; if (p !== 'Toca el tren para que pare') late(); } pista.classList.toggle('no', !p);
   if (t !== avisado) { estado.textContent = avisado = t; escena.setAttribute('aria-label', t); }
 }
 let t0 = 0, dados = 0, falta = 0, raf = 0, ver = { c: '', i: -1 }, fallos = 0;
@@ -103,6 +103,7 @@ function atiende() { // el toque para el tren cuando circula; mientras frena o s
 }
 const CIELO = .4; // de los cables hacia abajo es el tren; por encima, cielo: no hace nada
 function tocar(e) {
+  if (!dentro && !quieto && e.clientX) { const b = escena.getBoundingClientRect(), q = window.Avion?.toca((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); if (q) { if (q !== 'vuelve') { Casa.trasEntrar(q); pasar(true); } else decir(ver.c, ver.i); return; } }
   if (e.clientX || e.clientY) { const b = escena.getBoundingClientRect(); if (e.clientY < b.top + b.height * CIELO) return; }
   const ya = performance.now(); if (ya - ultimo < 900) return; // un golpe doble es un solo toque
   const r = escena.getBoundingClientRect(), o = document.createElement('span'); o.className = 'onda';

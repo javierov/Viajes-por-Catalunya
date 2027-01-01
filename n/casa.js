@@ -240,7 +240,7 @@ function ayuda() {
 <h3>Créditos</h3><p>Tiempo: ${fuera('Open-Meteo.com', 'https://open-meteo.com/')} (CC BY 4.0). Mapa de calles: ${fuera('OpenFreeMap', 'https://openfreemap.org/')}, ${fuera('© OpenMapTiles', 'https://openmaptiles.org/')} y ${fuera('© colaboradores de OpenStreetMap', 'https://www.openstreetmap.org/copyright')}. Rutas a pie: ${fuera('FOSSGIS', 'https://routing.openstreetmap.de/about.html')}. Icono de la casa: Lucide (ISC). Banderas: Circle Flags (MIT). Letra del título: Raleway (OFL). Voz grabada: hecha con inteligencia artificial (Muse). Foto de la Colònia Güell: ${fuera('Kent Wang', 'https://commons.wikimedia.org/wiki/File:Interior_of_Cripta_de_la_Col%C3%B2nia_G%C3%BCell_07.jpg')} (CC BY 4.0), retocada.</p><p class="pie">Viajes por Catalunya, una app de Lápiz Eléctrico. Precios comprobados en noviembre de 2026.</p>`);
   l.querySelector('#yOp').onclick = () => { cierra(false, true); Motor.opina(); }; l.querySelector('#yEs').onclick = e => { const b = e.currentTarget, si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', si); try { si ? localStorage.removeItem('vc-nostats') : localStorage.setItem('vc-nostats', '1'); } catch { } };
 }
-function salida(o) { ori = o; sinOri = false; if (pila.includes($('lista'))) cierra(); S.guarda('vc-orig', o.id); Luz.sitio(o.la, o.lo); Motor.salida(o.id); $('desdeN').textContent = o.n; llena(true); if (sel) { dib = 0; dibT = 0; } }
+function salida(o) { ori = o; sinOri = false; if (pila.includes($('lista'))) cierra(); S.guarda('vc-orig', o.id); Luz.sitio(o.la, o.lo); Motor.salida(o.id); $('desdeN').textContent = o.n; llena(true); if (sel) { dib = 0; dibT = 0; } if (traer) setTimeout(lleva1, 350); }
 $('desde').onclick = () => lista('salida'); $('lupa').onclick = () => lista('pueblo');
 let tA; function avisa(t) { const a = $('aviso'); a.textContent = t; a.classList.add('si'); clearTimeout(tA); tA = setTimeout(() => a.classList.remove('si'), 3200); }
 $('gps').onclick = () => { const no = () => { $('gps').classList.remove('on'); avisa('No se pudo leer tu ubicación. Elige la estación en la lista.'); }; if (!navigator.geolocation) return no(); $('gps').classList.add('on');
@@ -291,10 +291,17 @@ document.fonts?.ready.then(() => { mide(); pide(); });
 S.clima().then(() => { if (zona === 'sol') llena(); });
 window.Mapa = { toma() { const h = hueco; hueco = false; return h; }, D, O, V, X, S, C, cam, tramos, dura, vuela, pide, avisa, ficha, elige, general, guarda, lee, pila, get ori() { return ori; }, set ori(o) { salida(o); }, get W() { return W; }, get H() { return H; }, set alto(v) { arribaDe = v; }, mide, encaja, calmado };
 // ---------- lo que usa la portada
+// el pueblo del día, para el mensaje del avión: se llega en menos de dos horas, da tiempo a ir y volver y hace buen tiempo. Cambia cada día; desde las 17 h, el de mañana
+function delDia() {
+  let L = D.filter(d => { const r = ruta(d); return r && r[0] >= 15 && r[0] <= 120 && d.n.length <= (MAN ? 11 : 13) && plan(d); }); if (L.some(d => d.z !== 'c')) L = L.filter(d => d.z !== 'c'); if (!L.length) return null; const n = d => { const x = diaT(d); return x ? S.nota(x) : 0; }, m = Math.max(...L.map(n)); L = L.filter(d => n(d) >= m - 10);
+  return { d: L[Math.floor((DIA - DIA.getTimezoneOffset() * 6e4) / 864e5) * 7 % L.length], man: MAN };
+}
+let traer = null; const lleva1 = () => { const d = traer; if (!d || sinOri || Motor.viaje) return; traer = null; cambiaZona('todos'); elige(d); ficha(d); };
 let tm = []; window.Casa = {
+  delDia, trasEntrar(d) { traer = d; },
   get quieta() { return marV === 1 && todo.classList.contains('mapa'); },
   prepara() { if (!hijos.length) { $('desdeN').textContent = ori.n; llena(); } tierra = 0; marV = 0; elige(null); vuelo = null; const L = O.find(o => o.id === 'badalona'); cam.k = 6; cam.x = L.x + 26; cam.y = L.y + 34; },
-  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) setTimeout(() => Motor.viaje && Motor.muestra(), 900); else { Motor.pastilla(); if (Motor.pendiente()) setTimeout(Motor.pregunta, 1300); } $('casa').inert = false; pliega(false, true); mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
-  sale() { tm.forEach(clearTimeout); window.Viaje?.para(true); $('aviso').classList.remove('si'); while (pila.length) cierra(true); todo.classList.remove('mapa', 'lista'); $('casa').inert = true; }
+  entra() { tm.forEach(clearTimeout); todo.classList.add('mapa'); casaN(); if (Motor.viaje) setTimeout(() => Motor.viaje && Motor.muestra(), 900); else { Motor.pastilla(); if (Motor.pendiente()) setTimeout(Motor.pregunta, 1300); } $('casa').inert = false; pliega(false, true); mide(); general(1700); tm = [setTimeout(() => { todo.classList.add('lista'); mide(); lleva1(); }, 900), ...(sinOri ? [setTimeout(() => sinOri && !pila.length && lista('salida', true), 2300)] : [])]; },
+  sale() { traer = null; tm.forEach(clearTimeout); window.Viaje?.para(true); $('aviso').classList.remove('si'); while (pila.length) cierra(true); todo.classList.remove('mapa', 'lista'); $('casa').inert = true; }
 };
 })();
