@@ -23,12 +23,13 @@ main{position:relative;height:100vh;height:100dvh;max-width:min(620px,60vh);marg
 #escena img{transition:opacity .5s;opacity:0}#escena img.ya{opacity:1}
 .tit{position:absolute;left:0;right:0;top:0;padding:max(8vh,50px) 14px 0;text-align:center;pointer-events:none;transition:opacity .35s}
 #titulo{display:block;width:min(93%,444px);aspect-ratio:1854/764;margin:0 auto}
-#pista{color:#fff4e6;margin-top:.35em;font-size:1.06rem;font-weight:560;text-shadow:0 1px 10px #1d1c3acc;transition:opacity .35s}
+/* los mensajes del tren van encima de «Entrar» */
+#pista{position:absolute;left:14px;right:14px;bottom:calc(max(26px,env(safe-area-inset-bottom) + 14px) + 44px + 10px);text-align:center;text-wrap:balance;pointer-events:none;color:#fff4e6;font-size:1.06rem;font-weight:560;line-height:1.3;text-shadow:0 1px 3px #0a1020d9,0 1px 12px #0a1020d9;transition:opacity .35s}
 #pista.no{opacity:0}
 #entrar{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);min-height:44px;padding:0 24px;color:#fff4e6;border-radius:22px;font-weight:560;font-size:1rem;text-shadow:0 1px 8px #0009;transition:opacity .3s,background-color .1s}
 #nprueba{position:absolute;left:18px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));line-height:44px;color:#fff4e6;font-size:.92rem;font-weight:560;text-shadow:0 1px 8px #000c;pointer-events:none;transition:opacity .3s}#nprueba[hidden]{display:none}.dentro #nprueba{opacity:0}
 #entrar:active{background:#fff4e62e}
-.dentro .tit,.dentro #entrar{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.dentro .tit,.dentro #pista,.dentro #entrar{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .dentro #escena{pointer-events:none}
 .onda{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50%;border:2px solid #fff;pointer-events:none;animation:onda .6s ease-out forwards}
 @keyframes onda{from{transform:scale(.25);opacity:.95}to{transform:scale(1.25);opacity:0}}
@@ -252,5 +253,5 @@ a.enmapa{display:inline-flex;align-items:center;justify-content:center;color:inh
 #updBox{position:absolute;left:14px;right:14px;z-index:8;max-width:440px;margin:0 auto;padding:14px 16px 16px;border-radius:18px;background:var(--agua);border:1px solid color-mix(in srgb,var(--raya) 16%,transparent);box-shadow:0 8px 30px #0006;animation:aparece .35s ease-out}
 #updBox h2{font-size:1.45rem}#updBox p{margin-top:4px;text-wrap:balance;color:var(--texto);font-size:.95rem;line-height:1.3}#updBox .dos{margin-top:12px;flex-wrap:nowrap}#updBox .enmapa{flex:1 1 0;padding:0 8px}
 @keyframes aparece{from{opacity:0}}
-/* avión con el nombre: franja del cielo de la portada, de la línea 412 a la 519 de 1280 (n/avion.js) */
-#escena #avion{inset:auto;left:0;top:32.1875%;width:100%;height:8.3334%;-webkit-mask:none;mask:none;pointer-events:none;transition:opacity .3s}
+/* avión con el nombre: franja del cielo de la portada, de la línea 468 a la 575 de 1280 (n/avion.js) */
+#escena #avion{inset:auto;left:0;top:36.5625%;width:100%;height:8.3334%;-webkit-mask:none;mask:none;pointer-events:none;transition:opacity .3s}
