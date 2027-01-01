@@ -1260,6 +1260,7 @@ __idioma({
 "Toca el tren para que siga": "Toca el tren perquè continuï",
 "¿Y si hoy vas a {0}?": "I si avui vas a {0}?",
 "¿Y si mañana vas a {0}?": "I si demà vas a {0}?",
+"Toca el avión y te propone un viaje": "Toca l'avió i et proposa un viatge",
 "El avión da la vuelta": "L'avió fa la volta",
 "Toca el avión y verás {0}": "Toca l'avió i veuràs {0}",
 "Cerrando puertas": "Tancant portes",

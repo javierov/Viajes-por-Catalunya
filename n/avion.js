@@ -1,4 +1,4 @@
-// Avión con «Desarrollado por Javier Ovalle». Sale la primera vez que se abre la app y después 1 de cada 5, una sola pasada, con la luz y el tiempo de la portada.
+// Avión con «Desarrollado por Javier Ovalle». Sale la primera vez que se abre la app y después 1 de cada 2, una sola pasada, con la luz y el tiempo de la portada.
 // n/avion/<momento>.mp4: 374 fotogramas a 30 por segundo; arriba el color ya multiplicado, abajo la opacidad. Se hizo con la cámara del clip A, así que arranca en su fotograma 220 y avanza con él.
 // Pasa por detrás de los cables: el hueco va hecho en el vídeo, así que su sitio (n/casa.css) no se puede cambiar sin volver a hacerlos.
 // Al tocarlo (toca) da la vuelta y pasa otra vez con el pueblo del día; al tocar ese mensaje se abre su ficha.
@@ -7,13 +7,12 @@
 // Para verlo siempre: ?avion. En la web de prueba sale siempre
 window.Avion = (() => {
 const LARGO = 374, INICIO = 220, lee = (s, k) => { try { return s.getItem(k); } catch { } }, pon = (s, k, v) => { try { s.setItem(k, v); } catch { } };
-// la primera apertura, siempre; después, una de cada cinco, al azar. Si se va sin haberlo visto, se le debe para la próxima. Recargar no cuenta como abrir
+// la primera apertura, siempre; después, una sí y una no. Si se va sin haberlo visto, se le debe para la próxima. Recargar no cuenta como abrir
 const CAJA = 'vc-avion2', guarda = a => pon(localStorage, CAJA, JSON.stringify(a)), caja = () => { try { return JSON.parse(lee(localStorage, CAJA)); } catch { } return null; };
 function toca(otra) {
   if (/^viajes-catalunya-prueba\./.test(location.hostname) || (!otra && new URLSearchParams(location.search).has('avion'))) return true;
   let a = caja(); if (a && a.debe) return true; if (!otra && lee(sessionStorage, 'vc-avion-ya')) return false; pon(sessionStorage, 'vc-avion-ya', '1');
-  if (!a) { guarda({ n: 0, en: 1 + (Math.random() * 4 | 0), debe: 1 }); return true; }
-  if (!(a.n < 5)) a = { n: 0, en: Math.random() * 5 | 0 }; const si = a.n === a.en; a.n++; if (si) a.debe = 1; guarda(a); return si;
+  const si = !a?.salio; guarda(si ? { salio: 1, debe: 1 } : { salio: 0 }); return si;
 }
 function visto() { const a = caja(); if (a && a.debe) { delete a.debe; guarda(a); } } // ya se ha leído el nombre
 let oculta = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) oculta = Date.now(); else if (oculta && Date.now() - oculta > 6e4 && !vuelo && !espera) espera = toca(true); }); // volver al rato también es abrirla
@@ -82,7 +81,7 @@ return {
     const v = vuelo; if (!v || v.k < 0) return; { const [a, b, c, d, e, f] = giro, X = x * 720 - e, Y = y * 1280 - 468 - f, D = a * d - b * c; x = (d * X - c * Y) / D / 720; y = ((a * Y - b * X) / D + 468) / 1280; } if (y < .35 || y > .445) return; const K = v.men?.k || v.kit; if (!K) return; const a = filo(K, 0) - 172, z = filo(K, v.men ? v.men.c.length : 29) + 14; if (x * 720 < a || x * 720 > z) return;
     if (v.men) return v.men.d; if (men || v.pide) return 'vuelve'; v.pide = true; const e = Casa.delDia(); if (!e) return; men = { ...escribe(e.d, e.man), k: K }; return 'vuelve';
   },
-  get dice() { return men ? 'El avión da la vuelta' : vuelo?.men && vuelo.k > 60 && vuelo.k < 340 ? `Toca el avión y verás ${vuelo.men.d.n}` : ''; },
+  get dice() { return men ? 'El avión da la vuelta' : vuelo?.men && vuelo.k > 60 && vuelo.k < 340 ? `Toca el avión y verás ${vuelo.men.d.n}` : vuelo?.kit && !vuelo.men && !vuelo.pide && vuelo.k > 40 && vuelo.k < 330 ? 'Toca el avión y te propone un viaje' : ''; },
   fuera() { men = null; if (vuelo) { lz.style.opacity = 0; setTimeout(suelta, 320); } }, // al entrar en el mapa
   suelta
 };

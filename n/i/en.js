@@ -10,6 +10,7 @@ __idioma({
 "Toca el tren para que siga": "Tap the train to send it off",
 "¿Y si hoy vas a {0}?": "How about {0} today?",
 "¿Y si mañana vas a {0}?": "How about {0} tomorrow?",
+"Toca el avión y te propone un viaje": "Tap the plane for a trip idea",
 "El avión da la vuelta": "The plane is turning back",
 "Toca el avión y verás {0}": "Tap the plane to see {0}",
 "Cerrando puertas": "Doors closing",
