@@ -136,10 +136,10 @@ function pasar(si) {
     if (quieto || !P || !clips[n] || !clips.M) { para(); if (Luz.hay) fija.src = Luz.url('mar.jpg'); fija.style.opacity = 1; lienzo.style.transition = 'opacity .6s'; lienzo.style.opacity = 0; setTimeout(abre, 250); return; }
     para(); despide = P.cola.map(q => q.f); P.cola = []; P.d.close(); Q.vacia(); P = new Pista(); sig = { c: n, i: 0 }; anda();
   } else {
-    if (Luz.cambia() && !window.Motor?.viaje) return location.reload(); // anocheció (o amaneció) con la app abierta
+    if (Luz.cambia() && !window.Motor?.viaje) { window.Avion?.vuelve(true); return location.reload(); } // anocheció (o amaneció) con la app abierta
     Casa.sale(); lienzo.style.transition = 'opacity .5s'; lienzo.style.opacity = 1; entrar.focus({ preventScroll: true }); if (quieto) { enEst = false; fija.src = Luz.url('costa.jpg'); decir('A', 0); return; }
     if (!P) return; const foto = document.createElement('canvas'); foto.width = 720; foto.height = 1280; foto.getContext('2d').drawImage(lienzo, 0, 0); foto.style.transition = 'opacity .7s'; escena.append(foto); setTimeout(() => foto.style.opacity = 0, 150); setTimeout(() => foto.remove(), 950);
-    para(); P.vacia(); P.d.close(); Q.vacia(); P = new Pista(); sig = { c: 'A', i: 0 }; anda();
+    para(); P.vacia(); P.d.close(); Q.vacia(); P = new Pista(); sig = { c: 'A', i: 0 }; window.Avion?.vuelve(); anda();
   }
 }
 entrar.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasar(true); }); entrar.addEventListener('click', () => pasar(true)); $('tituloB').addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasar(true); }); $('logo').addEventListener('click', () => pasar(false));

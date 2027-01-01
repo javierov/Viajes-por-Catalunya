@@ -83,6 +83,7 @@ return {
   },
   get dice() { return men ? 'El avión da la vuelta' : vuelo?.men && vuelo.k > 60 && vuelo.k < 340 ? `Toca el avión y verás ${vuelo.men.d.n}` : vuelo?.kit && !vuelo.men && !vuelo.pide && vuelo.k > 40 && vuelo.k < 330 ? 'Toca el avión y te propone un viaje' : ''; },
   fuera() { men = null; if (vuelo) { lz.style.opacity = 0; setTimeout(suelta, 320); } }, // al entrar en el mapa
+  vuelve(recarga) { if (recarga) { try { sessionStorage.removeItem('vc-avion-ya'); } catch { } return; } suelta(); if (!espera) espera = toca(true); }, // volver del mapa a la portada cuenta como abrirla
   suelta
 };
 })();
