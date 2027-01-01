@@ -15,7 +15,7 @@ const letra = Promise.all(['Cond', 'Texto'].map(f => document.fonts.load(`700 20
 const hecho = p => r => { meta += p; return r; };
 function anima(t) { const dt = u ? Math.min(60, t - u) : 16; u = t; ve += (meta - ve) * (1 - Math.exp(-dt / 130)); if (meta >= 100 && ve > 99) ve = 100; anillo.style.strokeDashoffset = 100 - ve; if (ve < 100) return requestAnimationFrame(anima); listo = true; b.classList.remove('cargando'); b.removeAttribute('aria-busy'); txt.textContent = 'Entrar'; pista.classList.remove('no'); if (quiere) window.Portada.pasar(true); }
 requestAnimationFrame(anima); meta = 6; const lento = setTimeout(() => { if (!listo) { pista.textContent = 'La conexión va lenta, un momento'; pista.classList.remove('no'); } }, 7000);
-b.addEventListener('pointerdown', () => { if (!listo) quiere = true; });
+for (const x of [b, $('tituloB')]) x.addEventListener('pointerdown', () => { if (!listo) quiere = true; });
 async function todo() {
   await Luz.mira(); Luz.decide(); $('escena').style.setProperty('--mini', `url(${window.VCMINI[Luz.base === 'atardecer' ? '' : Luz.base + '/']})`);
   await Promise.all([foto().then(hecho(26)), letra.then(hecho(10)), guion('datos.js').then(hecho(28)), guion('extra.js').then(hecho(10))]);

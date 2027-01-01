@@ -101,7 +101,9 @@ let ultimo = -1e9;
 function atiende() { // el toque para el tren cuando circula; mientras frena o se va, no guarda nada
   const { c, i } = ver; return c === 'A' || (c === 'D' && i > 12 * FPS);
 }
+const CIELO = .4; // de los cables hacia abajo es el tren; por encima, cielo: no hace nada
 function tocar(e) {
+  if (e.clientX || e.clientY) { const b = escena.getBoundingClientRect(); if (e.clientY < b.top + b.height * CIELO) return; }
   const ya = performance.now(); if (ya - ultimo < 900) return; // un golpe doble es un solo toque
   const r = escena.getBoundingClientRect(), o = document.createElement('span'); o.className = 'onda';
   o.style.left = (e.clientX || e.clientY ? e.clientX - r.left : r.width * .42) + 'px'; o.style.top = (e.clientX || e.clientY ? e.clientY - r.top : r.height * .7) + 'px'; escena.append(o); setTimeout(() => o.remove(), 650);
@@ -139,7 +141,7 @@ function pasar(si) {
     para(); P.vacia(); P.d.close(); Q.vacia(); P = new Pista(); sig = { c: 'A', i: 0 }; anda();
   }
 }
-entrar.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasar(true); }); entrar.addEventListener('click', () => pasar(true)); $('logo').addEventListener('click', () => pasar(false));
+entrar.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasar(true); }); entrar.addEventListener('click', () => pasar(true)); $('tituloB').addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) pasar(true); }); $('logo').addEventListener('click', () => pasar(false));
 
 (async () => {
   if (calmado.matches || !Luz.hay || !('VideoDecoder' in window)) return fijo();

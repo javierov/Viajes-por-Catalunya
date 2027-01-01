@@ -1,15 +1,19 @@
-// Avión con «Desarrollado por Javier Ovalle». Sale 1 de cada 5 veces que se abre la app, una sola pasada, con la luz y el tiempo de la portada.
+// Avión con «Desarrollado por Javier Ovalle». Sale la primera vez que se abre la app y después 1 de cada 5, una sola pasada, con la luz y el tiempo de la portada.
 // n/avion/<momento>.mp4: 374 fotogramas a 30 por segundo; arriba el color ya multiplicado, abajo la opacidad. Se hizo con la cámara del clip A, así que arranca en su fotograma 220 y avanza con él.
 // Pasa por detrás de los cables: el hueco va hecho en el vídeo, así que su sitio (n/casa.css) no se puede cambiar sin volver a hacerlos.
 // Para verlo siempre: ?avion
 window.Avion = (() => {
 const LARGO = 374, INICIO = 220, lee = (s, k) => { try { return s.getItem(k); } catch { } }, pon = (s, k, v) => { try { s.setItem(k, v); } catch { } };
-// de cada cinco aperturas le toca a una, al azar (la primera de todas, nunca). Recargar no cuenta como abrir
-function toca() {
-  if (new URLSearchParams(location.search).has('avion')) return true; if (lee(sessionStorage, 'vc-avion-ya')) return false; pon(sessionStorage, 'vc-avion-ya', '1');
-  let a; try { a = JSON.parse(lee(localStorage, 'vc-avion')); } catch { } if (!a || !(a.n < 5)) a = { n: 0, en: a ? Math.random() * 5 | 0 : 1 + (Math.random() * 4 | 0) };
-  const si = a.n === a.en; a.n++; pon(localStorage, 'vc-avion', JSON.stringify(a)); return si;
+// la primera apertura, siempre; después, una de cada cinco, al azar. Si se va sin haberlo visto, se le debe para la próxima. Recargar no cuenta como abrir
+const CAJA = 'vc-avion2', guarda = a => pon(localStorage, CAJA, JSON.stringify(a)), caja = () => { try { return JSON.parse(lee(localStorage, CAJA)); } catch { } return null; };
+function toca(otra) {
+  if (!otra && new URLSearchParams(location.search).has('avion')) return true;
+  let a = caja(); if (a && a.debe) return true; if (!otra && lee(sessionStorage, 'vc-avion-ya')) return false; pon(sessionStorage, 'vc-avion-ya', '1');
+  if (!a) { guarda({ n: 0, en: 1 + (Math.random() * 4 | 0), debe: 1 }); return true; }
+  if (!(a.n < 5)) a = { n: 0, en: Math.random() * 5 | 0 }; const si = a.n === a.en; a.n++; if (si) a.debe = 1; guarda(a); return si;
 }
+function visto() { const a = caja(); if (a && a.debe) { delete a.debe; guarda(a); } } // ya se ha leído el nombre
+let oculta = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) oculta = Date.now(); else if (oculta && Date.now() - oculta > 6e4 && !vuelo && !espera) espera = toca(true); }); // volver al rato también es abrirla
 let espera = toca(), vuelo = null, lz = null, gl = null, tex = null;
 function lienzo() {
   lz = document.createElement('canvas'); lz.id = 'avion'; lz.width = 1080; lz.height = 160; gl = lz.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) return false;
@@ -32,7 +36,7 @@ return {
     if (!vuelo) return; const v = vuelo; v.n++; if (v.n >= LARGO * 2) return suelta();
     while (vuelo && v.sig < LARGO && v.P.llena < 7) { v.P.mete('avion', v.sig, { i: v.sig }); v.sig++; } if (!vuelo || !pinta) return;
     const k = v.n >> 1; let q = null; while (v.P.cola.length && v.P.cola[0].m.i <= k) { q?.f.close(); q = v.P.cola.shift(); } if (!q) return;
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.f); gl.drawArrays(gl.TRIANGLES, 0, 3); v.k = q.m.i; q.f.close();
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.f); gl.drawArrays(gl.TRIANGLES, 0, 3); v.k = q.m.i; q.f.close(); if (v.k >= 170 && !v.visto) { v.visto = true; visto(); }
   },
   fuera() { if (vuelo) { lz.style.opacity = 0; setTimeout(suelta, 320); } }, // al entrar en el mapa
   suelta
