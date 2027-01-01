@@ -14,12 +14,12 @@ const foto = () => new Promise((ok, no) => { const i = new Image(); i.onload = (
 const letra = Promise.all(['Cond', 'Texto'].map(f => document.fonts.load(`700 20px ${f}`))).catch(() => 0);
 const hecho = p => r => { meta += p; return r; };
 function anima(t) { const dt = u ? Math.min(60, t - u) : 16; u = t; ve += (meta - ve) * (1 - Math.exp(-dt / 130)); if (meta >= 100 && ve > 99) ve = 100; anillo.style.strokeDashoffset = 100 - ve; if (ve < 100) return requestAnimationFrame(anima); listo = true; b.classList.remove('cargando'); b.removeAttribute('aria-busy'); txt.textContent = 'Entrar'; pista.classList.remove('no'); if (quiere) window.Portada.pasar(true); }
-requestAnimationFrame(anima); meta = 6; const lento = setTimeout(() => { if (!listo) { pista.textContent = 'La conexión va lenta, un momento'; pista.classList.remove('no'); } }, 7000);
+requestAnimationFrame(anima); meta = 6; const lento = setTimeout(() => { if (!listo) { pista.textContent = 'La conexión va lenta, un momento'; pista.classList.add('abajo'); pista.classList.remove('no'); } }, 7000);
 b.addEventListener('pointerdown', () => { if (!listo) quiere = true; });
 async function todo() {
   await Luz.mira(); Luz.decide(); $('escena').style.setProperty('--mini', `url(${window.VCMINI[Luz.base === 'atardecer' ? '' : Luz.base + '/']})`);
   await Promise.all([foto().then(hecho(26)), letra.then(hecho(10)), guion('datos.js').then(hecho(28)), guion('extra.js').then(hecho(10))]);
-  await guion('servicios.js'); await guion('casa.js'); hecho(10)(); await guion('viaje.js'); await guion('tren.js', true); guion('lluvia.js'); hecho(10)(); clearTimeout(lento); pista.textContent = 'Toca el tren'; setTimeout(() => Luz.repasa().then(Luz.precarga), 6000); Motor.carga();
+  await guion('servicios.js'); await guion('casa.js'); hecho(10)(); await guion('viaje.js'); await guion('tren.js', true); guion('lluvia.js'); hecho(10)(); clearTimeout(lento); pista.textContent = 'Toca el tren para que pare'; pista.classList.remove('abajo'); setTimeout(() => Luz.repasa().then(Luz.precarga), 6000); Motor.carga();
 }
-todo().catch(() => { clearTimeout(lento); pista.textContent = 'No se pudo cargar. Toca el botón para probar otra vez.'; pista.classList.remove('no'); txt.textContent = 'Reintentar'; b.onclick = () => location.reload(); });
+todo().catch(() => { clearTimeout(lento); pista.textContent = 'No se pudo cargar. Toca el botón para probar otra vez.'; pista.classList.add('abajo'); pista.classList.remove('no'); txt.textContent = 'Reintentar'; b.onclick = () => location.reload(); });
 })();
